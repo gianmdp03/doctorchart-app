@@ -272,22 +272,100 @@ interface WithdrawalReceipt {
           </section>
 
           <section class="legal-section">
-            <h2>3. Datos sensibles de salud, seguridad y transferencia internacional</h2>
+            <h2>3. Integración con Google (OAuth, Google Calendar y Google Meet)</h2>
+            <p>
+              Cuando un profesional o cuenta vincula voluntariamente su cuenta de Google en
+              {{ productName }}, solicitamos únicamente los permisos estrictamente necesarios para
+              operar la función habilitada:
+            </p>
+            <ul>
+              <li>
+                <strong>Datos de cuenta de Google:</strong> dirección de correo electrónico e
+                identificador de cuenta autorizada para mostrar la vinculación activa y asociar la
+                agenda del consultorio.
+              </li>
+              <li>
+                <strong>Google Calendar y Google Meet:</strong> creación, actualización o
+                cancelación de eventos de calendario y generación de enlaces de videoconsulta de
+                Google Meet asociados a turnos agendados en la plataforma. No leemos correos de
+                Gmail ni archivos de Google Drive, ni modificamos eventos ajenos a los turnos
+                gestionados desde {{ productName }}.
+              </li>
+              <li>
+                <strong>Uso limitado y no cesión:</strong> la información obtenida mediante las APIs
+                de Google se utiliza exclusivamente para proveer y mantener la integración de agenda
+                y videoconsultas solicitada por el usuario. No vendemos, alquilamos ni transferimos
+                datos de usuarios de Google a terceros, no los usamos para publicidad ni para
+                entrenar modelos de inteligencia artificial o aprendizaje automático.
+              </li>
+              <li>
+                <strong>Cumplimiento con la política de Google:</strong> el uso y la transferencia a
+                cualquier otra aplicación de la información recibida de las APIs de Google cumple con
+                la
+                <a
+                  href="https://developers.google.com/terms/api-services-user-data-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Google API Services User Data Policy </a
+                >, incluidos los requisitos de <strong>Limited Use (Uso Limitado)</strong>.
+              </li>
+              <li>
+                <strong>Seguridad y revocación de acceso:</strong> los tokens de autorización se
+                almacenan cifrados en nuestro servidor y nunca se exponen en el navegador. Podés
+                desvincular la cuenta en cualquier momento desde la configuración del consultorio en
+                {{ productName }} o revocar los permisos directamente desde
+                <a
+                  href="https://myaccount.google.com/permissions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Permisos de tu cuenta de Google </a
+                >.
+              </li>
+            </ul>
+          </section>
+
+          <section class="legal-section">
+            <h2>4. Datos sensibles de salud, seguridad y transferencia internacional</h2>
             <p>
               La información clínica de DoctorChart constituye <strong>dato sensible</strong> (Arts.
-              2 y 7 Ley 25.326 y Ley 26.529) y cuenta con aislamiento por cuenta y acceso
-              autenticado. Aplicamos cifrado en tránsito (HTTPS/TLS) y resguardos contractuales
-              cuando los proveedores de infraestructura operan servidores fuera de Argentina (Art. 12
-              Ley 25.326).
+              2 y 7 Ley 25.326 y Ley 26.529) y cuenta con aislamiento por cuenta, control de acceso
+              autenticado y cifrado en tránsito (HTTPS/TLS). Aplicamos resguardos contractuales y
+              técnicos cuando los proveedores de infraestructura operan servidores fuera de
+              Argentina (Art. 12 Ley 25.326).
             </p>
             <p>
               Usamos almacenamiento local y cookies técnicas únicamente para mantener tu sesión y tu
-              preferencia de tema claro/oscuro.
+              preferencia de tema claro/oscuro. No utilizamos cookies publicitarias ni rastreadores
+              de terceros con fines comerciales.
             </p>
           </section>
 
           <section class="legal-section">
-            <h2>4. Derechos ARCO y Órgano de Control (AAIP)</h2>
+            <h2>5. Conservación y eliminación de datos</h2>
+            <ul>
+              <li>
+                <strong>Datos de cuenta y tokens de integración:</strong> se conservan mientras la
+                cuenta permanezca activa o la vinculación con Google esté habilitada. Al desvincular
+                Google o solicitar la baja de la cuenta, los tokens de acceso de Google se revocan y
+                eliminan de inmediato.
+              </li>
+              <li>
+                <strong>Registros clínicos:</strong> los profesionales de la salud deben conservar la
+                documentación clínica durante los plazos mínimos previstos por la
+                <strong>Ley N.° 26.529</strong>. Podés exportar tu información o solicitar la
+                eliminación de datos personales escribiendo a
+                @if (legal.privacyEmail) {
+                  <strong>{{ legal.privacyEmail }}</strong> o desde
+                }
+                <a routerLink="/support/new">Soporte en línea</a>.
+              </li>
+            </ul>
+          </section>
+
+          <section class="legal-section">
+            <h2>6. Derechos ARCO y Órgano de Control (AAIP)</h2>
             <p>
               Podés ejercer tus derechos de acceso (gratuito cada 6 meses, respuesta en 10 días
               corridos), rectificación, actualización o supresión (respuesta en 5 días hábiles) desde

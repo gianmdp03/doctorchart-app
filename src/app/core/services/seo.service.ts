@@ -16,6 +16,14 @@ const PUBLIC_PAGES: Record<string, readonly [string, string]> = {
     ? ['DoctorChart | Buscá un turno médico', 'Encontrá consultorios por especialidad y localidad y reservá un turno online sin crear una cuenta.']
     : PROFESSIONAL_PAGE,
   '/professionals': PROFESSIONAL_PAGE,
+  '/terms': [
+    'Términos y condiciones | DoctorChart',
+    'Condiciones de uso de DoctorChart y del ecosistema Bycode Software en la República Argentina.',
+  ],
+  '/privacy': [
+    'Política de privacidad | DoctorChart',
+    'Detalle sobre qué datos personales y de integraciones de Google recopilamos en DoctorChart, cómo los protegemos y cómo ejercer tus derechos.',
+  ],
 };
 
 @Injectable({ providedIn: 'root' })

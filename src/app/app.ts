@@ -34,7 +34,7 @@ export class App {
    const path=this.pageUrl().split(/[?#]/)[0];
    return (FEATURE_FLAGS.PUBLIC_APPOINTMENTS_ENABLED && path==='/') || /^\/appointments(?:\/[^/]+)?$/.test(path);
  });
- readonly isPublicPage = computed(() => this.isPublicAppointmentsPage() || ['/', '/professionals', '/login', '/register', '/register/confirmed', '/pricing', '/404'].includes(this.pageUrl().split(/[?#]/)[0]) || this.router.routerState.snapshot.root.firstChild?.routeConfig?.path === '**');
+ readonly isPublicPage = computed(() => this.isPublicAppointmentsPage() || ['/', '/professionals', '/login', '/register', '/register/confirmed', '/pricing', '/terms', '/privacy', '/withdrawal', '/404'].includes(this.pageUrl().split(/[?#]/)[0]) || this.router.routerState.snapshot.root.firstChild?.routeConfig?.path === '**');
   constructor() {
     const host = inject<ElementRef<HTMLElement>>(ElementRef);
     this.router.events.pipe(

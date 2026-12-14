@@ -2,11 +2,13 @@
   "publicSiteUrl": "https://doctorchart.bycode.com.ar",
   "publicPaths": [
     "/",
-    "/professionals"
+    "/professionals",
+    "/terms",
+    "/privacy"
   ],
   "privateClientPattern": "^/(account(/security|/backup|/plan)?|support(/new|/tickets/[^/]+)?|forgot-password|reset-password|email-change-success)$",
   "clientPatterns": [
-    "^/(pricing|register|register/confirmed|terms|privacy|withdrawal)$",
+    "^/(pricing|register|register/confirmed|withdrawal)$",
     "^/(login|sin-plan|perfil|dashboard|consultas|calendario-vacunacion|pacientes|pacientes/nuevo|ficha|admin/especialidades|onboarding/select-specialty|onboarding/setup)$",
     "^/(pacientes|ficha|consultas)/[^/]+(/editar)?$",
     "^/(login|plan-required|profile|signatures|dashboard|encounters|vaccination-calendar|patients|patients/new|clinics|clinics/new|schedules|specialties|records|admin/specialties|onboarding/select-specialty|onboarding/setup)$",

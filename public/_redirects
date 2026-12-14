@@ -22,8 +22,6 @@
 /register /index.csr 200
 /register/confirmed /index.csr 200
 /pricing /index.csr 200
-/terms /index.csr 200
-/privacy /index.csr 200
 /withdrawal /index.csr 200
 /signatures /index.csr 200
 /dashboard /index.csr 200
