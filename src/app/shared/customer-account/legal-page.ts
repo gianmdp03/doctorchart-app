@@ -272,29 +272,29 @@ interface WithdrawalReceipt {
           </section>
 
           <section class="legal-section">
-            <h2>3. Integración con Google (OAuth, Google Calendar y Google Meet)</h2>
+            <h2>3. Integración con Google (OAuth y Google Meet)</h2>
             <p>
               Cuando un profesional o cuenta vincula voluntariamente su cuenta de Google en
               {{ productName }}, solicitamos únicamente los permisos estrictamente necesarios para
-              operar la función habilitada:
+              operar la función de videoconsultas:
             </p>
             <ul>
               <li>
-                <strong>Datos de cuenta de Google:</strong> dirección de correo electrónico e
-                identificador de cuenta autorizada para mostrar la vinculación activa y asociar la
-                agenda del consultorio.
+                <strong>Datos de cuenta de Google (<code>openid</code> y <code>userinfo.email</code>):</strong>
+                dirección de correo electrónico e identificador de cuenta autorizada para mostrar
+                la vinculación activa en el consultorio correspondiente.
               </li>
               <li>
-                <strong>Google Calendar y Google Meet:</strong> creación, actualización o
-                cancelación de eventos de calendario y generación de enlaces de videoconsulta de
-                Google Meet asociados a turnos agendados en la plataforma. No leemos correos de
-                Gmail ni archivos de Google Drive, ni modificamos eventos ajenos a los turnos
-                gestionados desde {{ productName }}.
+                <strong>Google Meet (<code>meetings.space.created</code>):</strong> creación,
+                lectura y gestión exclusiva de las salas y enlaces de videoconsulta de Google Meet
+                generados por {{ productName }} para los turnos virtuales agendados. No accedemos a
+                tu Google Calendar, Gmail, Google Drive ni a reuniones ajenas a las creadas desde la
+                plataforma.
               </li>
               <li>
                 <strong>Uso limitado y no cesión:</strong> la información obtenida mediante las APIs
-                de Google se utiliza exclusivamente para proveer y mantener la integración de agenda
-                y videoconsultas solicitada por el usuario. No vendemos, alquilamos ni transferimos
+                de Google se utiliza exclusivamente para proveer y mantener la integración de
+                videoconsultas solicitada por el usuario. No vendemos, alquilamos ni transferimos
                 datos de usuarios de Google a terceros, no los usamos para publicidad ni para
                 entrenar modelos de inteligencia artificial o aprendizaje automático.
               </li>

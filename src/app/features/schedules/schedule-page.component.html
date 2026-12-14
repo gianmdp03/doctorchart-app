@@ -16,7 +16,7 @@
         <p class="muted">Elegí en qué días y horarios atendés por videollamada. Revisá tus otras agendas para evitar superposiciones.</p>
       } @else if (clinic(); as selected) {
         <h1>Horarios de {{ selected.modality === 'TELECONSULTATION' ? 'Teleconsulta' : selected.name }}</h1>
-        <p class="muted">Organizá tu semana habitual, cargá excepciones y comprobá qué turnos quedan disponibles para reservar.</p>
+        <p class="muted">Organizá tu semana habitual, definí tus reglas de reserva y cargá excepciones o feriados.</p>
       } @else {
         <h1>Mapa semanal de horarios</h1>
         <p class="muted">Visualizá toda tu disponibilidad presencial y por teleconsulta en una sola semana y elegí cualquier agenda para editarla.</p>
@@ -160,7 +160,6 @@
 
     <!-- MAIN WORKSPACE: ONE UNIFIED WEEKLY SCHEDULE CARD -->
     @let weekStats = activeWeekSummary();
-    @let showQuickFill = weekStats.days === 0 || quickFillOpen();
     <div class="schedule-workspace" [class.has-occupied]="!embedded() && showOccupied()">
       <fieldset [disabled]="!canEdit()" class="editor week-editor">
         <legend class="sr-only">Horarios por día de la semana</legend>
@@ -178,7 +177,7 @@
                 @if (weekStats.days > 0) {
                   <span>{{ weekStats.days }} {{ weekStats.days === 1 ? 'día activo' : 'días activos' }} · {{ weekStats.slots }} turnos por semana</span>
                 } @else {
-                  <span>Activá los días que atendés o completá tu semana en un clic.</span>
+                  <span>Activá los días que atendés y cargá tus franjas horarias.</span>
                 }
               </p>
             </div>
@@ -270,20 +269,6 @@
                 />
               </div>
             }
-
-            @if (weekStats.days > 0) {
-              <button
-                type="button"
-                class="quick-fill-toggle-btn"
-                [class.is-open]="quickFillOpen()"
-                [attr.aria-expanded]="quickFillOpen()"
-                (click)="quickFillOpen.set(!quickFillOpen())"
-                data-testid="toggle-quick-fill"
-              >
-                <ng-icon name="lucidePlus" size="14" aria-hidden="true" />
-                <span>Rellenar varios días</span>
-              </button>
-            }
           </div>
 
           @if (!isTeleconsultation() && !readySpecialties().length) {
@@ -302,51 +287,6 @@
           }
 
           <div class="weekly-rows">
-            @if (showQuickFill) {
-              <div class="inline-quick-fill" data-testid="inline-quick-fill">
-                <div class="inline-quick-fill-copy">
-                  <strong>{{ weekStats.days === 0 ? 'Completá tu semana en un clic' : 'Agregar una franja a varios días' }}</strong>
-                  <span>Elegí el horario base y tocá el esquema que usás:</span>
-                </div>
-                <div class="inline-quick-fill-controls">
-                  <div class="compact-time-pair">
-                    <app-time-picker [(ngModel)]="blockStart" label="Inicio de carga rápida" />
-                    <span class="time-sep" aria-hidden="true">a</span>
-                    <app-time-picker [(ngModel)]="blockEnd" label="Fin de carga rápida" [allowEndOfDay]="true" />
-                  </div>
-                  <div class="quick-fill-presets" role="group" aria-label="Aplicar horario rápido a varios días">
-                    <button
-                      type="button"
-                      class="quick-apply-chip"
-                      [disabled]="validatingBlocks()"
-                      (click)="applyPresetImmediately([1, 2, 3, 4, 5])"
-                      data-testid="quick-apply-weekdays"
-                    >
-                      Aplicar Lun a Vie
-                    </button>
-                    <button
-                      type="button"
-                      class="quick-apply-chip"
-                      [disabled]="validatingBlocks()"
-                      (click)="applyPresetImmediately([1, 3, 5])"
-                      data-testid="quick-apply-mwf"
-                    >
-                      Aplicar Lun, Mié y Vie
-                    </button>
-                    <button
-                      type="button"
-                      class="quick-apply-chip"
-                      [disabled]="validatingBlocks()"
-                      (click)="applyPresetImmediately([2, 4])"
-                      data-testid="quick-apply-tt"
-                    >
-                      Aplicar Mar y Jue
-                    </button>
-                  </div>
-                </div>
-              </div>
-            }
-
             @for (day of draft.weekly; track day.weekday) {
               @let dayVisible = visibleRanges(day);
               @let otherAgendaBlocks = occupiedRangesForWeekday(day.weekday);
@@ -527,7 +467,7 @@
           </div>
         </section>
 
-        @if (!teleconsultationScope() && !embedded()) {
+        @if (!teleconsultationScope()) {
           <ng-container *ngTemplateOutlet="rulesAndExceptions; context: { $implicit: selected }" />
         }
       </fieldset>
@@ -601,113 +541,8 @@
         </section>
       }
     </div>
-
-    @if (embedded()) {
-      <details class="guided-advanced-panel" [open]="!teleconsultationScope() && (draft.exceptions.length > 0 || hasExceptionErrors())">
-        <summary class="guided-advanced-summary">
-          <div class="guided-advanced-lead">
-            <span class="guided-advanced-icon" aria-hidden="true">
-              <ng-icon name="lucideSlidersHorizontal" size="18" />
-            </span>
-            <div class="guided-advanced-copy">
-              <strong>Opciones avanzadas</strong>
-              <small>
-                @if (!teleconsultationScope()) {
-                  Anticipación mínima, horizonte de reserva, feriados/excepciones y vista previa de turnos.
-                } @else {
-                  Comprobá los turnos reales generados con tu agenda guardada.
-                }
-              </small>
-            </div>
-          </div>
-
-          <div class="guided-advanced-trailing">
-            @if (!teleconsultationScope()) {
-              <div class="guided-advanced-chips tabular-nums" aria-label="Resumen de reglas activas">
-                <span class="advanced-chip">{{ draft.minNoticeMinutes ?? 0 }} min anticipación</span>
-                <span class="advanced-chip">{{ draft.maxAdvanceDays ?? 30 }} días máx.</span>
-                @if (draft.exceptions.length) {
-                  <span class="advanced-chip is-highlight">
-                    {{ draft.exceptions.length }} {{ draft.exceptions.length === 1 ? 'excepción' : 'excepciones' }}
-                  </span>
-                }
-              </div>
-            }
-            <span class="guided-advanced-trigger" aria-hidden="true">
-              <span>Configurar</span>
-              <ng-icon name="lucideChevronDown" size="15" class="guided-advanced-chevron" />
-            </span>
-          </div>
-        </summary>
-        <div class="guided-advanced-body">
-          @if (!teleconsultationScope()) {
-            <fieldset [disabled]="!canEdit()" class="advanced-fieldset">
-              <legend class="sr-only">Reglas de reserva y excepciones</legend>
-              <ng-container *ngTemplateOutlet="rulesAndExceptions; context: { $implicit: selected }" />
-            </fieldset>
-          }
-          <ng-container *ngTemplateOutlet="availabilityPreview" />
-        </div>
-      </details>
-    } @else {
-      <ng-container *ngTemplateOutlet="availabilityPreview" />
-    }
   }
 </div>
-
-<ng-template #availabilityPreview>
-  <section class="panel preview" aria-labelledby="preview-heading">
-    <h2 id="preview-heading"><ng-icon name="lucideScanEye" aria-hidden="true" /> Disponibilidad calculada</h2>
-    <p class="muted">Consultá los turnos reales generados con la agenda guardada en la zona horaria del consultorio.</p>
-    <div class="actions preview-controls">
-      <div class="picker-field">
-        <label for="availability-date">Fecha inicial</label>
-        <app-date-picker [(ngModel)]="previewDate" inputId="availability-date" inputLabel="Fecha inicial" #previewPicker />
-      </div>
-      <label>
-        <span>Vista</span>
-        <select [(ngModel)]="previewDays">
-          <option [ngValue]="1">Día</option>
-          <option [ngValue]="7">Semana</option>
-        </select>
-      </label>
-      <button type="button" (click)="preview()" [disabled]="previewBusy() || !!previewPicker.error()">
-        {{ previewBusy() ? 'Calculando…' : 'Ver disponibilidad' }}
-      </button>
-    </div>
-    @if (previewError()) {
-      <p role="alert" class="notice error">{{ previewError() }}</p>
-    }
-    @if (previewDaysWithSlots(); as days) {
-      <div class="availability-days">
-        @for (day of days; track day.date) {
-          <section class="availability-day">
-            <header>
-              <h3>{{ dateLabel(day.date) }}</h3>
-              @if (day.slots.length) {
-                <span class="muted tabular-nums">{{ day.slots.length }} {{ day.slots.length === 1 ? 'turno' : 'turnos' }}</span>
-              } @else {
-                <span class="muted">Sin horarios disponibles</span>
-              }
-            </header>
-            @if (day.slots.length) {
-              <ul class="availability-slots" role="list">
-                @for (slot of day.slots; track slot.id) {
-                  <li class="availability-slot">
-                    <strong>{{ slot.time }}</strong>
-                    @if (slot.offset) {
-                      <small class="muted">{{ slot.offset }}</small>
-                    }
-                  </li>
-                }
-              </ul>
-            }
-          </section>
-        }
-      </div>
-    }
-  </section>
-</ng-template>
 
 <ng-template #rulesAndExceptions let-selected>
   <section class="panel rules-panel" aria-labelledby="rules-heading">

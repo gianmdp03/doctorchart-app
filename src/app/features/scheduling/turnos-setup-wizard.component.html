@@ -480,12 +480,14 @@
         @if (currentStep() === 'teleconsultation') {
           <section class="step-section" aria-labelledby="step-heading">
             <header class="step-header">
-              <h1 #stepHeading id="step-heading" tabindex="-1">Teleconsultas y <span translate="no">Google Meet</span></h1>
+              <h1 #stepHeading id="step-heading" tabindex="-1">Configuración de teleconsultas</h1>
               <p class="step-lead">
                 @if (!readiness().hasInPersonOperational) {
-                  Como elegiste atender sin consultorios presenciales, necesitás habilitar la teleconsulta para completar tu configuración.
+                  Conectá tu cuenta de <span translate="no">Google Meet</span> y elegí en qué especialidades atendés a distancia para habilitar tu agenda de teleconsulta.
+                } @else if (wantsTeleconsultation() || readiness().enabledTeleconsultations.length > 0) {
+                  Ya seleccionaste teleconsulta en el paso anterior. Vinculá <span translate="no">Google Meet</span> para generar enlaces automáticos y confirmá en qué especialidades atendés por videollamada.
                 } @else {
-                  ¿También querés atender pacientes mediante videollamadas? Este paso es opcional si ya tenés consultorios presenciales activos.
+                  En el paso anterior elegiste atención solo presencial. Si querés sumar videollamadas, vinculá <span translate="no">Google Meet</span> y activá las especialidades abajo; si no, avanzá directo a Horarios.
                 }
               </p>
             </header>
@@ -691,11 +693,11 @@
                   <p class="muted">Completá primero la configuración de al menos una especialidad en Mis especialidades para habilitar teleconsultas.</p>
                 }
 
-                @if (readiness().hasInPersonOperational && readiness().enabledTeleconsultations.length === 0) {
+                @if (readiness().hasInPersonOperational && readiness().enabledTeleconsultations.length === 0 && wantsTeleconsultation()) {
                   <div class="optional-skip-bar">
-                    <p class="muted">Si solo atendés de forma presencial, podés continuar sin activar teleconsultas.</p>
+                    <p class="muted">¿Preferís configurar las teleconsultas más adelante?</p>
                     <button type="button" class="dc-button dc-button--quiet btn-compact" (click)="skipTeleconsultationStep()">
-                      Continuar sin teleconsultas
+                      Continuar solo presencial
                     </button>
                   </div>
                 }
@@ -710,7 +712,7 @@
             <header class="step-header">
               <h1 #stepHeading id="step-heading" tabindex="-1">Horarios de atención</h1>
               <p class="step-lead">
-                Elegí en qué días y franjas atendés en cada agenda y cuánto dura cada turno. Las opciones de anticipación y feriados quedan disponibles al pie si necesitás personalizarlas.
+                Elegí en qué días y franjas atendés en cada agenda, cuánto dura cada turno y tus reglas de anticipación o feriados.
               </p>
             </header>
 
@@ -1177,19 +1179,20 @@
                 type="button"
                 class="dc-button dc-button--primary"
                 data-testid="wizard-next-btn"
+                [disabled]="nextStepBusy()"
                 (click)="goNext()"
               >
                 <span>
                   @switch (currentStep()) {
-                    @case ('modalities') { Continuar a Teleconsultas }
+                    @case ('modalities') {
+                      {{ shouldSkipTeleconsultationOnNext() ? 'Continuar a Horarios' : 'Continuar a Teleconsultas' }}
+                    }
                     @case ('teleconsultation') { Continuar a Horarios }
                     @case ('schedules') {
-                      {{ scheduleDirty() ? 'Guardar y revisar mapa semanal' : 'Revisar mapa semanal' }}
+                      {{ nextStepBusy() ? 'Guardando…' : scheduleDirty() ? 'Guardar y revisar mapa semanal' : 'Revisar mapa semanal' }}
                     }
                     @case ('weekly-review') { Ir a Reservas online }
-                    @case ('publication') {
-                      {{ readiness().onlineBookingReadiness === 'published_active' ? 'Continuar a Secretaría' : 'Ver pasos restantes' }}
-                    }
+                    @case ('publication') { {{ publicationNextLabel() }} }
                     @case ('secretaries') { Ver resumen final }
                     @default { Siguiente }
                   }
@@ -1207,7 +1210,7 @@
     </main>
   </div>
 
-  @if (pendingStepTransition()) {
+  @if (pendingUnsavedAction(); as pendingAction) {
     <div
       class="unsaved-modal-backdrop"
       (click)="cancelPendingStepTransition()"
@@ -1231,7 +1234,13 @@
           <div class="unsaved-modal-copy">
             <h2 id="unsaved-modal-title">Tenés cambios sin guardar</h2>
             <p id="unsaved-modal-desc">
-              Si cambiás de sección ahora sin guardar, se perderán las modificaciones pendientes de este paso.
+              @if (pendingAction.kind === 'agenda') {
+                Si cambiás de agenda ahora sin guardar, se perderán las modificaciones pendientes de estos horarios.
+              } @else if (pendingAction.kind === 'route') {
+                Si salís del asistente ahora sin guardar, se perderán las modificaciones pendientes de este paso.
+              } @else {
+                Si cambiás de sección ahora sin guardar, se perderán las modificaciones pendientes de este paso.
+              }
             </p>
           </div>
           <button

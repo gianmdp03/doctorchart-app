@@ -89,14 +89,24 @@ import {
   summarizeWeeklySchedule,
 } from './weekly-schedule-overview.component';
 
+type PendingUnsavedAction =
+  | { kind: 'step'; target: TurnosSetupStepKey }
+  | { kind: 'agenda'; agenda: TurnosAgendaSummary }
+  | { kind: 'route'; resolve: (allow: boolean) => void };
+
 export const turnosSetupCanDeactivateGuard: CanDeactivateFn<TurnosSetupWizardComponent> = (
   component,
+  _currentRoute,
+  currentState,
+  nextState,
 ) => {
   if (!component?.hasUnsavedWork()) return true;
-  if (typeof window === 'undefined') return true;
-  return window.confirm(
-    'Tenés cambios sin guardar en este paso del asistente. ¿Querés salir de todas formas?',
-  );
+  const currentPath = currentState?.url?.split('?')[0] ?? '';
+  const nextPath = nextState?.url?.split('?')[0] ?? '';
+  if (currentPath && nextPath && currentPath === nextPath) {
+    return true;
+  }
+  return component.requestRouteDeactivation();
 };
 
 @Component({
@@ -202,9 +212,25 @@ export class TurnosSetupWizardComponent implements OnInit {
 
   // Step 6: Publication dirty state
   readonly publicationDirty = signal(false);
+  readonly nextStepBusy = signal(false);
 
-  // Step navigation unsaved-changes guard (centered modal confirmation)
-  readonly pendingStepTransition = signal<TurnosSetupStepKey | null>(null);
+  readonly publicationNextLabel = computed(() => {
+    if (!this.readiness().onlineBookingAvailable) return 'Continuar a Secretaría';
+    const pub = this.embeddedPublication();
+    if (this.nextStepBusy() || pub?.saving()) {
+      return pub && !pub.published() && !pub.hasPublication() ? 'Publicando…' : 'Guardando…';
+    }
+    if (pub?.loaded() && !pub.published() && !pub.hasPublication()) {
+      return 'Publicar y continuar';
+    }
+    if (this.publicationDirty()) {
+      return 'Guardar y continuar';
+    }
+    return 'Continuar a Secretaría';
+  });
+
+  // Step, agenda, and route navigation unsaved-changes guard (single centered modal confirmation)
+  readonly pendingUnsavedAction = signal<PendingUnsavedAction | null>(null);
   readonly unsavedModalBusy = signal(false);
 
   readonly canSavePendingStep = computed(() => {
@@ -246,6 +272,13 @@ export class TurnosSetupWizardComponent implements OnInit {
     if (saved !== null && saved !== undefined) return saved;
     return this.readiness().enabledTeleconsultations.length > 0;
   });
+
+  readonly shouldSkipTeleconsultationOnNext = computed(
+    () =>
+      !this.wantsTeleconsultation() &&
+      this.readiness().enabledTeleconsultations.length === 0 &&
+      this.readiness().hasInPersonOperational,
+  );
 
   readonly allInPersonClinics = computed(() =>
     this.setup.clinics().filter(clinic => clinic.modality !== 'TELECONSULTATION'),
@@ -332,6 +365,11 @@ export class TurnosSetupWizardComponent implements OnInit {
 
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
+      const pending = this.pendingUnsavedAction();
+      if (pending?.kind === 'route') {
+        pending.resolve(false);
+        this.pendingUnsavedAction.set(null);
+      }
       if (this.copyTimer) clearTimeout(this.copyTimer);
     });
   }
@@ -429,14 +467,25 @@ export class TurnosSetupWizardComponent implements OnInit {
     event.preventDefault();
   }
 
+  requestRouteDeactivation(): Promise<boolean> {
+    if (!this.hasUnsavedWork()) return Promise.resolve(true);
+    const existing = this.pendingUnsavedAction();
+    if (existing?.kind === 'route') {
+      existing.resolve(false);
+    }
+    return new Promise<boolean>(resolve => {
+      this.pendingUnsavedAction.set({ kind: 'route', resolve });
+      afterNextRender(() => this.unsavedModalRef()?.nativeElement?.focus(), { injector: this.injector });
+    });
+  }
+
   goToStep(target: TurnosSetupStepKey, force = false): void {
     if (target === this.currentStep()) return;
     if (!force && this.hasUnsavedWork()) {
-      this.pendingStepTransition.set(target);
-      afterNextRender(() => this.unsavedModalRef()?.nativeElement?.focus(), { injector: this.injector });
+      this.openUnsavedModal({ kind: 'step', target });
       return;
     }
-    this.pendingStepTransition.set(null);
+    this.clearPendingUnsavedAction(false);
     this.clinicEditorOpen.set(false);
     this.clinicFormDirty.set(false);
     this.scheduleDirty.set(false);
@@ -444,9 +493,26 @@ export class TurnosSetupWizardComponent implements OnInit {
     this.applyStep(target, false);
   }
 
+  private openUnsavedModal(action: PendingUnsavedAction): void {
+    const existing = this.pendingUnsavedAction();
+    if (existing?.kind === 'route') {
+      existing.resolve(false);
+    }
+    this.pendingUnsavedAction.set(action);
+    afterNextRender(() => this.unsavedModalRef()?.nativeElement?.focus(), { injector: this.injector });
+  }
+
+  private clearPendingUnsavedAction(resolveRouteWith?: boolean): void {
+    const existing = this.pendingUnsavedAction();
+    this.pendingUnsavedAction.set(null);
+    if (existing?.kind === 'route' && resolveRouteWith !== undefined) {
+      existing.resolve(resolveRouteWith);
+    }
+  }
+
   async saveAndContinuePendingStepTransition(): Promise<void> {
-    const target = this.pendingStepTransition();
-    if (!target || this.unsavedModalBusy()) return;
+    const pending = this.pendingUnsavedAction();
+    if (!pending || this.unsavedModalBusy()) return;
     this.unsavedModalBusy.set(true);
     let saved = false;
     try {
@@ -454,32 +520,56 @@ export class TurnosSetupWizardComponent implements OnInit {
         saved = (await this.embeddedSchedule()?.save()) ?? false;
       } else if (this.currentStep() === 'publication') {
         const pub = this.embeddedPublication();
-        saved = pub ? await pub.save(pub.published()) : false;
+        saved = pub ? await pub.save(pub.published() || !pub.hasPublication()) : false;
       }
     } finally {
       this.unsavedModalBusy.set(false);
     }
-    if (saved) {
-      this.goToStep(target, true);
+    if (!saved) {
+      this.clearPendingUnsavedAction(false);
+      return;
+    }
+    this.scheduleDirty.set(false);
+    this.publicationDirty.set(false);
+    if (pending.kind === 'step') {
+      this.goToStep(pending.target, true);
+    } else if (pending.kind === 'agenda') {
+      this.pendingUnsavedAction.set(null);
+      this.applySelectedAgenda(pending.agenda);
     } else {
-      this.pendingStepTransition.set(null);
+      this.clearPendingUnsavedAction(true);
     }
   }
 
-  confirmPendingStepTransition(): void {
-    const target = this.pendingStepTransition();
-    if (!target || this.unsavedModalBusy()) return;
-    if (this.currentStep() === 'schedules') {
-      void this.embeddedSchedule()?.discardDraft();
-    } else if (this.currentStep() === 'publication') {
-      this.embeddedPublication()?.cancelEdit();
+  async confirmPendingStepTransition(): Promise<void> {
+    const pending = this.pendingUnsavedAction();
+    if (!pending || this.unsavedModalBusy()) return;
+    this.unsavedModalBusy.set(true);
+    try {
+      if (this.currentStep() === 'schedules') {
+        await this.embeddedSchedule()?.discardDraft();
+      } else if (this.currentStep() === 'publication') {
+        this.embeddedPublication()?.cancelEdit();
+      }
+    } finally {
+      this.unsavedModalBusy.set(false);
     }
-    this.goToStep(target, true);
+    this.clinicFormDirty.set(false);
+    this.scheduleDirty.set(false);
+    this.publicationDirty.set(false);
+    if (pending.kind === 'step') {
+      this.goToStep(pending.target, true);
+    } else if (pending.kind === 'agenda') {
+      this.pendingUnsavedAction.set(null);
+      this.applySelectedAgenda(pending.agenda);
+    } else {
+      this.clearPendingUnsavedAction(true);
+    }
   }
 
   cancelPendingStepTransition(): void {
     if (this.unsavedModalBusy()) return;
-    this.pendingStepTransition.set(null);
+    this.clearPendingUnsavedAction(false);
   }
 
   goPrevious(): void {
@@ -489,13 +579,46 @@ export class TurnosSetupWizardComponent implements OnInit {
   }
 
   async goNext(): Promise<void> {
-    if (this.currentStep() === 'schedules' && this.scheduleDirty()) {
+    if (this.nextStepBusy()) return;
+    const step = this.currentStep();
+
+    if (step === 'modalities' && this.shouldSkipTeleconsultationOnNext()) {
+      this.setup.markStepSkipped('teleconsultation');
+      this.goToStep('schedules');
+      return;
+    }
+
+    if (step === 'schedules' && this.scheduleDirty()) {
       const editor = this.embeddedSchedule();
       if (editor && editor.canSave()) {
-        const saved = await editor.save();
-        if (!saved) return;
+        this.nextStepBusy.set(true);
+        try {
+          const saved = await editor.save();
+          if (!saved) return;
+        } finally {
+          this.nextStepBusy.set(false);
+        }
       }
     }
+
+    if (step === 'publication' && this.readiness().onlineBookingAvailable) {
+      const pub = this.embeddedPublication();
+      if (pub && pub.loaded() && !pub.conflict()) {
+        const shouldPublishInitial = !pub.published() && !pub.hasPublication();
+        const shouldSaveDirty = this.publicationDirty();
+        if (shouldPublishInitial || shouldSaveDirty) {
+          this.nextStepBusy.set(true);
+          try {
+            const publishFlag = shouldPublishInitial ? true : pub.published();
+            const saved = await pub.save(publishFlag);
+            if (!saved) return;
+          } finally {
+            this.nextStepBusy.set(false);
+          }
+        }
+      }
+    }
+
     const idx = this.currentStepIndex();
     if (idx < 0 || idx >= TURNOS_SETUP_STEP_ORDER.length - 1) return;
     this.goToStep(TURNOS_SETUP_STEP_ORDER[idx + 1]);
@@ -554,6 +677,8 @@ export class TurnosSetupWizardComponent implements OnInit {
     });
     if (enabled) {
       this.setup.unmarkStepSkipped('teleconsultation');
+    } else if (this.readiness().enabledTeleconsultations.length === 0) {
+      this.setup.markStepSkipped('teleconsultation');
     }
   }
 
@@ -731,6 +856,22 @@ export class TurnosSetupWizardComponent implements OnInit {
 
   // Step 4: Schedules
   selectAgendaForSchedule(agenda: TurnosAgendaSummary): void {
+    const current = this.selectedAgenda();
+    if (
+      current &&
+      current.clinicId === agenda.clinicId &&
+      (current.specialtyContextId ?? null) === (agenda.specialtyContextId ?? null)
+    ) {
+      return;
+    }
+    if (this.scheduleDirty()) {
+      this.openUnsavedModal({ kind: 'agenda', agenda });
+      return;
+    }
+    this.applySelectedAgenda(agenda);
+  }
+
+  private applySelectedAgenda(agenda: TurnosAgendaSummary): void {
     this.selectedScheduleClinicId.set(agenda.clinicId);
     this.selectedTeleContextId.set(agenda.specialtyContextId ?? null);
   }

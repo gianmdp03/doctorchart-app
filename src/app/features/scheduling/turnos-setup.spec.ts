@@ -531,14 +531,34 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
     expect(comp.googleOAuthNotice()?.tone).toBe('warning');
 
     // Clean state allows deactivation without confirmation
-    expect(turnosSetupCanDeactivateGuard(comp, {} as never, {} as never, {} as never)).toBe(true);
+    expect(turnosSetupCanDeactivateGuard(comp, {} as never, { url: '/scheduling/setup?step=teleconsultation' } as never, { url: '/calendar' } as never)).toBe(true);
 
-    // Dirty embedded publication prompts before leaving
+    // Same-route query param change never triggers route deactivation modal
     comp.goToStep('publication');
     comp.publicationDirty.set(true);
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    expect(turnosSetupCanDeactivateGuard(comp, {} as never, {} as never, {} as never)).toBe(false);
-    expect(confirmSpy).toHaveBeenCalledOnce();
+    expect(
+      turnosSetupCanDeactivateGuard(
+        comp,
+        {} as never,
+        { url: '/scheduling/setup?step=publication' } as never,
+        { url: '/scheduling/setup?step=teleconsultation' } as never,
+      ),
+    ).toBe(true);
+
+    // Leaving to another route while dirty opens the single centered modal (no window.confirm)
+    const confirmSpy = vi.spyOn(window, 'confirm');
+    const leavePromise = turnosSetupCanDeactivateGuard(
+      comp,
+      {} as never,
+      { url: '/scheduling/setup?step=publication' } as never,
+      { url: '/calendar' } as never,
+    ) as Promise<boolean>;
+    fixture.detectChanges();
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[data-testid="unsaved-step-modal"]')).not.toBeNull();
+    (fixture.nativeElement.querySelector('[data-testid="unsaved-modal-stay"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(await leavePromise).toBe(false);
     confirmSpy.mockRestore();
 
     // Switching steps while dirty opens the centered unsaved-changes modal
@@ -558,8 +578,8 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
     comp.goToStep('summary');
     fixture.detectChanges();
     (fixture.nativeElement.querySelector('[data-testid="unsaved-modal-discard"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(comp.currentStep()).toBe('summary'));
     fixture.detectChanges();
-    expect(comp.currentStep()).toBe('summary');
     expect(comp.publicationDirty()).toBe(false);
   });
 
@@ -754,5 +774,126 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
 
     expect(fixture.componentInstance.readiness().mode).toBe('first_time');
     expect(fixture.componentInstance.currentStep()).toBe('welcome');
+  });
+
+  it('skips teleconsultation step on Next when user stays in-person only, and goes to teleconsultation when selected', async () => {
+    setupModule({
+      clinics: [IN_PERSON_CLINIC],
+      schedule: VALID_SCHEDULE('10'),
+      queryParams: { step: 'modalities' },
+    });
+    await TestBed.compileComponents();
+
+    const fixture = TestBed.createComponent(TurnosSetupWizardComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(fixture.componentInstance.initialStepResolved()).toBe(true));
+    fixture.detectChanges();
+
+    const comp = fixture.componentInstance;
+    expect(comp.wantsTeleconsultation()).toBe(false);
+    expect(fixture.nativeElement.querySelector('[data-testid="wizard-next-btn"]')?.textContent).toContain(
+      'Continuar a Horarios',
+    );
+
+    await comp.goNext();
+    fixture.detectChanges();
+    expect(comp.currentStep()).toBe('schedules');
+
+    // Going back to modalities and enabling teleconsultation routes Next to teleconsultation
+    comp.goToStep('modalities');
+    comp.toggleTeleconsultationModality(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="wizard-next-btn"]')?.textContent).toContain(
+      'Continuar a Teleconsultas',
+    );
+
+    await comp.goNext();
+    fixture.detectChanges();
+    expect(comp.currentStep()).toBe('teleconsultation');
+    expect(fixture.nativeElement.textContent).toContain('Ya seleccionaste teleconsulta en el paso anterior');
+  });
+
+  it('publishes and advances in a single click when clicking Next on the mandatory publication step', async () => {
+    const spies = setupModule({
+      clinics: [IN_PERSON_CLINIC],
+      schedule: VALID_SCHEDULE('10'),
+      publication: {
+        version: '0',
+        name: 'Dra. Gómez',
+        description: '',
+        published: false,
+        specialtyContextIds: ['101'],
+        clinics: [{ clinicId: '10', enabled: true, address: 'Av. Cabildo 1200' }],
+        questions: [],
+      },
+      queryParams: { step: 'publication' },
+    });
+    spies.savePublication.mockImplementation((payload: Publication) =>
+      of({ ...payload, version: '1', publicId: 'dra-gomez', published: true }),
+    );
+    await TestBed.compileComponents();
+
+    const fixture = TestBed.createComponent(TurnosSetupWizardComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(fixture.componentInstance.initialStepResolved()).toBe(true));
+    await vi.waitFor(() =>
+      expect(fixture.nativeElement.querySelector('[data-testid="wizard-next-btn"]')?.textContent).toContain(
+        'Publicar y continuar',
+      ),
+    );
+
+    await fixture.componentInstance.goNext();
+    fixture.detectChanges();
+
+    expect(spies.savePublication).toHaveBeenCalledOnce();
+    expect(spies.savePublication.mock.calls[0][0].published).toBe(true);
+    expect(fixture.componentInstance.currentStep()).toBe('secretaries');
+  });
+
+  it('protects unsaved schedule changes when switching agendas in step 4 using only the centered modal', async () => {
+    const teleClinic: Clinic = {
+      ...IN_PERSON_CLINIC,
+      id: '20',
+      name: 'Teleconsulta',
+      modality: 'TELECONSULTATION',
+    };
+    setupModule({
+      clinics: [IN_PERSON_CLINIC, teleClinic],
+      schedule: VALID_SCHEDULE('10'),
+      queryParams: { step: 'schedules' },
+    });
+    await TestBed.compileComponents();
+
+    const fixture = TestBed.createComponent(TurnosSetupWizardComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(fixture.componentInstance.initialStepResolved()).toBe(true));
+    fixture.detectChanges();
+
+    const comp = fixture.componentInstance;
+    const confirmSpy = vi.spyOn(window, 'confirm');
+    comp.scheduleDirty.set(true);
+    comp.selectAgendaForSchedule({
+      key: 'tele:20:101',
+      clinicId: '20',
+      specialtyContextId: '101',
+      name: 'Teleconsulta · Pediatría',
+      modality: 'TELECONSULTATION',
+      active: true,
+      hasSchedule: false,
+      daysCount: 0,
+      blockCount: 0,
+      needsGoogleMeet: false,
+      status: 'missing_hours',
+    });
+    fixture.detectChanges();
+
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[data-testid="unsaved-step-modal"]')).not.toBeNull();
+    expect(comp.selectedScheduleClinicId()).toBe('10');
+
+    (fixture.nativeElement.querySelector('[data-testid="unsaved-modal-discard"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(comp.selectedScheduleClinicId()).toBe('20'));
+    expect(comp.scheduleDirty()).toBe(false);
+    confirmSpy.mockRestore();
   });
 });

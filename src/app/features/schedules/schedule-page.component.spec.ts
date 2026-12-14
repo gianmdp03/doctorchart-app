@@ -35,7 +35,7 @@ describe('Schedule editor interaction and concurrency',()=>{
   await c.loadOccupied('2026-11-02');
   c.selectedDays=[2,3];await c.addBlocks();c.addException();fixture.detectChanges();
   expect(c.draft.weekly[1].ranges).toHaveLength(1);expect(c.draft.weekly[2].ranges).toHaveLength(1);
-  expect(fixture.nativeElement.querySelectorAll('app-date-picker').length).toBe(4);
+  expect(fixture.nativeElement.querySelectorAll('app-date-picker').length).toBe(3);
   expect(fixture.nativeElement.textContent).toContain('Agenda virtual de prueba');
   expect(fixture.nativeElement.querySelector('input[type=date]')).toBeNull();
   expect(fixture.nativeElement.textContent).toContain(MOCK_CLINICS_FIXTURES[0].name);
@@ -248,13 +248,19 @@ describe('Schedule editor interaction and concurrency',()=>{
   const fixture=await create();expect(fixture.componentInstance.specialty()).toEqual({id:'101',name:'Medicina General'});
   expect(fixture.nativeElement.querySelector('.selected-clinic select')).toBeNull();
  });
- it('removes a block, keeps exception durations, and uses backend preview results',async()=>{
+ it('removes a block, keeps exception durations, and renders rules and exceptions directly without advanced accordion or quick-fill',async()=>{
   const fixture=await create(),c=fixture.componentInstance;c.removeRange(c.draft.weekly[0],0);c.addException();
   c.draft.exceptions[0].from='2027-01-03';c.addRange(c.draft.exceptions[0]);c.draft.exceptions[0].ranges[0].slotMinutes=40;
   await c.save();expect(api.save.mock.calls[0][1].weekly[0].ranges).toEqual([]);
   expect(api.save.mock.calls[0][1].exceptions[0].ranges[0]).toMatchObject({slotMinutes:40,specialtyContextId:'101'});
-  api.availability.mockReturnValue(of({clinicId:'103',timezone:'UTC',scheduleVersion:'8',generatedAt:'2027-01-01T00:00Z',days:[{date:'2027-01-03',slots:[{start:'2027-01-03T09:00Z',end:'2027-01-03T09:40Z'}]}]}));
-  c.previewDate='2027-01-03';await c.preview();fixture.detectChanges();expect(fixture.nativeElement.textContent).toContain('09:00–09:40');
+  fixture.detectChanges();
+  const text=fixture.nativeElement.textContent??'';
+  expect(text).toContain('Reglas de los turnos');
+  expect(text).toContain('Excepciones y feriados');
+  expect(text).not.toContain('Opciones avanzadas');
+  expect(text).not.toContain('Disponibilidad calculada');
+  expect(fixture.nativeElement.querySelector('[data-testid="toggle-quick-fill"]')).toBeNull();
+  expect(fixture.nativeElement.querySelector('[data-testid="inline-quick-fill"]')).toBeNull();
  });
 
 

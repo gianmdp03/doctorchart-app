@@ -154,7 +154,6 @@ export class SchedulePageComponent {
   readonly dirtyChange = output<boolean>();
 
   readonly durationPresets = [15, 20, 30, 45, 60] as const;
-  readonly quickFillOpen = signal(false);
   readonly copySourceWeekday = signal<number | null>(null);
   readonly copyTargets = signal<number[]>([]);
 
@@ -412,22 +411,6 @@ export class SchedulePageComponent {
     const diff = eh * 60 + em - (sh * 60 + sm);
     if (diff <= 0 || !Number.isInteger(this.blockMinutes) || this.blockMinutes < 5) return 0;
     return Math.floor(diff / this.blockMinutes);
-  }
-
-  applyDayPreset(days: number[]): void {
-    this.selectedDays = [...days];
-    this.blockError.set('');
-    this.blockConflict.set(null);
-  }
-
-  async applyPresetImmediately(days: number[]): Promise<void> {
-    this.selectedDays = [...days];
-    this.blockError.set('');
-    this.blockConflict.set(null);
-    await this.addBlocks();
-    if (!this.blockError() && !this.blockConflict()) {
-      this.quickFillOpen.set(false);
-    }
   }
 
   setBlockMinutes(mins: number): void {
