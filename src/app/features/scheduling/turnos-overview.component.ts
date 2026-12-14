@@ -352,7 +352,7 @@ export class TurnosOverviewComponent implements OnInit {
     if (!caps) return null;
     const used = caps.usage.counted;
     const max = caps.entitlements.max_clinics;
-    if (max === null || max === undefined) {
+    if (max === null || max === undefined || max < 0) {
       return `${used} ${used === 1 ? 'consultorio en cupo' : 'consultorios en cupo'} (sin límite)`;
     }
     return `${used} de ${max} ${max === 1 ? 'consultorio' : 'consultorios'} en cupo`;
@@ -361,7 +361,7 @@ export class TurnosOverviewComponent implements OnInit {
   readonly quotaExceeded = computed(() => {
     const caps = this.setup.capabilities();
     const max = caps?.entitlements.max_clinics;
-    return max !== null && max !== undefined && caps!.usage.counted > max;
+    return max !== null && max !== undefined && max >= 0 && caps!.usage.counted > max;
   });
 
   readonly googleMeetSummary = computed<{

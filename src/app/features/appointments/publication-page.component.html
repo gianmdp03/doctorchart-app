@@ -172,12 +172,18 @@
 
       <details class="publication-panel embedded-questions-disclosure" [open]="draft.questions.length > 0">
         <summary class="embedded-questions-summary">
-          <span>
+          <span class="embedded-questions-copy">
             <strong>Preguntas adicionales al paciente (opcional)</strong>
             <small class="muted">DoctorChart ya solicita nombre, DNI, teléfono y correo electrónico automáticamente.</small>
           </span>
-          <span class="embedded-questions-count tabular-nums">
-            {{ draft.questions.length ? draft.questions.length + (draft.questions.length === 1 ? ' pregunta' : ' preguntas') : 'Sin preguntas extra' }}
+          <span class="embedded-questions-trailing">
+            <span class="embedded-questions-count tabular-nums" [class.has-items]="draft.questions.length > 0">
+              {{ draft.questions.length ? draft.questions.length + (draft.questions.length === 1 ? ' pregunta' : ' preguntas') : 'Sin preguntas extra' }}
+            </span>
+            <span class="embedded-questions-trigger" aria-hidden="true">
+              <span>{{ draft.questions.length ? 'Gestionar' : 'Agregar' }}</span>
+              <ng-icon name="lucideChevronDown" size="15" class="embedded-questions-chevron" />
+            </span>
           </span>
         </summary>
         <div class="embedded-questions-body">

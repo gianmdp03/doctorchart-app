@@ -343,6 +343,7 @@ describe('evaluateTurnosReadiness domain scenarios', () => {
 describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
   function setupModule(options: {
     clinics?: Clinic[];
+    capabilities?: ClinicCapabilities;
     publication?: Publication;
     schedule?: ClinicSchedule;
     secretaries?: StaffAccess[];
@@ -401,7 +402,7 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
         {
           provide: ClinicsService,
           useValue: {
-            getCapabilities: () => of(VERIFIED_CAPS),
+            getCapabilities: () => of(options.capabilities ?? VERIFIED_CAPS),
             listClinics: () => of({ items: clinics, page: 0, size: 100, totalElements: clinics.length }),
             getClinic: (id: string) => of(clinics.find(c => c.id === id) ?? IN_PERSON_CLINIC),
             listTeleconsultations: () => of([]),
@@ -700,5 +701,31 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
     fixture.componentInstance.selectTab('secretaries');
     fixture.detectChanges();
     expect(el.textContent).toContain('Acceso de secretaría no incluido en tu plan actual');
+  });
+
+  it('treats max_clinics = -1 as unlimited quota without showing an over-quota warning', async () => {
+    setupModule({
+      clinics: [IN_PERSON_CLINIC],
+      capabilities: {
+        ...VERIFIED_CAPS,
+        entitlements: { ...VERIFIED_CAPS.entitlements, max_clinics: -1 },
+        usage: { counted: 1 },
+      },
+      queryParams: { tab: 'clinics' },
+    });
+    await TestBed.compileComponents();
+
+    const setup = TestBed.inject(TurnosSetupService);
+    const fixture = TestBed.createComponent(TurnosOverviewComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(setup.loaded()).toBe(true));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.quotaExceeded()).toBe(false);
+    expect(fixture.componentInstance.clinicQuotaLabel()).toBe('1 consultorio en cupo (sin límite)');
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('1 consultorio en cupo (sin límite)');
+    expect(el.textContent).not.toContain('Superaste el cupo');
+    expect(el.textContent).not.toContain('1 de -1');
   });
 });

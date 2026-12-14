@@ -341,6 +341,12 @@ p { margin: 6px 0 0; }
 .embedded-questions-disclosure {
   padding: 0;
   overflow: hidden;
+  transition: border-color var(--dc-motion) var(--dc-ease);
+}
+
+.embedded-questions-disclosure:hover,
+.embedded-questions-disclosure[open] {
+  border-color: color-mix(in srgb, var(--dc-brand) 38%, var(--dc-line));
 }
 
 .embedded-questions-summary {
@@ -348,16 +354,34 @@ p { margin: 6px 0 0; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  min-height: 52px;
+  gap: 10px 16px;
+  min-height: 56px;
   padding: 14px clamp(16px, 2.5vw, 22px);
   cursor: pointer;
   list-style: none;
+  transition: background-color var(--dc-motion) var(--dc-ease);
+}
+
+.embedded-questions-summary:hover {
+  background: var(--dc-subtle);
 }
 
 .embedded-questions-summary::-webkit-details-marker { display: none; }
+
+.embedded-questions-copy {
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
 .embedded-questions-summary strong { display: block; font-size: .9375rem; color: var(--dc-text); }
 .embedded-questions-summary small { display: block; margin-top: 2px; }
+
+.embedded-questions-trailing {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 
 .embedded-questions-count {
   padding: 4px 10px;
@@ -366,6 +390,43 @@ p { margin: 6px 0 0; }
   color: var(--dc-text-secondary);
   font-size: .8125rem;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.embedded-questions-count.has-items {
+  background: var(--dc-brand-soft);
+  color: var(--dc-brand-ink);
+}
+
+.embedded-questions-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: var(--dc-radius-control);
+  border: 1px solid var(--dc-control-line, var(--dc-line));
+  background: var(--dc-subtle);
+  color: var(--dc-text);
+  font-size: .8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+}
+
+.embedded-questions-summary:hover .embedded-questions-trigger,
+.embedded-questions-disclosure[open] .embedded-questions-trigger {
+  background: var(--dc-brand-soft);
+  border-color: color-mix(in srgb, var(--dc-brand) 48%, var(--dc-line));
+  color: var(--dc-brand-ink);
+}
+
+.embedded-questions-chevron {
+  transition: transform var(--dc-motion) var(--dc-ease);
+}
+
+.embedded-questions-disclosure[open] .embedded-questions-chevron {
+  transform: rotate(180deg);
 }
 
 .embedded-questions-body {

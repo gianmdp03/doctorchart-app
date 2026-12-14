@@ -527,26 +527,8 @@
           </div>
         </section>
 
-        @if (!teleconsultationScope()) {
-          @if (embedded()) {
-            <details class="guided-advanced-panel" [open]="draft.exceptions.length > 0 || hasExceptionErrors()">
-              <summary class="guided-advanced-summary">
-                <span class="guided-advanced-title">
-                  <ng-icon name="lucideSlidersHorizontal" aria-hidden="true" />
-                  <span>Opciones avanzadas: anticipación, horizonte y feriados/excepciones</span>
-                </span>
-                <span class="guided-advanced-meta tabular-nums">
-                  {{ draft.minNoticeMinutes ?? 0 }} min anticipación · {{ draft.maxAdvanceDays ?? 30 }} días máximo
-                  @if (draft.exceptions.length) { · {{ draft.exceptions.length }} {{ draft.exceptions.length === 1 ? 'excepción' : 'excepciones' }} }
-                </span>
-              </summary>
-              <div class="guided-advanced-body">
-                <ng-container *ngTemplateOutlet="rulesAndExceptions; context: { $implicit: selected }" />
-              </div>
-            </details>
-          } @else {
-            <ng-container *ngTemplateOutlet="rulesAndExceptions; context: { $implicit: selected }" />
-          }
+        @if (!teleconsultationScope() && !embedded()) {
+          <ng-container *ngTemplateOutlet="rulesAndExceptions; context: { $implicit: selected }" />
         }
       </fieldset>
 
@@ -621,15 +603,49 @@
     </div>
 
     @if (embedded()) {
-      <details class="guided-advanced-panel">
+      <details class="guided-advanced-panel" [open]="!teleconsultationScope() && (draft.exceptions.length > 0 || hasExceptionErrors())">
         <summary class="guided-advanced-summary">
-          <span class="guided-advanced-title">
-            <ng-icon name="lucideScanEye" aria-hidden="true" />
-            <span>Comprobar turnos generados (disponibilidad calculada)</span>
-          </span>
-          <span class="guided-advanced-meta">Opcional · Revisá horarios reales por fecha</span>
+          <div class="guided-advanced-lead">
+            <span class="guided-advanced-icon" aria-hidden="true">
+              <ng-icon name="lucideSlidersHorizontal" size="18" />
+            </span>
+            <div class="guided-advanced-copy">
+              <strong>Opciones avanzadas</strong>
+              <small>
+                @if (!teleconsultationScope()) {
+                  Anticipación mínima, horizonte de reserva, feriados/excepciones y vista previa de turnos.
+                } @else {
+                  Comprobá los turnos reales generados con tu agenda guardada.
+                }
+              </small>
+            </div>
+          </div>
+
+          <div class="guided-advanced-trailing">
+            @if (!teleconsultationScope()) {
+              <div class="guided-advanced-chips tabular-nums" aria-label="Resumen de reglas activas">
+                <span class="advanced-chip">{{ draft.minNoticeMinutes ?? 0 }} min anticipación</span>
+                <span class="advanced-chip">{{ draft.maxAdvanceDays ?? 30 }} días máx.</span>
+                @if (draft.exceptions.length) {
+                  <span class="advanced-chip is-highlight">
+                    {{ draft.exceptions.length }} {{ draft.exceptions.length === 1 ? 'excepción' : 'excepciones' }}
+                  </span>
+                }
+              </div>
+            }
+            <span class="guided-advanced-trigger" aria-hidden="true">
+              <span>Configurar</span>
+              <ng-icon name="lucideChevronDown" size="15" class="guided-advanced-chevron" />
+            </span>
+          </div>
         </summary>
         <div class="guided-advanced-body">
+          @if (!teleconsultationScope()) {
+            <fieldset [disabled]="!canEdit()" class="advanced-fieldset">
+              <legend class="sr-only">Reglas de reserva y excepciones</legend>
+              <ng-container *ngTemplateOutlet="rulesAndExceptions; context: { $implicit: selected }" />
+            </fieldset>
+          }
           <ng-container *ngTemplateOutlet="availabilityPreview" />
         </div>
       </details>
