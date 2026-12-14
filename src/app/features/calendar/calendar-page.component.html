@@ -724,21 +724,30 @@
         }
         @if (editor() === 'create' && slot(); as s) {
           <form class="manual-form" aria-labelledby="manual-form-heading" ngNativeValidate (ngSubmit)="createForm.valid && create()" #createForm="ngForm">
-            <header class="section-heading">
+            <header class="section-heading manual-form-header">
               <h3 id="manual-form-heading">Datos del turno</h3>
-              <button type="button" [disabled]="writing() || loading()" (click)="focusManualHours()">Cambiar horario</button>
             </header>
             <div class="slot-summary manual-summary">
-              <strong class="tabular-nums">
-                {{ displayDay(civilDay(s.start, s.clinic.timezone)) }} · {{ localTime(s.start, s.clinic.timezone) }}–{{ localTime(s.end, s.clinic.timezone) }}
-              </strong>
-              <span>
-                {{ formatClinicWithModality(s.clinic.name, s.clinic.modality) }}
-                @if (slotSpecialty(s); as specialty) { · {{ specialty }} }
-              </span>
-              @if (s.clinic.timezone !== calendarZone) {
-                <small>Hora de la agenda</small>
-              }
+              <div class="slot-summary-lead">
+                <span class="slot-summary-icon" aria-hidden="true">
+                  <ng-icon name="lucideClock" size="18" />
+                </span>
+                <div class="slot-summary-copy">
+                  <strong class="tabular-nums">
+                    {{ displayDay(civilDay(s.start, s.clinic.timezone)) }} · {{ localTime(s.start, s.clinic.timezone) }}–{{ localTime(s.end, s.clinic.timezone) }}
+                  </strong>
+                  <span>
+                    {{ formatClinicWithModality(s.clinic.name, s.clinic.modality) }}
+                    @if (slotSpecialty(s); as specialty) { · {{ specialty }} }
+                  </span>
+                  @if (s.clinic.timezone !== calendarZone) {
+                    <small>Hora de la agenda</small>
+                  }
+                </div>
+              </div>
+              <button type="button" class="slot-change-btn" [disabled]="writing() || loading()" (click)="focusManualHours()">
+                Cambiar horario
+              </button>
             </div>
             @if (editorError()) {
               <p class="notice error" role="alert">{{ editorError() }}</p>

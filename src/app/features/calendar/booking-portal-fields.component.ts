@@ -22,22 +22,24 @@ export function bookingPortalIntake(form: PublicBookingForm, draft: BookingPorta
     useFactory: () => inject(ControlContainer, { skipSelf: true }),
   }],
   template: `
-    <label>
-      DNI del solicitante
+    <label class="portal-field">
+      <span>DNI del solicitante</span>
       <input name="portalDocument" [id]="idPrefix() + '-document'" inputmode="numeric"
-        [(ngModel)]="draft().document" required pattern="[0-9]{5,8}" maxlength="8" autocomplete="off" />
+        [(ngModel)]="draft().document" required pattern="[0-9]{5,8}" maxlength="8" autocomplete="off"
+        placeholder="Ej.: 34123456" />
     </label>
-    <label>
-      Email
+    <label class="portal-field">
+      <span>Email</span>
       <input name="portalEmail" [id]="idPrefix() + '-email'" type="email"
-        [(ngModel)]="draft().email" required email maxlength="254" autocomplete="email" spellcheck="false" />
+        [(ngModel)]="draft().email" required email maxlength="254" autocomplete="email" spellcheck="false"
+        placeholder="nombre@correo.com" />
     </label>
-    <p>Con ese DNI y correo el solicitante puede consultar el turno en Mis turnos.</p>
+    <p class="portal-hint">Con ese DNI y correo el solicitante puede consultar el turno en Mis turnos.</p>
     @if (form().questions.length) {
       <p class="questions-title">Información administrativa</p>
       @for (question of form().questions; track question.key) {
-        <label>
-          {{ question.label }}{{ question.required ? '' : ' (opcional)' }}
+        <label class="portal-field">
+          <span>{{ question.label }}{{ question.required ? '' : ' (opcional)' }}</span>
           <input [name]="'portal-' + question.key" [(ngModel)]="draft().answers[question.key]"
             [required]="question.required" maxlength="240" />
         </label>
@@ -45,15 +47,68 @@ export function bookingPortalIntake(form: PublicBookingForm, draft: BookingPorta
     }
   `,
   styles: `
-    :host { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
-    label { display: grid; gap: .35rem; font-weight: 600; min-width: 0; font-size: .875rem; }
-    input {
-      box-sizing: border-box; width: 100%; min-height: var(--dc-control-height);
-      border: 1px solid var(--dc-control-line); border-radius: var(--dc-radius-control);
-      padding: .55rem .75rem; background: var(--dc-paper); color: var(--dc-text); font: inherit; font-weight: 400;
+    :host {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px 20px;
+      margin-top: 16px;
     }
-    p { grid-column: 1 / -1; margin: 0; color: var(--dc-text-secondary); font-size: .8125rem; }
-    .questions-title { color: var(--dc-text); font-weight: 650; }
+    @media (min-width: 640px) {
+      :host {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @container booking-form (min-width: 40rem) {
+      :host {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .portal-field {
+      display: grid;
+      gap: 6px;
+      font-weight: 600;
+      min-width: 0;
+      font-size: .8125rem;
+      color: var(--dc-text);
+    }
+    input {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: var(--dc-control-height);
+      border: 1px solid var(--dc-control-line);
+      border-radius: var(--dc-radius-control);
+      padding: 8px 12px;
+      background: var(--dc-paper);
+      color: var(--dc-text);
+      font: inherit;
+      font-size: .9rem;
+      font-weight: 400;
+      transition: border-color var(--dc-motion) var(--dc-ease), box-shadow var(--dc-motion) var(--dc-ease);
+    }
+    input::placeholder {
+      color: var(--dc-text-muted);
+    }
+    input:focus-visible {
+      outline: none;
+      border-color: var(--dc-brand);
+      box-shadow: 0 0 0 3px var(--dc-brand-soft);
+    }
+    .portal-hint {
+      grid-column: 1 / -1;
+      margin: -4px 0 0;
+      color: var(--dc-text-secondary);
+      font-size: .8125rem;
+      line-height: 1.45;
+    }
+    .questions-title {
+      grid-column: 1 / -1;
+      margin: 6px 0 -4px;
+      padding-top: 14px;
+      border-top: 1px solid var(--dc-line);
+      color: var(--dc-text);
+      font-size: .875rem;
+      font-weight: 650;
+    }
   `,
 })
 export class BookingPortalFieldsComponent {
