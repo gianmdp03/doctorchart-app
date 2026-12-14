@@ -378,8 +378,20 @@ export class TurnosSetupWizardComponent implements OnInit {
     } else {
       const progress = this.setup.localProgress();
       const summary = this.readiness();
-      if (summary.mode === 'resume_partial' && progress?.lastStep && progress.lastStep !== 'welcome') {
-        initialStep = progress.lastStep;
+      const candidate = progress?.lastStep;
+      const canResumeCandidate =
+        !!candidate &&
+        candidate !== 'welcome' &&
+        candidate !== 'summary' &&
+        (summary.hasOperationalModality ||
+          (candidate !== 'schedules' &&
+            candidate !== 'weekly-review' &&
+            candidate !== 'publication' &&
+            candidate !== 'secretaries')) &&
+        (summary.hasConfiguredSchedule || (candidate !== 'weekly-review' && candidate !== 'publication'));
+
+      if (summary.mode === 'resume_partial' && canResumeCandidate) {
+        initialStep = candidate;
       } else {
         initialStep = 'welcome';
       }

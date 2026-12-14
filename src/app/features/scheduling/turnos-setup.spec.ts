@@ -350,6 +350,7 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
     planTier?: 'BASIC' | 'PRO' | 'UNLIMITED';
     queryParams?: Record<string, string>;
     routeData?: Record<string, unknown>;
+    initialStorageProgress?: string;
   }) {
     const clinics = options.clinics ?? [];
     const publication = options.publication ?? {
@@ -370,6 +371,9 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
     const savePublication = vi.fn();
     const setTeleconsultation = vi.fn();
     const storageMap = new Map<string, string>();
+    if (options.initialStorageProgress) {
+      storageMap.set('doc-1:ws-101', options.initialStorageProgress);
+    }
     const queryParamMap = convertToParamMap(options.queryParams ?? {});
 
     TestBed.configureTestingModule({
@@ -727,5 +731,28 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
     expect(el.textContent).toContain('1 consultorio en cupo (sin límite)');
     expect(el.textContent).not.toContain('Superaste el cupo');
     expect(el.textContent).not.toContain('1 de -1');
+  });
+
+  it('starts on welcome instead of summary for an empty account even with stale localStorage progress', async () => {
+    setupModule({
+      clinics: [],
+      initialStorageProgress: JSON.stringify({
+        lastStep: 'summary',
+        visitedSteps: ['welcome', 'modalities', 'schedules', 'summary'],
+        wantsInPerson: true,
+        wantsTeleconsultation: false,
+        skippedSteps: [],
+        updatedAt: new Date().toISOString(),
+      }),
+    });
+    await TestBed.compileComponents();
+
+    const fixture = TestBed.createComponent(TurnosSetupWizardComponent);
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(fixture.componentInstance.initialStepResolved()).toBe(true));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.readiness().mode).toBe('first_time');
+    expect(fixture.componentInstance.currentStep()).toBe('welcome');
   });
 });

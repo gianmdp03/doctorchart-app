@@ -435,7 +435,7 @@ export function evaluateTurnosReadiness(input: TurnosOperationalInput): TurnosRe
 
   const mode: TurnosSetupMode = initialSetupCompleted
     ? 'reconfigure'
-    : hasAnyExistingServerData || (progress !== null && progress.visitedSteps.length > 1)
+    : hasAnyExistingServerData
       ? 'resume_partial'
       : 'first_time';
 
