@@ -1,20 +1,206 @@
-:host { display: block; }
-.account-trigger { gap: 8px; }
-.account-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--dc-brand-soft); color: var(--dc-brand-ink); }
-.account-menu { display: grid; min-width: min(15rem, calc(100vw - 24px)); max-width: min(20rem, calc(100vw - 24px)); margin-top: 4px; padding: 6px; border: 1px solid var(--dc-line); border-radius: 12px; background: var(--dc-paper); color: var(--dc-text); box-shadow: var(--dc-shadow-overlay); }
-.account-identity { display: grid; gap: 4px; padding: 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--dc-line); overflow-wrap: anywhere; }
-.account-identity span, #staff-password-help { color: var(--dc-text-secondary); font-size: .8125rem; }
-.account-menu button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 12px; border: 0; border-radius: var(--dc-radius-control); background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
-.account-menu button:hover, .account-menu button:focus-visible { background: var(--dc-subtle); }
-.account-menu button:focus-visible { outline-offset: -2px; }
-.password-dialog { margin: auto; width: min(28rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 20px; border: 1px solid var(--dc-line); border-radius: var(--dc-radius-card); background: var(--dc-paper); color: var(--dc-text); }
-.password-dialog::backdrop { background: var(--dc-scrim); }
-.password-dialog h2 { margin: 0 0 18px; font-size: 1.2rem; }
-.password-dialog fieldset { display: grid; gap: 7px; margin: 0; padding: 0; min-width: 0; border: 0; }
-.password-dialog label { font-weight: 600; font-size: .875rem; }
-.password-dialog input { width: 100%; min-height: 44px; margin-bottom: 9px; padding: 8px 12px; border-radius: var(--dc-radius-control); border: 1px solid var(--dc-control-line); background: var(--dc-paper); color: inherit; font: inherit; }
-#staff-password-help { margin: 0 0 4px; }
-.password-dialog footer { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; margin-top: 18px; }
-.account-feedback { margin: 8px 0 0; font-size: .875rem; }
-.success { color: var(--dc-positive); }
-.error { color: var(--dc-danger); }
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.account-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease);
+}
+
+.account-trigger:hover:not(:disabled) {
+  background: var(--dc-subtle);
+  border-color: var(--dc-control-line);
+}
+
+.account-trigger:focus-visible {
+  outline: 2px solid var(--dc-focus);
+  outline-offset: 3px;
+}
+
+.account-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.account-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--dc-brand-soft);
+  color: var(--dc-brand-ink);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 600px) {
+  .account-trigger {
+    padding: 5px;
+    min-width: 44px;
+    border-radius: 50%;
+  }
+
+  .account-label {
+    display: none;
+  }
+}
+
+.account-menu {
+  display: grid;
+  min-width: min(16rem, calc(100vw - 24px));
+  max-width: min(20rem, calc(100vw - 24px));
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-card);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  box-shadow: var(--dc-shadow-overlay);
+}
+
+.account-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 10px 12px 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--dc-line);
+  overflow-wrap: anywhere;
+}
+
+.account-identity strong {
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.account-identity span:not(.account-role-pill),
+#staff-password-help {
+  color: var(--dc-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.account-role-pill {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: var(--dc-radius-pill);
+  background: var(--dc-brand-soft);
+  color: var(--dc-brand-ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.account-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--dc-radius-control);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.account-menu button:hover,
+.account-menu button:focus-visible {
+  background: var(--dc-subtle);
+}
+
+.account-menu button:focus-visible {
+  outline: 2px solid var(--dc-focus);
+  outline-offset: -2px;
+}
+
+.account-menu .logout-item {
+  color: var(--dc-danger);
+}
+
+.password-dialog {
+  margin: auto;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 20px;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-card);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+}
+
+.password-dialog::backdrop {
+  background: var(--dc-scrim);
+}
+
+.password-dialog h2 {
+  margin: 0 0 18px;
+  font-size: 1.2rem;
+}
+
+.password-dialog fieldset {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.password-dialog label {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.password-dialog input {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 9px;
+  padding: 8px 12px;
+  border-radius: var(--dc-radius-control);
+  border: 1px solid var(--dc-control-line);
+  background: var(--dc-paper);
+  color: inherit;
+  font: inherit;
+}
+
+#staff-password-help {
+  margin: 0 0 4px;
+}
+
+.password-dialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.account-feedback {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+}
+
+.success {
+  color: var(--dc-positive);
+}
+
+.error {
+  color: var(--dc-danger);
+}

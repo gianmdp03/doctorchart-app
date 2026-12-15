@@ -1,111 +1,210 @@
-<div class="staff-shell">
-  <header class="staff-account-bar" aria-label="Portal de Secretaría">
-    <a class="staff-brand" routerLink="/staff">
-      <img src="/doctorchart-logo.svg" width="27" height="30" alt="" />
-      <span>DoctorChart<small>Secretaría</small></span>
-    </a>
+<a href="#staff-workspace-content" class="dc-skip-link" (click)="$event.preventDefault(); staffContent.focus()">
+  Ir al contenido
+</a>
 
-    <div class="staff-selectors">
-      <div class="staff-selector" [class.has-value]="portal.doctorId()">
-        <label for="staff-doctor">Médico activo</label>
-        <select
-          id="staff-doctor"
-          [ngModel]="portal.doctorId()"
-          (ngModelChange)="onDoctorChange($event)"
-          [disabled]="portal.busy() || !portal.doctorOptions().length"
-        >
-          @if (!portal.doctorOptions().length) {
-            <option value="">Sin profesionales asignados</option>
-          } @else {
-            @for (doctor of portal.doctorOptions(); track doctor.id) {
-              <option [value]="doctor.id">{{ doctor.label }}</option>
-            }
-          }
-        </select>
-        <span class="staff-selector-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M6 3v2m8-2v2M4 4h2m8 0h2v5a6 6 0 0 1-12 0V4m6 11v1a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>
-        </span>
-        <svg class="staff-selector-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </div>
-
-      @if (showSpecialtySelector()) {
-        <div class="staff-selector staff-selector--specialty" [class.has-value]="portal.selectedSpecialtyId()">
-          <label for="staff-specialty">Especialidad</label>
-          <select
-            id="staff-specialty"
-            [ngModel]="portal.selectedSpecialtyId() ?? ''"
-            (ngModelChange)="onSpecialtyChange($event)"
-            [disabled]="portal.busy()"
-          >
-            @for (spec of portal.doctorSpecialties(); track spec.id) {
-              <option [value]="spec.id">{{ spec.name }}</option>
-            }
-          </select>
-          <svg class="staff-selector-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+<div class="staff-layout-shell">
+  <aside
+    class="staff-sidebar"
+    [class.is-collapsed]="isCollapsed()"
+    aria-label="Navegación de Secretaría"
+    (keydown.escape)="closeCompactNavigation($event, mobileNavToggle)"
+  >
+    <div class="sidebar-brand">
+      <a class="brand-link" routerLink="/staff" title="DoctorChart Secretaría">
+        <div class="brand-logo-icon">
+          <img class="doctorchart-logo" src="/doctorchart-logo.svg" width="36" height="36" alt="" />
         </div>
-      } @else if (activeSpecialtyName() && (showPatientsTab() || showNewPatientTab())) {
-        <span class="staff-specialty-pill" title="Especialidad habilitada">{{ activeSpecialtyName() }}</span>
-      }
+        <div class="brand-text-wrap">
+          <span class="brand-title">DoctorChart</span>
+          <span class="brand-role-pill">Secretaría</span>
+        </div>
+      </a>
+      <button
+        #mobileNavToggle
+        type="button"
+        class="mobile-nav-toggle"
+        (click)="toggleCollapse()"
+        [attr.aria-expanded]="!isCollapsed()"
+        aria-controls="staff-navigation"
+      >
+        <ng-icon [name]="isCollapsed() ? 'lucideMenu' : 'lucideX'" aria-hidden="true" />
+        {{ isCollapsed() ? 'Menú' : 'Cerrar menú' }}
+      </button>
     </div>
 
-    <div class="account-actions">
-      <app-theme-toggle />
-      <app-staff-account [locked]="portal.busy()" />
-    </div>
-  </header>
+    @if (!isCollapsed() || narrowViewport) {
+      <div class="sidebar-switchers">
+        <div class="context-switch">
+          <span id="staff-doctor-label">Médico activo</span>
+          <mat-select
+            aria-labelledby="staff-doctor-label"
+            panelClass="sidebar-specialty-panel"
+            [value]="portal.doctorId()"
+            [disabled]="portal.busy() || !doctorSelectOptions().length"
+            (selectionChange)="onDoctorSelectChange($event)"
+            placeholder="Sin profesionales asignados"
+          >
+            @for (doctor of doctorSelectOptions(); track doctor.id) {
+              <mat-option [value]="doctor.id">{{ doctor.label }}</mat-option>
+            }
+          </mat-select>
+        </div>
 
-  @if (showAgendaTab() || showPatientsTab() || showNewPatientTab()) {
-    <nav class="staff-nav" aria-label="Secciones de Secretaría">
+        @if (showSpecialtySelector()) {
+          <div class="context-switch">
+            <span id="staff-specialty-label">Especialidad actual</span>
+            <mat-select
+              aria-labelledby="staff-specialty-label"
+              panelClass="sidebar-specialty-panel"
+              [value]="portal.selectedSpecialtyId()"
+              [disabled]="portal.busy()"
+              (selectionChange)="onSpecialtySelectChange($event)"
+            >
+              @for (spec of portal.doctorSpecialties(); track spec.id) {
+                <mat-option [value]="spec.id">{{ spec.name }}</mat-option>
+              }
+            </mat-select>
+          </div>
+        } @else if (activeSpecialtyName() && showClinicalGroup()) {
+          <div class="context-switch context-switch--static">
+            <span>Especialidad</span>
+            <strong class="context-static-value">{{ activeSpecialtyName() }}</strong>
+          </div>
+        }
+      </div>
+    }
+
+    <nav
+      id="staff-navigation"
+      class="sidebar-nav"
+      aria-label="Secciones de Secretaría"
+      (click)="collapseAfterNavigation($event, mobileNavToggle)"
+    >
       @if (showAgendaTab()) {
-        <a routerLink="/staff/calendar" routerLinkActive="is-active" class="staff-nav-link">
-          <ng-icon name="lucideCalendarDays" size="16" aria-hidden="true" />
-          <span>Agenda</span>
-        </a>
-      }
-      @if (showPatientsTab()) {
+        <div class="nav-group-label" [class.sr-only]="isCollapsed() && !narrowViewport">
+          @if (!isCollapsed() || narrowViewport) {
+            <span>Turnos</span>
+          }
+        </div>
         <a
-          routerLink="/staff/patients"
-          routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          class="staff-nav-link"
+          routerLink="/staff/calendar"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          class="nav-item"
+          title="Agenda de turnos"
         >
-          <ng-icon name="lucideUsers" size="16" aria-hidden="true" />
-          <span>Pacientes</span>
+          <ng-icon name="lucideCalendarClock" class="nav-icon" aria-hidden="true" />
+          <span class="nav-label">Agenda de turnos</span>
         </a>
       }
-      @if (showNewPatientTab()) {
-        <a routerLink="/staff/patients/new" routerLinkActive="is-active" class="staff-nav-link">
-          <ng-icon name="lucideUserPlus" size="16" aria-hidden="true" />
-          <span>Nuevo paciente</span>
-        </a>
+
+      @if (showClinicalGroup()) {
+        <div class="nav-group-label" [class.sr-only]="isCollapsed() && !narrowViewport">
+          @if (!isCollapsed() || narrowViewport) {
+            <span>Clínica</span>
+          }
+        </div>
+        @if (showPatientsTab()) {
+          <a
+            routerLink="/staff/patients"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            ariaCurrentWhenActive="page"
+            class="nav-item"
+            title="Pacientes"
+          >
+            <ng-icon name="lucideUsers" class="nav-icon" aria-hidden="true" />
+            <span class="nav-label">Pacientes</span>
+          </a>
+        }
+        @if (showNewPatientTab()) {
+          <a
+            routerLink="/staff/patients/new"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            class="nav-item"
+            title="Nuevo paciente"
+          >
+            <ng-icon name="lucideUserPlus" class="nav-icon" aria-hidden="true" />
+            <span class="nav-label">Nuevo paciente</span>
+          </a>
+        }
       }
     </nav>
-  }
 
-  @if (portal.error()) {
-    <div class="staff-banner staff-banner--error" role="alert">
-      <span>{{ portal.error() }}</span>
-      <button type="button" (click)="portal.load()">Reintentar</button>
+    <div class="sidebar-footer">
+      <button
+        type="button"
+        class="collapse-toggle-btn"
+        (click)="toggleCollapse()"
+        [attr.aria-label]="isCollapsed() ? 'Expandir menú lateral' : 'Colapsar menú lateral'"
+        [title]="isCollapsed() ? 'Expandir menú' : 'Colapsar menú'"
+      >
+        @if (isCollapsed()) {
+          <ng-icon name="lucideChevronRight" aria-hidden="true" />
+        } @else {
+          <ng-icon name="lucideChevronLeft" aria-hidden="true" />
+        }
+      </button>
     </div>
-  }
+  </aside>
 
-  @if (portal.loaded() && !portal.doctors().length && portal.unavailable().length) {
-    <div class="staff-banner staff-banner--warning" role="status">
-      <div>
-        <strong>Acceso de secretaría pausado por cobertura</strong>
-        <p>
-          La cobertura actual de
-          @for (u of portal.unavailable(); track u.ownerId; let last = $last) {
-            <strong>{{ u.doctorName }}</strong>@if (!last) {, }
-          }
-          no tiene habilitada la gestión de secretaría. Consultá con el profesional para restablecer el acceso.
-        </p>
+  <div class="staff-main-viewport">
+    <header class="staff-top-header" aria-label="Barra superior de Secretaría">
+      <div class="header-left">
+        <span class="workspace-label">Portal de Secretaría</span>
+        @if (activeDoctorLabel()) {
+          <span class="header-sep" aria-hidden="true">·</span>
+          <span class="header-doctor">{{ activeDoctorLabel() }}</span>
+        }
+        @if (activeSpecialtyName() && showClinicalGroup()) {
+          <span class="header-specialty-pill">{{ activeSpecialtyName() }}</span>
+        }
       </div>
-      <button type="button" (click)="portal.load()">Verificar nuevamente</button>
-    </div>
-  }
 
-  <main class="staff-main">
-    <router-outlet />
-  </main>
+      <div class="header-right">
+        <app-theme-toggle />
+        <div class="accessibility-ctrl">
+          <button
+            type="button"
+            class="accessibility-btn"
+            (click)="accessibilityService.toggleFontSize()"
+            [attr.aria-label]="'A+ ' + accessibilityService.fontSizeLabel() + ': ajustar tamaño de letra'"
+          >
+            <ng-icon name="lucideType" class="accessibility-icon" aria-hidden="true" />
+            <span class="accessibility-text">A+</span>
+            <span class="accessibility-badge">{{ accessibilityService.fontSizeLabel() }}</span>
+          </button>
+        </div>
+        <app-staff-account [locked]="portal.busy()" />
+      </div>
+    </header>
+
+    <main #staffContent id="staff-workspace-content" tabindex="-1" class="staff-main-content">
+      @if (portal.error()) {
+        <div class="staff-banner staff-banner--error" role="alert">
+          <span>{{ portal.error() }}</span>
+          <button type="button" (click)="portal.load()">Reintentar</button>
+        </div>
+      }
+
+      @if (portal.loaded() && !portal.doctors().length && portal.unavailable().length) {
+        <div class="staff-banner staff-banner--warning" role="status">
+          <div>
+            <strong>Acceso de secretaría pausado por cobertura</strong>
+            <p>
+              La cobertura actual de
+              @for (u of portal.unavailable(); track u.ownerId; let last = $last) {
+                <strong>{{ u.doctorName }}</strong>@if (!last) {, }
+              }
+              no tiene habilitada la gestión de secretaría. Consultá con el profesional para restablecer el acceso.
+            </p>
+          </div>
+          <button type="button" (click)="portal.load()">Verificar nuevamente</button>
+        </div>
+      }
+
+      <router-outlet />
+    </main>
+  </div>
 </div>

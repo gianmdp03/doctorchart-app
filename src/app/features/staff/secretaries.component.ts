@@ -1,7 +1,17 @@
 import { PhoneDisplayPipe } from '../../shared/phone-input/phone-display.pipe';
 import { AsyncPipe, DOCUMENT } from '@angular/common';
 import { PhoneInputComponent } from '../../shared/phone-input/phone-input.component';
-import { Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -21,6 +31,7 @@ import {
   lucideUserPlus,
   lucideUsers,
   lucideUserRoundX,
+  lucideX,
 } from '@ng-icons/lucide';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -63,6 +74,7 @@ interface Invitation {
 }
 
 type AgendaPreset = 'none' | 'view' | 'manage' | 'custom';
+type SidePanelMode = 'invite' | 'edit' | 'renew' | 'revoke' | 'invitation' | null;
 
 @Component({
   selector: 'app-secretaries',
@@ -92,250 +104,14 @@ type AgendaPreset = 'none' | 'view' | 'manage' | 'custom';
       lucideUserPlus,
       lucideUsers,
       lucideUserRoundX,
+      lucideX,
     }),
   ],
-  styleUrl: './staff.css',
-  template: `
-<div class="staff-page secretaries" [class.is-embedded]="embedded()">
-  @if (!embedded()) {
-    <app-turnos-subnav active="secretaries" />
-    @if (capabilities() && !clinics().length && !availableSpecialties().length) {
-      <app-turnos-readiness-banner context="secretaries" />
-    }
-    <header class="page-heading secretaries-heading">
-      <div class="team-heading-copy">
-        <span class="team-icon"><ng-icon name="lucideUsers" aria-hidden="true" /></span>
-        <div>
-          <h1>Secretaría</h1>
-          <p>Invitá a tu equipo administrativo y elegí exactamente qué agendas, especialidades y permisos puede usar.</p>
-        </div>
-      </div>
-      <button type="button" class="dc-button dc-button--primary primary" (click)="openInvite()" [disabled]="busy() || !canManage()">
-        <ng-icon name="lucideUserPlus" aria-hidden="true" /> Invitar a Secretaría
-      </button>
-    </header>
-  }
-  @if (error() && !accessDialog.open) { <p role="alert" class="notice error">{{error()}}</p> }
-  @if (capabilities() && !canManage()) { <p class="notice">La administración requiere permisos comerciales vigentes. Podés revocar accesos existentes.</p> }
-  <section class="team-list" aria-labelledby="staff-assigned">
-    <header class="team-list-header">
-      <h2 id="staff-assigned">Personas asignadas</h2>
-      <div class="team-list-header-actions">
-        @if (embedded()) {
-          <button type="button" class="dc-button dc-button--primary primary" (click)="openInvite()" [disabled]="busy() || !canManage()">
-            <ng-icon name="lucideUserPlus" aria-hidden="true" /> Invitar a Secretaría
-          </button>
-        }
-        <button type="button" class="dc-button dc-button--quiet team-menu-trigger" (click)="load()" [disabled]="busy()" aria-label="Actualizar asignaciones" title="Actualizar asignaciones">
-          <ng-icon name="lucideRefreshCw" aria-hidden="true" />
-        </button>
-      </div>
-    </header>
-    @if (items().length) {
-      <div class="team-columns" aria-hidden="true"><span>Persona</span><span>Alcance y permisos</span><span>Estado</span><span>Acciones</span></div>
-    }
-    @for (a of items(); track a.id) {
-      <article class="team-row" [attr.aria-labelledby]="'staff-person-' + a.id">
-        <div class="team-person">
-          <span class="team-avatar" aria-hidden="true">{{initials(a.name)}}</span>
-          <div>
-            <h3 [id]="'staff-person-' + a.id">{{a.name}}</h3>
-            <p class="muted">{{a.email}} @if (a.phone) { · {{(a.phone | phoneDisplay | async) || a.phone}} }</p>
-          </div>
-        </div>
-        <div class="team-agendas">
-          <ng-icon name="lucideCalendarDays" aria-hidden="true" />
-          <div>
-            <p class="assignment-agendas">{{scopeSummary(a)}}</p>
-            <p class="muted">{{permissionSummary(a.permissions)}}</p>
-          </div>
-        </div>
-        <div class="team-state">
-          <span class="access-status" [class.access-active]="a.active && a.activated" [class.access-pending]="a.active && !a.activated">{{!a.active ? 'Acceso revocado' : a.activated ? 'Cuenta activada' : 'Invitación pendiente'}}</span>
-        </div>
-        <div class="team-actions">
-          @if (!a.active) {
-            @if (a.activated) {
-              <button type="button" class="dc-button dc-button--secondary" (click)="openEdit(a)" [disabled]="busy() || !canManage()">
-                <ng-icon name="lucideRefreshCw" aria-hidden="true" /> Reactivar acceso
-              </button>
-            } @else {
-              <button type="button" class="dc-button dc-button--secondary" (click)="openRenewal(a)" [disabled]="busy() || !canManage()">
-                <ng-icon name="lucideLink2" aria-hidden="true" /> Reenviar invitación
-              </button>
-            }
-          } @else {
-            @if (!a.activated) {
-              <button type="button" class="dc-button dc-button--secondary" (click)="openRenewal(a)" [disabled]="busy() || !canManage()"><ng-icon name="lucideLink2" aria-hidden="true" /> Nuevo enlace</button>
-            } @else {
-              <button type="button" class="dc-button dc-button--secondary" (click)="openEdit(a)" [disabled]="busy() || !canManage()"><ng-icon name="lucidePencil" aria-hidden="true" /> Editar acceso</button>
-            }
-            <button type="button" class="dc-button dc-button--quiet team-menu-trigger" [cdkMenuTriggerFor]="accessOptions"
-              [attr.aria-label]="'Más opciones de ' + a.name" title="Más opciones" [disabled]="busy()"><ng-icon name="lucideEllipsis" aria-hidden="true" /></button>
-            <ng-template #accessOptions>
-              <div cdkMenu class="team-menu">
-                @if (!a.activated && canManage()) { <button type="button" cdkMenuItem (cdkMenuItemTriggered)="openEdit(a)"><ng-icon name="lucidePencil" aria-hidden="true" /> Editar acceso</button> }
-                <button type="button" cdkMenuItem class="team-revoke" (cdkMenuItemTriggered)="openRevoke(a)"><ng-icon name="lucideUserRoundX" aria-hidden="true" /> Revocar acceso</button>
-              </div>
-            </ng-template>
-          }
-        </div>
-      </article>
-    } @empty {
-      @if (capabilities()) {
-        <div class="team-empty">
-          <span class="team-icon"><ng-icon name="lucideUsers" aria-hidden="true" /></span>
-          <h3>Todavía no asignaste personas</h3>
-          <p>Invitá a tu secretaria para delegar la agenda o el alta de pacientes sin compartir tu cuenta.</p>
-          @if (canManage()) {
-            <button type="button" class="dc-button dc-button--primary primary" (click)="openInvite()" [disabled]="busy()">
-              <ng-icon name="lucideUserPlus" aria-hidden="true" /> Invitar a Secretaría
-            </button>
-          }
-        </div>
-      } @else if (!error()) {
-        <p class="team-empty" role="status">Cargando accesos…</p>
-      }
-    }
-  </section>
-  <dialog #accessDialog class="staff-dialog" aria-labelledby="access-dialog-title" (cancel)="busy() && $event.preventDefault()"
-    (close)="clear(); invitation.set(null); renewing.set(null); revoking.set(null); error.set('')">
-    <header class="staff-dialog-header">
-      <h2 id="access-dialog-title">{{ invitation() ? 'Compartí la invitación' : revoking() ? 'Revocar acceso' : renewing() ? 'Generar nuevo enlace' : selected() ? (selected()!.active ? 'Editar acceso' : 'Reactivar acceso') : 'Invitar a Secretaría' }}</h2>
-      <button type="button" (click)="closeDialog()" [disabled]="busy()">Cerrar</button>
-    </header>
-    <div class="staff-dialog-body">
-      @if (error()) { <p role="alert" class="notice error">{{error()}}</p> }
-      @if (invitation(); as invite) {
-        <section class="invite-result">
-          <h3>Invitación creada</h3>
-          <p>El enlace es privado, vence en 6 horas y se puede usar una sola vez.</p>
-          @if (invite.emailQueued) { <p>El correo quedó en cola para <strong>{{invite.email}}</strong>.</p> }
-          @else { <p>Copiá el enlace y compartilo en privado con <strong>{{invite.email}}</strong>.</p> }
-          <label>Enlace de invitación<input readonly [value]="invite.url" (click)="$any($event.target).select()" /></label>
-          <div class="actions">
-            <button type="button" class="primary" (click)="copyInvitation()">
-              <ng-icon [name]="copied() ? 'lucideCheck' : 'lucideCopy'" aria-hidden="true" />
-              {{copied() ? 'Enlace copiado' : 'Copiar enlace'}}
-            </button>
-            @if (invite.phone) {
-              <a class="dc-button dc-button--secondary" [href]="whatsappUrl(invite)" target="_blank" rel="noopener noreferrer">
-                <ng-icon name="lucideMessageCircle" aria-hidden="true" /> Compartir por WhatsApp
-              </a>
-            }
-          </div>
-        </section>
-      } @else if (revoking(); as access) {
-        <p>{{access.name}} perderá el acceso inmediatamente. Podrás reactivarlo más adelante desde esta lista.</p>
-        <button type="button" (click)="revoke(access)" [disabled]="busy()">Confirmar revocación</button>
-      } @else if (renewing(); as access) {
-        <p>El enlace anterior de {{access.name}} dejará de funcionar y se generará uno nuevo.</p>
-        <button type="button" class="primary" (click)="renew(access)" [disabled]="busy() || !canManage()">Generar enlace</button>
-      } @else {
-        @if (!capabilities()) {
-          <p class="muted">{{error() ? 'Reintentá desde Actualizar asignaciones.' : 'Cargando consultorios, especialidades y permisos…'}}</p>
-        } @else if (!clinics().length && !availableSpecialties().length) {
-          <div class="empty-state">
-            <h3>Configurá un consultorio o especialidad primero</h3>
-            <p class="muted">Necesitás al menos un consultorio activo o una especialidad configurada para asignar permisos.</p>
-            @if (embedded()) {
-              <button type="button" class="dc-button dc-button--primary primary" (click)="closeDialog(); missingClinicsRequested.emit()">Ir a configurar consultorios</button>
-            } @else {
-              <a routerLink="/clinics" [queryParams]="{ returnTo: '/secretaries' }">Ir a Consultorios y horarios →</a>
-            }
-          </div>
-        } @else {
-          <form ngNativeValidate (ngSubmit)="form.valid && canSubmitForm() && save()" #form="ngForm">
-            <fieldset [disabled]="busy() || !canManage()">
-              <legend class="sr-only">Datos y permisos</legend>
-              <label>Nombre<input name="name" autocomplete="name" [(ngModel)]="name" required maxlength="160" /></label>
-              @if (!selected()) {
-                <label>Correo electrónico<input type="email" name="email" [(ngModel)]="email" required maxlength="254" /></label>
-              } @else {
-                <label>Correo electrónico<input type="email" name="email" [value]="selected()!.email" readonly disabled /></label>
-              }
-              <div class="picker-field">
-                <label for="staff-invitation-phone">Teléfono para WhatsApp (opcional)</label>
-                <app-phone-input inputId="staff-invitation-phone" name="phone" [(ngModel)]="phone" [minimumE164Length]="9" [showErrors]="form.submitted" />
-              </div>
-
-              @if (clinics().length) {
-                <div class="form-group" role="group" aria-labelledby="staff-agenda-permissions">
-                  <h3 id="staff-agenda-permissions">Agenda y turnos</h3>
-                  <label class="permission-choice">
-                    <input type="radio" name="agendaPreset" value="none" [ngModel]="agendaPreset()" (ngModelChange)="setAgendaPreset($event)" />
-                    <span><strong>Sin acceso a agenda</strong><small>No verá consultorios ni turnos.</small></span>
-                  </label>
-                  <label class="permission-choice">
-                    <input type="radio" name="agendaPreset" value="view" [ngModel]="agendaPreset()" (ngModelChange)="setAgendaPreset($event)" />
-                    <span><strong>Solo ver agenda</strong><small>Puede consultar horarios y turnos.</small></span>
-                  </label>
-                  <label class="permission-choice">
-                    <input type="radio" name="agendaPreset" value="manage" [ngModel]="agendaPreset()" (ngModelChange)="setAgendaPreset($event)" />
-                    <span><strong>Gestionar turnos</strong><small>Puede crear, reprogramar, cancelar y cambiar estados.</small></span>
-                  </label>
-                  @if (agendaPreset() !== 'custom') {
-                    <button type="button" (click)="setAgendaPreset('custom')">Personalizar permisos de agenda</button>
-                  }
-                  @if (agendaPreset() === 'custom') {
-                    @for (p of agendaMutationOptions; track p.id) {
-                      <label class="check">
-                        <input type="checkbox" [checked]="permissions.includes(p.id)" (change)="togglePermission(p.id, $any($event.target).checked)" />
-                        {{p.label}}
-                      </label>
-                    }
-                  }
-                  @if (agendaEnabled()) {
-                    <div class="form-subgroup" role="group" aria-labelledby="staff-clinics">
-                      <h4 id="staff-clinics">Consultorios habilitados</h4>
-                      @for (c of clinics(); track c.id) {
-                        <label class="check">
-                          <input type="checkbox" [checked]="clinicIds.includes(c.id)" (change)="toggleClinic(c.id, $any($event.target).checked)" />
-                          {{formatClinicWithModality(c.name, c.modality)}}
-                        </label>
-                      }
-                    </div>
-                  }
-                </div>
-              }
-
-              @if (availableSpecialties().length) {
-                <div class="form-group" role="group" aria-labelledby="staff-clinical-permissions">
-                  <h3 id="staff-clinical-permissions">Pacientes y documentos</h3>
-                  <p class="muted">Elegí qué acciones puede hacer en Historia Clínica. Las consultas médicas, estudios y la confección de recetas quedan siempre reservadas al profesional.</p>
-                  @for (p of clinicalPermissionOptions; track p.id) {
-                    <label class="check">
-                      <input type="checkbox" [checked]="permissions.includes(p.id)" (change)="togglePermission(p.id, $any($event.target).checked)" />
-                      <span><strong>{{p.label}}</strong> — {{p.description}}</span>
-                    </label>
-                  }
-                  @if (clinicalEnabled()) {
-                    <div class="form-subgroup" role="group" aria-labelledby="staff-specialties">
-                      <h4 id="staff-specialties">Especialidades habilitadas</h4>
-                      @for (spec of availableSpecialties(); track spec.id) {
-                        <label class="check">
-                          <input type="checkbox" [checked]="specialtyContextIds.includes(spec.id)" (change)="toggleSpecialty(spec.id, $any($event.target).checked)" />
-                          {{spec.specialty.name}}
-                        </label>
-                      }
-                    </div>
-                  }
-                </div>
-              }
-
-              <div class="actions form-actions">
-                @if (validationHint(); as hint) { <p class="muted">{{hint}}</p> }
-                <button type="submit" [disabled]="busy() || !canSubmitForm() || !canManage()">
-                  {{busy() ? 'Guardando…' : selected() ? (selected()!.active ? 'Guardar cambios' : 'Reactivar y guardar') : 'Crear invitación'}}
-                </button>
-              </div>
-            </fieldset>
-          </form>
-        }
-      }
-    </div>
-  </dialog>
-</div>`,
+  host: {
+    '(keydown.escape)': 'onEscape()',
+  },
+  styleUrls: ['./staff.css', './secretaries.component.css'],
+  templateUrl: './secretaries.component.html',
 })
 export class SecretariesComponent {
   readonly embedded = input(false);
@@ -344,7 +120,8 @@ export class SecretariesComponent {
   readonly formatClinicWithModality = formatClinicWithModality;
 
   private readonly document = inject(DOCUMENT);
-  private readonly accessDialog = viewChild<ElementRef<HTMLDialogElement>>('accessDialog');
+  private readonly sidePanel = viewChild<ElementRef<HTMLElement>>('sidePanel');
+  private readonly panelHeading = viewChild<ElementRef<HTMLElement>>('panelHeading');
   private readonly http = inject(HttpClient);
   private readonly clinicsApi = inject(ClinicsService);
   private readonly workspace = inject(WorkspaceStore);
@@ -368,12 +145,55 @@ export class SecretariesComponent {
   readonly selected = signal<StaffAccess | null>(null);
   readonly renewing = signal<StaffAccess | null>(null);
   readonly revoking = signal<StaffAccess | null>(null);
+  readonly panelMode = signal<SidePanelMode>(null);
+  readonly panelOpen = computed(() => this.panelMode() !== null);
   readonly busy = signal(false);
   readonly error = signal('');
   readonly invitation = signal<Invitation | null>(null);
   readonly copied = signal(false);
   readonly capabilities = signal<StaffAccessList['capabilities'] | null>(null);
   readonly now = signal(Date.now());
+
+  readonly activeRowId = computed<string | null>(() => {
+    return this.selected()?.id ?? this.renewing()?.id ?? this.revoking()?.id ?? null;
+  });
+
+  readonly panelTitle = computed(() => {
+    if (this.invitation()) return 'Compartí la invitación';
+    if (this.revoking()) return 'Revocar acceso';
+    if (this.renewing()) return 'Generar nuevo enlace';
+    const sel = this.selected();
+    if (sel) return sel.active ? 'Editar acceso' : 'Reactivar acceso';
+    return 'Invitar a Secretaría';
+  });
+
+  readonly panelSubtitle = computed(() => {
+    if (this.invitation()) return 'Enviá este enlace privado para que active su cuenta.';
+    const revoking = this.revoking();
+    if (revoking) return revoking.email;
+    const renewing = this.renewing();
+    if (renewing) return renewing.email;
+    const sel = this.selected();
+    if (sel) return sel.email;
+    return 'Elegí consultorios, especialidades y permisos.';
+  });
+
+  readonly panelIcon = computed(() => {
+    if (this.invitation()) return 'lucideCheck';
+    if (this.revoking()) return 'lucideUserRoundX';
+    if (this.renewing()) return 'lucideLink2';
+    if (this.selected()) return 'lucidePencil';
+    return 'lucideUserPlus';
+  });
+
+  readonly showFormFooter = computed(() => {
+    const mode = this.panelMode();
+    return (
+      (mode === 'invite' || mode === 'edit') &&
+      !!this.capabilities() &&
+      (this.clinics().length > 0 || this.availableSpecialties().length > 0)
+    );
+  });
 
   readonly agendaMutationOptions = STAFF_PERMISSIONS.filter(p => AGENDA_MUTATION_PERMISSIONS.includes(p.id));
   readonly clinicalPermissionOptions = STAFF_PERMISSIONS.filter(p => p.group === 'clinical');
@@ -421,28 +241,61 @@ export class SecretariesComponent {
       .toLocaleUpperCase('es-AR');
   }
 
+  onEscape(): void {
+    if (this.panelOpen() && !this.busy()) {
+      this.closePanel();
+    }
+  }
+
   openInvite(): void {
+    this.invitation.set(null);
+    this.renewing.set(null);
+    this.revoking.set(null);
     this.clear();
-    this.showDialog();
+    this.openPanel('invite');
   }
+
   openEdit(access: StaffAccess): void {
+    this.invitation.set(null);
+    this.renewing.set(null);
+    this.revoking.set(null);
     this.edit(access);
-    this.showDialog();
+    this.openPanel('edit');
   }
+
   openRenewal(access: StaffAccess): void {
+    this.invitation.set(null);
+    this.selected.set(null);
+    this.revoking.set(null);
     this.renewing.set(access);
-    this.showDialog();
+    this.openPanel('renew');
   }
+
   openRevoke(access: StaffAccess): void {
+    this.invitation.set(null);
+    this.selected.set(null);
+    this.renewing.set(null);
     this.revoking.set(access);
-    this.showDialog();
+    this.openPanel('revoke');
   }
-  closeDialog(): void {
-    this.accessDialog()?.nativeElement.close();
-  }
-  private showDialog(): void {
+
+  closePanel(): void {
+    if (this.busy()) return;
+    this.panelMode.set(null);
+    this.clear();
+    this.invitation.set(null);
+    this.renewing.set(null);
+    this.revoking.set(null);
     this.error.set('');
-    this.accessDialog()?.nativeElement.showModal();
+  }
+
+  private openPanel(mode: SidePanelMode): void {
+    this.error.set('');
+    this.panelMode.set(mode);
+    queueMicrotask(() => {
+      this.panelHeading()?.nativeElement.focus({ preventScroll: true });
+      this.sidePanel()?.nativeElement.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    });
   }
 
   private scheduleCapRenewal(delayMs: number, attempt = 0) {
@@ -548,7 +401,6 @@ export class SecretariesComponent {
     this.clinicIds = [...a.clinicIds];
     this.specialtyContextIds = [...(a.specialtyContextIds ?? [])];
     this.permissions = normalizeStaffPermissions(a.permissions);
-    // If reactivating a revoked secretary whose clinics/specialties were cleared on revoke, auto-select defaults when unique.
     if (!a.active) {
       if (hasAgendaPermissions(this.permissions) && !this.clinicIds.length && this.clinics().length === 1) {
         this.clinicIds = [this.clinics()[0].id];
@@ -765,12 +617,15 @@ export class SecretariesComponent {
           expiresAt: result.expiresAt,
           emailQueued: result.emailQueued === true,
         });
+        this.panelMode.set('invitation');
       }
       if (this.destroy.destroyed) return;
       this.busy.set(false);
-      if (selected) this.closeDialog();
-      else this.renewing.set(null);
-      this.clear();
+      if (selected) this.closePanel();
+      else {
+        this.renewing.set(null);
+        this.clear();
+      }
       await this.load();
     } catch (error) {
       if (!this.destroy.destroyed) this.error.set(staffError(error));
@@ -785,7 +640,7 @@ export class SecretariesComponent {
     try {
       await firstValueFrom(this.http.delete(this.base + '/' + a.id));
       this.busy.set(false);
-      this.closeDialog();
+      this.closePanel();
       await this.load();
     } catch (e) {
       this.error.set(staffError(e));
