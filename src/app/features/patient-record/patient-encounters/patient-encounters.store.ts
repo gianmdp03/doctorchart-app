@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../core/services/auth.service';
 import { ActivePatientService } from '../../../core/services/active-patient.service';
@@ -21,6 +21,7 @@ import { PatientRecordDraftsService } from '../patient-record-drafts.service';
 export class PatientEncountersStore {
   private readonly interaction = inject(InteractionStatusService);
   private readonly clinicalScope = inject(ClinicalContextService);
+  private readonly staffMode = !!inject(ActivatedRoute, { optional: true })?.snapshot?.data?.['staffMode'];
   private readonly destroyRef = inject(DestroyRef);
   private readonly authService = inject(AuthService);
   private readonly activePatientService = inject(ActivePatientService);
@@ -93,6 +94,7 @@ export class PatientEncountersStore {
           this.isCreatingEncounter.set(false);
           this.clearEncounterDraft();
         }
+        if (this.staffMode) return;
         if (patient?.id) this.loadEncounters(patient.id);
         else {
           this.encounters.set([]);

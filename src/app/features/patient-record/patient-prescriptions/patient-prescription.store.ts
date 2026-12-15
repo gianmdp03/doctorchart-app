@@ -2,27 +2,49 @@ import { InteractionStatusService } from '../../../core/services/interaction-sta
 import { ClinicalContextService } from '../../../core/services/clinical-context.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, takeUntil } from 'rxjs';
 import { PrescriptionRequest, SavedPrescriptionRecord } from '../../../core/models/prescription.model';
 import { PatientPrescriptionService } from '../../../core/services/patient-prescription.service';
+import { StaffPortalService } from '../../staff/staff-portal.service';
 
 /** Component-scoped history: HTTP responses cannot cross patient changes or outlive the screen. */
 @Injectable()
 export class PatientPrescriptionStore {
   private readonly interaction = inject(InteractionStatusService);
- private readonly clinicalScope = inject(ClinicalContextService);
- private contextKey(): string | null { const owner=this.auth.currentUser()?.id; return owner ? JSON.stringify([owner,this.clinicalScope.id()]) : null; }
+  private readonly clinicalScope = inject(ClinicalContextService);
+  private readonly staffMode = !!inject(ActivatedRoute, { optional: true })?.snapshot?.data?.['staffMode'];
+  private readonly staffPortal = inject(StaffPortalService);
+  private contextKey(): string | null {
+    if (this.staffMode) {
+      const owner = this.staffPortal.doctorId();
+      const spec = this.staffPortal.selectedSpecialtyId();
+      return owner && spec ? JSON.stringify(['staff', owner, spec]) : null;
+    }
+    const owner = this.auth.currentUser()?.id;
+    return owner ? JSON.stringify([owner, this.clinicalScope.id()]) : null;
+  }
   private readonly api = inject(PatientPrescriptionService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly changed = new Subject<void>();
   private readonly auth = inject(AuthService);
   private owner = this.contextKey();
   private patientId: number | null = null;
+  private staffEpoch = 0;
   constructor() {
-    effect(() => { this.auth.currentUser(); this.clinicalScope.id(); untracked(() => {
-      this.syncOwner();
-    }); });
+    effect(() => {
+      if (this.staffMode) {
+        this.staffPortal.doctorId();
+        this.staffPortal.selectedSpecialtyId();
+      } else {
+        this.auth.currentUser();
+        this.clinicalScope.id();
+      }
+      untracked(() => {
+        this.syncOwner();
+      });
+    });
   }
   private syncOwner(): void {
     const owner = this.contextKey();
@@ -52,6 +74,28 @@ export class PatientPrescriptionStore {
   reload(): void {
     const patientId = this.patientId;
     if (!this.owner || !patientId || this.busy() || !this.currentOwner()) return;
+    if (this.staffMode) {
+      if (!this.staffPortal.canClinical('prescriptions_print')) return;
+      const ownerId = this.staffPortal.doctorId();
+      const specId = this.staffPortal.selectedSpecialtyId();
+      if (!ownerId || !specId) return;
+      const epoch = ++this.staffEpoch;
+      this.loading.set(true);
+      this.loadError.set(null);
+      void this.staffPortal.api
+        .patientPrescriptions(ownerId, specId, patientId)
+        .then(records => {
+          if (epoch !== this.staffEpoch || !this.currentOwner()) return;
+          this.records.set(records);
+          this.loading.set(false);
+        })
+        .catch(() => {
+          if (epoch !== this.staffEpoch || !this.currentOwner()) return;
+          this.loading.set(false);
+          this.loadError.set('No se pudo cargar el historial de recetas y órdenes.');
+        });
+      return;
+    }
     this.loading.set(true); this.loadError.set(null);
     this.api.list(patientId).pipe(takeUntil(this.changed), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: records => { if (!this.currentOwner()) return; this.records.set(records); this.loading.set(false); },

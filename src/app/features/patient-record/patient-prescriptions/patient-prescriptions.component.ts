@@ -57,7 +57,9 @@ export class PatientPrescriptionsComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    void this.editor.signaturesService.load();
+    if (!this.editor.staffMode) {
+      void this.editor.signaturesService.load();
+    }
   }
 
   onSignatureSelect(raw: string): void {

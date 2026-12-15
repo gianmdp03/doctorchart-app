@@ -1,0 +1,111 @@
+<div class="staff-shell">
+  <header class="staff-account-bar" aria-label="Portal de Secretaría">
+    <a class="staff-brand" routerLink="/staff">
+      <img src="/doctorchart-logo.svg" width="27" height="30" alt="" />
+      <span>DoctorChart<small>Secretaría</small></span>
+    </a>
+
+    <div class="staff-selectors">
+      <div class="staff-selector" [class.has-value]="portal.doctorId()">
+        <label for="staff-doctor">Médico activo</label>
+        <select
+          id="staff-doctor"
+          [ngModel]="portal.doctorId()"
+          (ngModelChange)="onDoctorChange($event)"
+          [disabled]="portal.busy() || !portal.doctorOptions().length"
+        >
+          @if (!portal.doctorOptions().length) {
+            <option value="">Sin profesionales asignados</option>
+          } @else {
+            @for (doctor of portal.doctorOptions(); track doctor.id) {
+              <option [value]="doctor.id">{{ doctor.label }}</option>
+            }
+          }
+        </select>
+        <span class="staff-selector-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M6 3v2m8-2v2M4 4h2m8 0h2v5a6 6 0 0 1-12 0V4m6 11v1a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>
+        </span>
+        <svg class="staff-selector-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+
+      @if (showSpecialtySelector()) {
+        <div class="staff-selector staff-selector--specialty" [class.has-value]="portal.selectedSpecialtyId()">
+          <label for="staff-specialty">Especialidad</label>
+          <select
+            id="staff-specialty"
+            [ngModel]="portal.selectedSpecialtyId() ?? ''"
+            (ngModelChange)="onSpecialtyChange($event)"
+            [disabled]="portal.busy()"
+          >
+            @for (spec of portal.doctorSpecialties(); track spec.id) {
+              <option [value]="spec.id">{{ spec.name }}</option>
+            }
+          </select>
+          <svg class="staff-selector-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      } @else if (activeSpecialtyName() && (showPatientsTab() || showNewPatientTab())) {
+        <span class="staff-specialty-pill" title="Especialidad habilitada">{{ activeSpecialtyName() }}</span>
+      }
+    </div>
+
+    <div class="account-actions">
+      <app-theme-toggle />
+      <app-staff-account [locked]="portal.busy()" />
+    </div>
+  </header>
+
+  @if (showAgendaTab() || showPatientsTab() || showNewPatientTab()) {
+    <nav class="staff-nav" aria-label="Secciones de Secretaría">
+      @if (showAgendaTab()) {
+        <a routerLink="/staff/calendar" routerLinkActive="is-active" class="staff-nav-link">
+          <ng-icon name="lucideCalendarDays" size="16" aria-hidden="true" />
+          <span>Agenda</span>
+        </a>
+      }
+      @if (showPatientsTab()) {
+        <a
+          routerLink="/staff/patients"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          class="staff-nav-link"
+        >
+          <ng-icon name="lucideUsers" size="16" aria-hidden="true" />
+          <span>Pacientes</span>
+        </a>
+      }
+      @if (showNewPatientTab()) {
+        <a routerLink="/staff/patients/new" routerLinkActive="is-active" class="staff-nav-link">
+          <ng-icon name="lucideUserPlus" size="16" aria-hidden="true" />
+          <span>Nuevo paciente</span>
+        </a>
+      }
+    </nav>
+  }
+
+  @if (portal.error()) {
+    <div class="staff-banner staff-banner--error" role="alert">
+      <span>{{ portal.error() }}</span>
+      <button type="button" (click)="portal.load()">Reintentar</button>
+    </div>
+  }
+
+  @if (portal.loaded() && !portal.doctors().length && portal.unavailable().length) {
+    <div class="staff-banner staff-banner--warning" role="status">
+      <div>
+        <strong>Acceso de secretaría pausado por cobertura</strong>
+        <p>
+          La cobertura actual de
+          @for (u of portal.unavailable(); track u.ownerId; let last = $last) {
+            <strong>{{ u.doctorName }}</strong>@if (!last) {, }
+          }
+          no tiene habilitada la gestión de secretaría. Consultá con el profesional para restablecer el acceso.
+        </p>
+      </div>
+      <button type="button" (click)="portal.load()">Verificar nuevamente</button>
+    </div>
+  }
+
+  <main class="staff-main">
+    <router-outlet />
+  </main>
+</div>

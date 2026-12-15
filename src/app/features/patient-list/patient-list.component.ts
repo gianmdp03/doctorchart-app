@@ -8,6 +8,7 @@ import {
   Component,
   OnInit,
   afterNextRender,
+  effect,
   inject,
   signal,
   computed,
@@ -15,10 +16,11 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PatientService } from '../../core/services/patient.service';
 import { ActivePatientService } from '../../core/services/active-patient.service';
 import { DoctorSpecialtyService } from '../../core/services/doctor-specialty.service';
+import { StaffPortalService } from '../staff/staff-portal.service';
 import {
   PatientDetailDTO,
   PatientDirectoryFilter,
@@ -134,8 +136,33 @@ export class PatientListComponent implements OnInit {
     { value: 'ADOLESCENT', name: 'Adolescentes', range: '10–19 años', description: 'Desde el décimo cumpleaños hasta antes de cumplir 20 años. Etapa clínica, independiente de la mayoría de edad legal.' },
   ] as const).map(filter => ({ ...filter, label: `${filter.name} (${filter.range})` }));
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly staffPortal = inject(StaffPortalService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
+
+  readonly staffMode = !!this.route.snapshot?.data?.['staffMode'];
+  readonly canCreatePatient = computed(() => !this.staffMode || this.staffPortal.canClinical('patients_create'));
+  readonly canOpenPatientRecord = computed(
+    () =>
+      !this.staffMode ||
+      this.staffPortal.canClinical('prescriptions_print') ||
+      this.staffPortal.canClinical('summaries_download'),
+  );
+  readonly canEditPatient = computed(() => !this.staffMode || this.staffPortal.canClinical('patients_edit'));
+  readonly rowActionLabel = computed(() => {
+    if (!this.staffMode) return 'Abrir ficha';
+    if (this.canOpenPatientRecord()) return 'Ver documentos';
+    if (this.canEditPatient()) return 'Editar paciente';
+    return '';
+  });
+  readonly isPediatricsSpecialty = computed(() => {
+    if (this.staffMode) {
+      return this.staffPortal.activeSpecialty()?.code?.toLowerCase() === 'pediatrics';
+    }
+    return this.doctorSpecialtyService.isPediatrics();
+  });
+  readonly showClinicalColumns = computed(() => !this.staffMode);
 
   readonly patients = signal<PatientCardItem[]>([]);
   readonly selectedFilter = signal<PatientDirectoryFilter>('ALL');
@@ -179,7 +206,7 @@ export class PatientListComponent implements OnInit {
   });
 
   readonly visibleColumnsCount = computed(() =>
-    this.doctorSpecialtyService.supportsGrowthCharts() ? 7 : 6,
+    this.staffMode ? 4 : this.doctorSpecialtyService.supportsGrowthCharts() ? 7 : 6,
   );
 
   private searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -193,15 +220,34 @@ export class PatientListComponent implements OnInit {
     this.loadInitial();
   });
 
+  private staffRequestEpoch = 0;
+
   constructor() {
     afterNextRender(() => this.filtersInitiallyOpen.set(window.innerWidth > 600));
     this.destroyRef.onDestroy(() => {
       if (this.searchDebounceTimer) clearTimeout(this.searchDebounceTimer);
     });
+    if (this.staffMode) {
+      let lastScope = '';
+      effect(() => {
+        const loaded = this.staffPortal.loaded();
+        const owner = this.staffPortal.doctorId();
+        const spec = this.staffPortal.selectedSpecialtyId();
+        const key = `${owner}::${spec ?? ''}`;
+        if (!loaded || key === lastScope) return;
+        lastScope = key;
+        if (['NEONATAL', 'EARLY_CHILDHOOD', 'CHILD', 'ADOLESCENT'].includes(this.selectedFilter())) {
+          this.selectedFilter.set('ALL');
+        }
+        this.loadInitial();
+      });
+    }
   }
 
   ngOnInit(): void {
-    this.loadInitial();
+    if (!this.staffMode || this.staffPortal.loaded()) {
+      this.loadInitial();
+    }
 
     if (isPlatformBrowser(this.platformId) && typeof window !== 'undefined') {
       const handlePatientCreated = () => {
@@ -234,7 +280,10 @@ export class PatientListComponent implements OnInit {
     this.totalPages.set(0);
     this.totalElements.set(0);
     this.loadError.set(null);
-    if (!this.reads.authenticated()) {
+    const canFetch = this.staffMode
+      ? Boolean(this.staffPortal.doctorId() && this.staffPortal.selectedSpecialtyId())
+      : this.reads.authenticated();
+    if (!canFetch) {
       this.isLoading.set(false);
       return;
     }
@@ -243,12 +292,15 @@ export class PatientListComponent implements OnInit {
   }
 
   goToPage(page: number): void {
+    const canFetch = this.staffMode
+      ? Boolean(this.staffPortal.doctorId() && this.staffPortal.selectedSpecialtyId())
+      : this.reads.authenticated();
     if (
       page < 0 ||
       page >= this.totalPages() ||
       page === this.currentPage() ||
       this.isLoading() ||
-      !this.reads.authenticated()
+      !canFetch
     ) {
       return;
     }
@@ -272,7 +324,10 @@ export class PatientListComponent implements OnInit {
       this.loadInitial();
       return;
     }
-    if (!this.reads.authenticated() || this.isLoading()) {
+    const canFetch = this.staffMode
+      ? Boolean(this.staffPortal.doctorId() && this.staffPortal.selectedSpecialtyId())
+      : this.reads.authenticated();
+    if (!canFetch || this.isLoading()) {
       return;
     }
     const current = this.reads.begin();
@@ -282,6 +337,35 @@ export class PatientListComponent implements OnInit {
   }
 
   private fetchPage(page: number, query: string, current: () => boolean, scrollOnSuccess: boolean): void {
+    if (this.staffMode) {
+      const ownerId = this.staffPortal.doctorId();
+      const specId = this.staffPortal.selectedSpecialtyId();
+      if (!ownerId || !specId) {
+        this.isLoading.set(false);
+        return;
+      }
+      const epoch = ++this.staffRequestEpoch;
+      void this.staffPortal.api
+        .patients(ownerId, specId, page, this.pageSize, query, this.selectedFilter())
+        .then(response => {
+          if (epoch !== this.staffRequestEpoch) return;
+          const items = response.content.map(dto => mapDtoToCardItem(dto, this.isPediatricsSpecialty()));
+          this.patients.set(items);
+          this.currentPage.set(page);
+          this.totalPages.set(getTotalPages(response));
+          this.totalElements.set(getTotalElements(response));
+          this.isLoading.set(false);
+          if (scrollOnSuccess && isPlatformBrowser(this.platformId) && typeof document !== 'undefined') {
+            document.getElementById('view-patient-list')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+          }
+        })
+        .catch(() => {
+          if (epoch !== this.staffRequestEpoch) return;
+          this.loadError.set('No se pudo cargar el directorio. Reintentá la carga.');
+          this.isLoading.set(false);
+        });
+      return;
+    }
     const disease = this.diseaseQuery().trim();
     const request$ = disease
       ? this.patientService.getPatients(page, this.pageSize, 'fullName,asc', query, this.selectedFilter(), disease)
@@ -389,7 +473,21 @@ export class PatientListComponent implements OnInit {
     this.loadInitial('');
   }
 
+  onRowSpace(event: Event, patient: PatientCardItem): void {
+    if (!this.rowActionLabel()) return;
+    event.preventDefault();
+    this.selectPatient(patient);
+  }
+
   selectPatient(patient: PatientCardItem): void {
+    if (this.staffMode) {
+      if (this.canOpenPatientRecord()) {
+        void this.router.navigate(['/staff/patients', patient.id]);
+      } else if (this.canEditPatient()) {
+        void this.router.navigate(['/staff/patients', patient.id, 'edit']);
+      }
+      return;
+    }
     if (patient.detail) {
       this.activePatientService.setActivePatient(patient.detail);
     }
@@ -400,6 +498,12 @@ export class PatientListComponent implements OnInit {
   createPatient(event?: Event): void {
     if (event) {
       event.stopPropagation();
+    }
+    if (this.staffMode) {
+      if (this.canCreatePatient()) {
+        void this.router.navigate(['/staff/patients/new']);
+      }
+      return;
     }
     this.router.navigate(['/patients/new']);
   }

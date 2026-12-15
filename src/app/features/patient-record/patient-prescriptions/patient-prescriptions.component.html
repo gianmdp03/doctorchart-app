@@ -1,5 +1,6 @@
 @if (editor.activePatientService.activePatient(); as patient) {
   <section class="tab-panel animate-fade-in" aria-label="Recetas y Estudios">
+    @if (!editor.staffMode) {
     <!-- TARJETA PRINCIPAL: CONFECCIÓN DE RECETA MÉDICA U ORDEN DE ESTUDIOS -->
     <div class="clinical-section-card rx-builder-card">
       <div class="sec-card-header rx-card-header">
@@ -428,6 +429,12 @@
         </div>
       </div>
     </div>
+    } @else if (editor.rxErrorMessage()) {
+      <div class="rx-feedback-banner rx-error" role="alert">
+        <ng-icon name="lucideAlertCircle" />
+        <span>{{ editor.rxErrorMessage() }}</span>
+      </div>
+    }
 
     <!-- TARJETAS INFERIORES: HISTORIAL DE RECETAS EMITIDAS Y MEDICACIÓN HABITUAL -->
     <div class="panel-grid-cards">
@@ -490,30 +497,32 @@
                   </div>
 
                   <div class="rx-history-actions">
-                    @if (editor.recordActions.has('PRINT_DOCUMENT')) {
+                    @if (editor.canPrintPrescription()) {
                       <button
                         type="button"
                         class="dc-button secondary-outline-btn btn-xs"
-                        [disabled]="editor.rxBusy()"
+                        [disabled]="editor.rxBusy() || editor.staffPrinting()"
                         (click)="editor.reprintSavedRecord(rec)"
-                        title="Emitir un nuevo PDF"
+                        title="Descargar o imprimir PDF"
                       >
                         <ng-icon name="lucidePrinter" />
-                        <span>Emitir PDF</span>
+                        <span>{{ editor.staffMode ? 'Imprimir / PDF' : 'Emitir PDF' }}</span>
                       </button>
                     }
-                    <button
-                      type="button"
-                      class="rx-btn-remove"
-                      [disabled]="editor.rxBusy()"
-                      (click)="pendingAnnulment.set(rec.id)"
-                      title="Anular documento"
-                      aria-label="Anular documento"
-                    >
-                      <ng-icon name="lucideTrash2" />
-                    </button>
+                    @if (!editor.staffMode) {
+                      <button
+                        type="button"
+                        class="rx-btn-remove"
+                        [disabled]="editor.rxBusy()"
+                        (click)="pendingAnnulment.set(rec.id)"
+                        title="Anular documento"
+                        aria-label="Anular documento"
+                      >
+                        <ng-icon name="lucideTrash2" />
+                      </button>
+                    }
                   </div>
-                  @if (pendingAnnulment() === rec.id) {
+                  @if (!editor.staffMode && pendingAnnulment() === rec.id) {
                     <app-annulment-prompt [target]="rec.id" [busy]="editor.rxBusy()"
                       (cancel)="pendingAnnulment.set(null)" (confirm)="editor.deleteSavedRecord(rec.id, $event)" />
                   }
@@ -522,8 +531,11 @@
             </ul>
           } @else {
             <p class="text-xs text-slate-500 py-3">
-              Todavía no se registraron recetas ni órdenes de estudios para este paciente. Completá
-              el formulario superior para emitir e imprimir la primera.
+              {{
+                editor.staffMode
+                  ? 'Este paciente no tiene recetas ni órdenes emitidas por el profesional todavía.'
+                  : 'Todavía no se registraron recetas ni órdenes de estudios para este paciente. Completá el formulario superior para emitir e imprimir la primera.'
+              }}
             </p>
           }
         </div>

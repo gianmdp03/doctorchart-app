@@ -83,8 +83,44 @@ const baseRoutes: Routes = [
  { path: 'staff/login', data: { mode: 'login' }, canActivate: [staffFeatureGuard], loadComponent: loadStaffAuth },
  { path: 'staff/activate', data: { mode: 'activate' }, canActivate: [staffFeatureGuard], loadComponent: loadStaffAuth },
  { path: 'staff/recover', data: { mode: 'recover' }, canActivate: [staffFeatureGuard], loadComponent: loadStaffAuth },
- {path:'staff/calendar',data:{staffAgenda:true},canActivate:[lazyGuard(()=>import('./core/guards/staff.guard').then(m=>m.staffSessionGuard))],loadComponent:()=>import('./features/calendar/calendar-page.component').then(m=>m.CalendarPageComponent)},
- {path:'secretaries',canActivate:[doctorchartPlanGuard,doctorOnboardingGuard,lazyGuard(()=>import('./core/guards/staff.guard').then(m=>m.staffFeatureGuard))],data:{defaultTab:'secretaries'},loadComponent:loadTurnosOverview},
+ {
+   path: 'staff',
+   canActivate: [lazyGuard(() => import('./core/guards/staff.guard').then(m => m.staffSessionGuard))],
+   loadComponent: () => import('./features/staff/staff-shell.component').then(m => m.StaffShellComponent),
+   children: [
+     { path: '', pathMatch: 'full', redirectTo: 'calendar' },
+     {
+       path: 'calendar',
+       data: { staffAgenda: true },
+       loadComponent: () => import('./features/calendar/calendar-page.component').then(m => m.CalendarPageComponent),
+     },
+     {
+       path: 'patients',
+       data: { staffMode: true },
+       loadComponent: () => import('./features/patient-list/patient-list.component').then(m => m.PatientListComponent),
+     },
+     {
+       path: 'patients/new',
+       data: { staffMode: true },
+       loadComponent: () => import('./features/patient-form/patient-form-page.component').then(m => m.PatientFormPageComponent),
+     },
+     {
+       path: 'patients/:id/edit',
+       data: { staffMode: true },
+       loadComponent: () => import('./features/patient-form/patient-form-page.component').then(m => m.PatientFormPageComponent),
+     },
+     {
+       path: 'patients/:id',
+       data: { staffMode: true },
+       loadComponent: () => import('./features/patient-record/patient-record.component').then(m => m.PatientRecordComponent),
+     },
+   ],
+ },
+ {
+   path: 'secretaries',
+   canActivate: [doctorchartPlanGuard, doctorOnboardingGuard, lazyGuard(() => import('./core/guards/staff.guard').then(m => m.staffFeatureGuard))],
+   loadComponent: () => import('./features/staff/secretaries.component').then(m => m.SecretariesComponent),
+ },
   { path: 'sin-plan', redirectTo: 'plan-required', pathMatch: 'full' },
   { path: 'admin/especialidades', redirectTo: 'admin/specialties', pathMatch: 'full' },
   { path: 'calendario-vacunacion', redirectTo: 'vaccination-calendar', pathMatch: 'full' },

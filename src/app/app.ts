@@ -28,7 +28,10 @@ export class App {
     key: JSON.stringify([this.authService.currentUser()?.id ?? null, this.authService.isSuperAdmin()]),
   }]);
   private readonly pageUrl = toSignal(this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), map(event => event.urlAfterRedirects)), { initialValue: this.entryPath, equal: () => false });
-  readonly isStaffPage=computed(()=>/^\/staff\/(login|activate|recover|calendar)$/.test(this.pageUrl().split(/[?#]/)[0]));
+  readonly isStaffPage = computed(() => {
+    const path = this.pageUrl().split(/[?#]/)[0];
+    return path === '/staff' || path.startsWith('/staff/');
+  });
   readonly isCustomerAccount = computed(() => /^\/(?:account|support|forgot-password|reset-password|email-change-success)(?:[/?#]|$)/.test(this.pageUrl()));
  readonly isPublicAppointmentsPage=computed(()=>{
    const path=this.pageUrl().split(/[?#]/)[0];

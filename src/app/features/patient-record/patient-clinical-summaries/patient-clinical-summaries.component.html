@@ -9,11 +9,15 @@
         }
       </div>
       <p class="section-subtitle">
-        Redactá y guardá resúmenes para obras sociales, derivaciones o certificados. Los datos del paciente y la fecha de hoy se completan automáticamente al imprimir.
+        {{
+          staffMode
+            ? 'Consultá y descargá el PDF de los resúmenes de historia clínica emitidos por el profesional.'
+            : 'Redactá y guardá resúmenes para obras sociales, derivaciones o certificados. Los datos del paciente y la fecha de hoy se completan automáticamente al imprimir.'
+        }}
       </p>
     </div>
 
-    @if (store.summaries().length > 0 && !isCreatingNew()) {
+    @if (!staffMode && store.summaries().length > 0 && !isCreatingNew()) {
       <button
         type="button"
         class="dc-button dc-button--quiet new-summary-btn"
@@ -76,6 +80,55 @@
       </section>
     }
 
+    @if (staffMode) {
+      @if (staffDownloadError(); as dError) {
+        <div class="alert-box alert-error" role="alert">
+          <ng-icon name="lucideAlertCircle" class="alert-icon" aria-hidden="true" />
+          <span>{{ dError }}</span>
+        </div>
+      }
+      @if (selectedSummary(); as current) {
+        <section class="summary-editor-card" aria-label="Resumen de historia clínica emitido">
+          <div class="auto-header-preview">
+            <div class="auto-header-title">
+              <strong>{{ current.documentTitle || 'Resumen de Historia Clínica' }}</strong>
+              <span>Actualizado: {{ formatDate(current.updatedAt) }}</span>
+            </div>
+            <dl class="auto-facts">
+              <div>
+                <dt>Referencia</dt>
+                <dd>{{ current.label }}</dd>
+              </div>
+              @if (current.location) {
+                <div>
+                  <dt>Localidad</dt>
+                  <dd>{{ current.location }}</dd>
+                </div>
+              }
+            </dl>
+          </div>
+          <div class="editor-actions">
+            <div class="actions-right">
+              @if (canPrint()) {
+                <button
+                  type="button"
+                  class="dc-button dc-button--primary"
+                  [disabled]="staffDownloading()"
+                  (click)="downloadStaffSummaryPdf(current.id)"
+                >
+                  <ng-icon name="lucidePrinter" aria-hidden="true" />
+                  <span>{{ staffDownloading() ? 'Generando PDF…' : 'Descargar / Imprimir PDF' }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+      } @else {
+        <div class="loading-state" role="status">
+          <p>Este paciente todavía no tiene resúmenes de historia clínica emitidos.</p>
+        </div>
+      }
+    } @else {
     <section class="summary-editor-card" aria-label="Editor de resumen de historia clínica">
       @if (patient(); as p) {
         <div class="auto-header-preview" aria-label="Datos automáticos de cabecera del PDF">
@@ -287,5 +340,6 @@
         </div>
       </form>
     </section>
+    }
   }
 </div>

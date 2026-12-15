@@ -549,85 +549,10 @@
           </a>
         </div>
       } @else {
-        <article class="surface-block staff-block" aria-labelledby="overview-staff-heading">
-          <div class="section-top-row">
-            <div class="section-heading-group">
-              <div class="status-line">
-                <h2 id="overview-staff-heading">
-                  <ng-icon name="lucideUsers" size="18" aria-hidden="true" />
-                  <span>Personas con acceso de secretaría</span>
-                </h2>
-                @if (activeStaffCount() > 0 || pendingStaffCount() > 0) {
-                  <span class="quota-pill tabular-nums">
-                    {{ activeStaffCount() }} {{ activeStaffCount() === 1 ? 'activa' : 'activas' }}
-                    @if (pendingStaffCount() > 0) {
-                      · {{ pendingStaffCount() }} {{ pendingStaffCount() === 1 ? 'pendiente' : 'pendientes' }}
-                    }
-                  </span>
-                }
-              </div>
-              <p class="muted">
-                Vista de consulta. Para invitar, editar permisos, renovar enlaces o revocar accesos, usá Configurar turnos.
-              </p>
-            </div>
-          </div>
-
-          @if (setup.secretaries().length) {
-            <ul class="staff-readonly-list" role="list">
-              @for (person of setup.secretaries(); track person.id) {
-                <li class="staff-readonly-row">
-                  <div class="staff-person">
-                    <span class="staff-avatar" aria-hidden="true">{{ staffInitials(person.name) }}</span>
-                    <div class="staff-person-copy">
-                      <h3>{{ person.name }}</h3>
-                      <p class="muted">
-                        {{ person.email }}
-                        @if (person.phone) {
-                          · {{ (person.phone | phoneDisplay | async) || person.phone }}
-                        }
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="staff-scope">
-                    <p class="staff-clinics">{{ staffClinicNames(person) }}</p>
-                    <p class="muted staff-perms">
-                      <ng-icon name="lucideShieldCheck" size="13" aria-hidden="true" />
-                      <span>{{ staffPermissionSummary(person.permissions) }}</span>
-                    </p>
-                  </div>
-
-                  <div class="staff-status">
-                    <span
-                      class="status-pill"
-                      [class.is-positive]="person.active && person.activated"
-                      [class.is-caution]="person.active && !person.activated"
-                    >
-                      {{ !person.active ? 'Acceso revocado' : person.activated ? 'Cuenta activada' : 'Invitación pendiente' }}
-                    </span>
-                  </div>
-                </li>
-              }
-            </ul>
-          } @else if (!setup.loading()) {
-            <div class="empty-block">
-              <span class="block-icon" aria-hidden="true"><ng-icon name="lucideUsers" size="22" /></span>
-              <h3>Todavía no asignaste personas de secretaría</h3>
-              <p>
-                Podés delegar la agenda de tus consultorios sin compartir tu contraseña ni el acceso a tus historias
-                clínicas.
-              </p>
-              <a
-                class="dc-button dc-button--primary"
-                routerLink="/scheduling/setup"
-                [queryParams]="{ step: 'secretaries', returnTo: currentOverviewReturnUrl() }"
-              >
-                <span>Invitar en Configurar turnos</span>
-                <ng-icon name="lucideArrowRight" size="15" aria-hidden="true" />
-              </a>
-            </div>
-          }
-        </article>
+        <app-secretaries
+          [embedded]="true"
+          (secretariesChanged)="setup.secretaries.set($event)"
+        />
       }
     </section>
   }

@@ -143,44 +143,37 @@ describe('Shared calendar for Secretaría', () => {
     expect(component.editorError()).toContain('se conservaron');
   });
 
-  it('requires choosing a doctor and only opens a clinic assigned to that doctor', async () => {
+  it('auto-selects the first doctor and clinic and switches cleanly between doctors and clinics', async () => {
     const first = {...assignment, doctorName: 'Dra. Álvarez'};
     const second = {...assignment, ownerId: 'other', accessId: 'other-access', clinicId: '2', clinicName: 'Norte', doctorName: 'Dr. Blanco'};
     const third = {...second, clinicId: '3', clinicName: 'Sur'};
-    document.defaultView?.localStorage?.setItem('doctorchart.staff.lastAgenda', 'access|doctor|1');
     api.assignments.mockResolvedValue({items: [first, second, third]});
     const fixture = TestBed.createComponent(CalendarPageComponent);
     fixture.detectChanges();
     await fixture.whenStable();
+    await new Promise(resolve => setTimeout(resolve, 0));
     fixture.detectChanges();
 
     const component = fixture.componentInstance;
-    const element = fixture.nativeElement as HTMLElement;
-    const doctor = element.querySelector<HTMLSelectElement>('#staff-doctor')!;
-    expect(doctor.value).toBe('');
-    expect(api.bookings).not.toHaveBeenCalled();
-
-    component.changeStaffDoctor(first.ownerId);
-    await fixture.whenStable();
+    expect(component.staff?.doctorId()).toBe(first.ownerId);
+    expect(component.staff?.assignment()?.clinicId).toBe('1');
     expect(api.bookings.mock.lastCall?.[0]).toEqual(first);
 
     component.changeStaffDoctor(second.ownerId);
     await fixture.whenStable();
     fixture.detectChanges();
-    const clinics = element.querySelector<HTMLSelectElement>('#staff-agenda-assignment')!;
-    expect([...clinics.options].map(option => option.value)).toEqual(['', 'other|2', 'other|3']);
-    expect(component.staff?.assignment()).toBeUndefined();
-    expect(component.days()).toEqual([]);
-
-    component.changeStaffAssignment('other|2');
-    await fixture.whenStable();
+    expect(component.staff?.doctorId()).toBe(second.ownerId);
+    expect(component.staff?.assignment()?.clinicId).toBe('2');
     expect(api.bookings.mock.lastCall?.[0]).toEqual(second);
+
+    component.changeStaffAssignment('other|3');
+    await fixture.whenStable();
+    expect(api.bookings.mock.lastCall?.[0]).toEqual(third);
 
     api.assignments.mockResolvedValue({items: [first]});
     await component.load();
-    expect(component.staff?.doctorId()).toBe('');
-    expect(component.days()).toEqual([]);
-    expect(api.bookings.mock.lastCall?.[0]).toEqual(second);
+    expect(component.staff?.doctorId()).toBe(first.ownerId);
+    expect(component.staff?.assignment()?.clinicId).toBe('1');
   });
 
   it('blocks expired access and ignores a late result from a different assignment', async () => {

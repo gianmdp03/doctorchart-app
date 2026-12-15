@@ -82,7 +82,6 @@ import {
   slotOffsetLabel,
 } from './bookings.models';
 import { CalendarClinic, StaffAgenda } from '../staff/staff-agenda';
-import { StaffAccountComponent } from '../staff/staff-account.component';
 import { AgendaComponent, type AgendaView } from './agenda.component';
 import type { AgendaDay } from './agenda-timeline';
 import { staffError } from '../staff/staff.service';
@@ -109,7 +108,6 @@ export interface ActiveFilterChip {
   selector: 'app-calendar-page',
   imports: [
     AgendaComponent,
-    ThemeToggleComponent,
     AsyncPipe,
     PhoneDisplayPipe,
     FormsModule,
@@ -118,7 +116,6 @@ export interface ActiveFilterChip {
     RouterLink,
     DatePickerComponent,
     SearchableSelectComponent,
-    StaffAccountComponent,
     NgIconComponent,
     TurnosSubnavComponent,
     TurnosReadinessBannerComponent,
@@ -139,7 +136,6 @@ export interface ActiveFilterChip {
     }),
   ],
   host: {
-    '[attr.role]': 'staff ? "main" : null',
     '(keydown.escape)': 'handleEscape($event)',
   },
   templateUrl: './calendar-page.component.html',
@@ -514,8 +510,28 @@ export class CalendarPageComponent {
         this.agendaGuideInitiallyOpen.set(false);
       }
     });
-    if (this.staff) void this.load();
-    else
+    if (this.staff) {
+      let lastKey = '';
+      void this.load();
+      effect(() => {
+        const loaded = this.staff!.portal.loaded();
+        const key = this.staff!.selectedKey();
+        const doctor = this.staff!.doctorId();
+        const combined = `${doctor}::${key}`;
+        if (!loaded) return;
+        if (lastKey === '') {
+          lastKey = combined;
+          return;
+        }
+        if (combined !== lastKey) {
+          lastKey = combined;
+          this.reloadStaffSelection();
+        }
+      });
+      effect(() => {
+        this.staff!.portal.busy.set(this.writing());
+      });
+    } else
       effect(() => {
         const owner = this.auth.currentUser()?.id ?? null;
         if (owner !== this.owner) {
@@ -987,19 +1003,9 @@ export class CalendarPageComponent {
       this.days.set([]);
     }
     try {
-      const { items } = await staff.api.assignments();
+      await staff.portal.load(background);
       if (!current()) return;
-      const previous = staff.selectedKey();
-      staff.setAssignments(items, !this.staffLoaded);
-      this.staffLoaded = true;
       const selected = staff.assignment();
-      if (previous !== staff.selectedKey()) {
-        this.close();
-        this.days.set([]);
-        const today = this.dateToday();
-        this.date = this.startOfWeek(today);
-        this.selectedDay.set(today);
-      }
       if (!selected || !this.allowed()) {
         this.clinics.set([]);
         this.days.set([]);
@@ -1033,12 +1039,15 @@ export class CalendarPageComponent {
       if (!current()) return;
       this.error.set(staffError(error));
       this.days.set([]);
-      if ([401, 403].includes((error as { status?: number }).status ?? 0)) {
+      const status = (error as { status?: number }).status ?? 0;
+      if (status === 401) {
         this.days.set([]);
         this.clinics.set([]);
-        staff.setAssignments([], false);
         this.close();
-        if ((error as { status?: number }).status === 401) staff.invalidateSession();
+        staff.invalidateSession();
+      } else if (status === 403) {
+        this.close();
+        void staff.portal.load(true);
       }
     } finally {
       if (current()) this.loading.set(false);

@@ -1,5 +1,5 @@
 <div class="patient-record-page">
-  @if (activePatientService.error(); as error) {
+  @if ((staffMode ? staffErrorMsg() : activePatientService.error()); as error) {
     <div class="no-patient-card" role="alert">
       @if (activePatientService.activePatient()) {
         <h2 class="no-patient-title">No pudimos actualizar la ficha del paciente</h2>
@@ -10,29 +10,33 @@
       <button type="button" class="dc-button dc-button--primary cta-primary-btn" (click)="retryPatientLoad()">Reintentar</button>
     </div>
   }
-  @if (activePatientService.isLoading() && !activePatientService.activePatient()) {
+  @if ((staffMode ? staffLoading() : activePatientService.isLoading()) && !activePatientService.activePatient()) {
     <div class="record-loading-card" role="status">
       <div class="record-spinner"></div>
-      <p class="record-loading-title">Cargando ficha clínica…</p>
-      <p>Sincronizando información del paciente con el servidor clínico.</p>
+      <p class="record-loading-title">Cargando datos del paciente…</p>
+      <p>Sincronizando información del paciente.</p>
     </div>
   } @else if (activePatientService.activePatient(); as patient) {
     <!-- 1. COMPACT CLINICAL PATIENT BANNER -->
     <app-patient-banner
       [patient]="patient"
+      [staffMode]="staffMode"
+      [staffCanEdit]="staffCanEdit()"
       (newEncounter)="createEncounter()"
       (editPatient)="editPatient()"
       (viewCurves)="navigateToGrowthCurves()"
     >
-      @if (patient.formDefinitionSnapshot && workspace.hasRecordTab('SUMMARY')) {
+      @if (!staffMode && patient.formDefinitionSnapshot && workspace.hasRecordTab('SUMMARY')) {
         <button patient-details-trigger type="button" class="record-details-link" (click)="openSummary('patient-details')">
           Datos del paciente <ng-icon name="lucideChevronRight" aria-hidden="true" />
         </button>
       }
-      <button patient-management-trigger type="button" class="dc-button dc-button--quiet management-trigger"
-        aria-haspopup="dialog" aria-label="Más opciones de la ficha" (click)="managementDialog.showModal()">
-        <ng-icon name="lucideEllipsis" aria-hidden="true" /> Más opciones
-      </button>
+      @if (!staffMode) {
+        <button patient-management-trigger type="button" class="dc-button dc-button--quiet management-trigger"
+          aria-haspopup="dialog" aria-label="Más opciones de la ficha" (click)="managementDialog.showModal()">
+          <ng-icon name="lucideEllipsis" aria-hidden="true" /> Más opciones
+        </button>
+      }
     </app-patient-banner>
 
     <div class="record-workspace">

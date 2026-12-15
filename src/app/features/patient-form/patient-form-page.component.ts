@@ -5,6 +5,7 @@ import {
   DestroyRef,
   OnInit,
   computed,
+  effect,
   inject,
   viewChild,
   signal,
@@ -18,6 +19,8 @@ import { PatientService } from '../../core/services/patient.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ActivePatientService } from '../../core/services/active-patient.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
+import { StaffPortalService } from '../staff/staff-portal.service';
+import { staffError } from '../staff/staff.service';
 import { PatientDetailDTO } from '../../core/models/patient.model';
 import { WorkspaceSetup } from '../../core/models/workspace.model';
 import {
@@ -67,6 +70,26 @@ export class PatientFormPageComponent implements OnInit {
         this.focusedHistory = true;
       }
     });
+    if (this.staffMode) {
+      let lastIdentity = '';
+      effect(() => {
+        const loaded = this.staffPortal.loaded();
+        const id = this.identity();
+        if (!loaded || id === lastIdentity) return;
+        lastIdentity = id;
+        this.owner = id;
+        this.staffCreatedName.set(null);
+        const editId = this.patientId();
+        if (this.isEditMode() && editId) {
+          void this.loadPatientForEdit(editId);
+        } else if (!this.isEditMode()) {
+          void this.loadCreateForm();
+        }
+      });
+      effect(() => {
+        this.staffPortal.busy.set(this.isSubmitting());
+      });
+    }
   }
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -74,7 +97,24 @@ export class PatientFormPageComponent implements OnInit {
   private readonly activePatientService = inject(ActivePatientService);
   private readonly workspaceStore = inject(WorkspaceStore);
   private readonly auth = inject(AuthService);
+  private readonly staffPortal = inject(StaffPortalService);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly staffMode = !!this.route.snapshot?.data?.['staffMode'];
+  readonly staffCreatedName = signal<string | null>(null);
+  readonly staffCanViewPatients = computed(() => !this.staffMode || this.staffPortal.canClinical('patients_view'));
+  readonly staffCanViewAgenda = computed(() => this.staffMode && this.staffPortal.hasPermission('view') && this.staffPortal.doctorClinicAssignments().length > 0);
+  readonly backButtonLabel = computed(() => {
+    if (this.isEditMode()) {
+      return this.staffMode && !this.staffPortal.canClinical('prescriptions_print') && !this.staffPortal.canClinical('summaries_download')
+        ? 'Volver al Directorio'
+        : 'Volver a la Ficha';
+    }
+    if (this.staffMode && !this.staffPortal.canClinical('patients_view')) {
+      return this.staffCanViewAgenda() ? 'Volver a la Agenda' : 'Volver';
+    }
+    return 'Volver al Directorio';
+  });
 
   private epoch = 0;
   private destroyed = false;
@@ -168,16 +208,29 @@ export class PatientFormPageComponent implements OnInit {
       }
       this.patientId.set(null);
       this.isEditMode.set(false);
-      void this.loadCreateForm();
+      this.staffCreatedName.set(null);
+      if (!this.staffMode || this.staffPortal.loaded()) {
+        void this.loadCreateForm();
+      }
     });
   }
 
   private async loadPatientForEdit(id: number): Promise<void> {
+    if (this.staffMode && (!this.staffPortal.doctorId() || !this.staffPortal.selectedSpecialtyId())) {
+      this.isLoading.set(false);
+      return;
+    }
     const epoch = ++this.epoch;
     this.isLoading.set(true);
     this.errorMessage.set(null);
     try {
-      const patient = await firstValueFrom(this.patientService.getPatientById(id));
+      const patient = this.staffMode
+        ? await this.staffPortal.api.getPatient(
+            this.staffPortal.doctorId(),
+            this.staffPortal.selectedSpecialtyId()!,
+            id,
+          )
+        : await firstValueFrom(this.patientService.getPatientById(id));
       if (!this.alive(epoch)) return;
       this.record.set(structuredClone(patient));
       this.correctionReason.set('');
@@ -187,7 +240,9 @@ export class PatientFormPageComponent implements OnInit {
     } catch (error) {
       if (this.alive(epoch)) {
         this.errorMessage.set(
-          errorMessage(error, 'No pudimos cargar los datos del paciente para editar.'),
+          this.staffMode
+            ? staffError(error)
+            : errorMessage(error, 'No pudimos cargar los datos del paciente para editar.'),
         );
       }
     } finally {
@@ -198,11 +253,20 @@ export class PatientFormPageComponent implements OnInit {
   }
 
   private async loadCreateForm(): Promise<void> {
+    if (this.staffMode && (!this.staffPortal.doctorId() || !this.staffPortal.selectedSpecialtyId())) {
+      this.isLoading.set(false);
+      return;
+    }
     const epoch = ++this.epoch;
     this.isLoading.set(true);
     this.errorMessage.set(null);
     try {
-      const workspace = await this.workspaceStore.loadSetup();
+      const workspace = this.staffMode
+        ? await this.staffPortal.api.patientForm(
+            this.staffPortal.doctorId(),
+            this.staffPortal.selectedSpecialtyId()!,
+          )
+        : await this.workspaceStore.loadSetup();
       if (!this.alive(epoch)) return;
       if (!workspace?.onboardingCompleted || !workspace.definition) {
         throw new Error(
@@ -213,7 +277,11 @@ export class PatientFormPageComponent implements OnInit {
       this.definition.set(withPerinatalGrowthFields(withPatientAffiliateField(withClinicalHistory(structuredClone(workspace.definition.patientForm)))));
     } catch (error) {
       if (this.alive(epoch)) {
-        this.errorMessage.set(errorMessage(error, 'No pudimos cargar el formulario de paciente.'));
+        this.errorMessage.set(
+          this.staffMode
+            ? staffError(error)
+            : errorMessage(error, 'No pudimos cargar el formulario de paciente.'),
+        );
       }
     } finally {
       if (this.alive(epoch)) {
@@ -239,6 +307,16 @@ export class PatientFormPageComponent implements OnInit {
   }
 
   openDuplicatePatient(patientId: number): void {
+    if (this.staffMode) {
+      if (this.staffPortal.canClinical('prescriptions_print') || this.staffPortal.canClinical('summaries_download')) {
+        void this.router.navigate(['/staff/patients', patientId]);
+      } else if (this.staffPortal.canClinical('patients_edit')) {
+        void this.router.navigate(['/staff/patients', patientId, 'edit']);
+      } else if (this.staffPortal.canClinical('patients_view')) {
+        void this.router.navigate(['/staff/patients']);
+      }
+      return;
+    }
     void this.router.navigate(['/patients', patientId]);
   }
 
@@ -250,7 +328,7 @@ export class PatientFormPageComponent implements OnInit {
   private async checkDni(duplicate: boolean): Promise<void> {
     const dni = this.currentDni();
     if (!/^\d{6,8}$/.test(dni) || dni === this.record()?.nationalId?.trim()) {
-      if (duplicate) this.errorMessage.set('Ya tenés un paciente con este DNI en esta especialidad.');
+      if (duplicate) this.errorMessage.set('Ya existe un paciente con este DNI en esta especialidad.');
       return;
     }
     if (!duplicate && this.dniCheck()?.dni === dni) return;
@@ -259,12 +337,17 @@ export class PatientFormPageComponent implements OnInit {
     const epoch = this.epoch;
     this.dniCheck.set(check);
     try {
-      const { patientId } = await firstValueFrom(
-        this.patientService.checkDni(dni).pipe(takeUntilDestroyed(this.destroyRef)),
-      );
+      const res = this.staffMode
+        ? await this.staffPortal.api.checkPatientDni(
+            this.staffPortal.doctorId(),
+            this.staffPortal.selectedSpecialtyId()!,
+            dni,
+          )
+        : await firstValueFrom(this.patientService.checkDni(dni).pipe(takeUntilDestroyed(this.destroyRef)));
       if (this.alive(epoch) && this.dniCheck() === check) {
-        const match = patientId === this.patientId() ? null : patientId;
-        this.dniCheck.set({ dni, duplicate: duplicate || match !== null, patientId: match });
+        const match = res.patientId === this.patientId() ? null : res.patientId;
+        const isDup = duplicate || ('duplicate' in res ? Boolean(res.duplicate) : match !== null);
+        this.dniCheck.set({ dni, duplicate: isDup, patientId: match });
       }
     } catch {
       if (this.alive(epoch) && this.dniCheck() === check && !duplicate) this.dniCheck.set(null);
@@ -272,11 +355,38 @@ export class PatientFormPageComponent implements OnInit {
   }
 
   cancel(): void {
+    if (this.staffMode) {
+      if (
+        this.isEditMode() &&
+        this.patientId() &&
+        (this.staffPortal.canClinical('prescriptions_print') || this.staffPortal.canClinical('summaries_download'))
+      ) {
+        void this.router.navigate(['/staff/patients', this.patientId()]);
+      } else if (this.staffPortal.canClinical('patients_view')) {
+        void this.router.navigate(['/staff/patients']);
+      } else if (this.staffCanViewAgenda()) {
+        void this.router.navigate(['/staff/calendar']);
+      } else {
+        void this.router.navigateByUrl(this.staffPortal.firstAllowedRoute());
+      }
+      return;
+    }
     if (this.isEditMode() && this.patientId()) {
       void this.router.navigate(['/patients', this.patientId()]);
     } else {
       void this.router.navigate(['/patients']);
     }
+  }
+
+  startAnotherPatient(): void {
+    this.staffCreatedName.set(null);
+    this.values.set({});
+    this.formulaResults.set({});
+    this.submissionAttempted.set(false);
+    this.isFormValid.set(false);
+    this.dniCheck.set(null);
+    this.errorMessage.set(null);
+    void this.loadCreateForm();
   }
 
   async submit(): Promise<void> {
@@ -302,24 +412,68 @@ export class PatientFormPageComponent implements OnInit {
     try {
       const values = inputValues(definition, this.values());
       const reason = this.correctionReason().trim();
-      const saved = await firstValueFrom(
-        record
-          ? this.patientService.updatePatient(record.id, {
-              expectedVersion: record.version,
-              values,
-              ...(reason ? { reason } : {}),
-            })
-          : this.patientService.createPatient({
-              workspaceVersion: workspace!.version,
-              values,
-            }),
-      );
+      const saved = this.staffMode
+        ? record
+          ? await this.staffPortal.api.updatePatient(
+              this.staffPortal.doctorId(),
+              this.staffPortal.selectedSpecialtyId()!,
+              record.id,
+              {
+                expectedVersion: record.version,
+                values,
+                ...(reason ? { reason } : {}),
+              },
+            )
+          : await this.staffPortal.api.createPatient(
+              this.staffPortal.doctorId(),
+              this.staffPortal.selectedSpecialtyId()!,
+              {
+                workspaceVersion: workspace!.version,
+                values,
+              },
+            )
+        : await firstValueFrom(
+            record
+              ? this.patientService.updatePatient(record.id, {
+                  expectedVersion: record.version,
+                  values,
+                  ...(reason ? { reason } : {}),
+                })
+              : this.patientService.createPatient({
+                  workspaceVersion: workspace!.version,
+                  values,
+                }),
+          );
 
       if (!this.alive(epoch)) return;
 
+      this.interaction.notifySuccess(
+        record ? 'Los cambios del paciente se guardaron correctamente.' : 'El paciente se creó correctamente.',
+      );
+      if (this.staffMode) {
+        if (record) {
+          if (this.staffPortal.canClinical('prescriptions_print') || this.staffPortal.canClinical('summaries_download')) {
+            void this.router.navigate(['/staff/patients', saved.id]);
+          } else {
+            void this.router.navigate(['/staff/patients']);
+          }
+          return;
+        }
+        if (
+          this.staffPortal.canClinical('patients_view') &&
+          (this.staffPortal.canClinical('prescriptions_print') || this.staffPortal.canClinical('summaries_download'))
+        ) {
+          void this.router.navigate(['/staff/patients', saved.id]);
+        } else if (this.staffPortal.canClinical('patients_view')) {
+          void this.router.navigate(['/staff/patients']);
+        } else {
+          this.staffCreatedName.set(saved.fullName || 'Paciente registrado');
+        }
+        return;
+      }
+
       this.activePatientService.setActivePatient(saved);
       this.activePatientService.loadPatient(saved.id);
-      this.interaction.notifySuccess(record ? 'Los cambios del paciente se guardaron correctamente.' : 'El paciente se creó correctamente.');
       void this.router.navigate(['/patients', saved.id]);
     } catch (error) {
       if (this.alive(epoch)) {
@@ -356,12 +510,23 @@ export class PatientFormPageComponent implements OnInit {
 
     try {
       if (this.conflict() === 'workspace') {
-        const workspace = await this.workspaceStore.loadSetup(true);
+        const workspace = this.staffMode
+          ? await this.staffPortal.api.patientForm(
+              this.staffPortal.doctorId(),
+              this.staffPortal.selectedSpecialtyId()!,
+            )
+          : await this.workspaceStore.loadSetup(true);
         if (this.alive(epoch) && workspace?.onboardingCompleted && workspace.definition) {
           this.remoteWorkspace.set(structuredClone(workspace));
         }
       } else {
-        const record = await firstValueFrom(this.patientService.getPatientById(this.record()!.id));
+        const record = this.staffMode
+          ? await this.staffPortal.api.getPatient(
+              this.staffPortal.doctorId(),
+              this.staffPortal.selectedSpecialtyId()!,
+              this.record()!.id,
+            )
+          : await firstValueFrom(this.patientService.getPatientById(this.record()!.id));
         if (this.alive(epoch) && record.id === this.record()?.id) {
           this.remoteRecord.set(structuredClone(record));
         }
@@ -414,6 +579,9 @@ export class PatientFormPageComponent implements OnInit {
   }
 
   private identity(): string {
+    if (this.staffMode) {
+      return JSON.stringify(['staff', this.staffPortal.doctorId(), this.staffPortal.selectedSpecialtyId()]);
+    }
     return JSON.stringify([this.auth.currentUser()?.id ?? '',this.clinicalScope.id()]);
   }
 

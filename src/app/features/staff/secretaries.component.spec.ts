@@ -4,10 +4,12 @@ import {HttpTestingController,provideHttpClientTesting} from '@angular/common/ht
 import {provideRouter} from '@angular/router';
 import {of} from 'rxjs';
 import {ClinicsService} from '../clinics/clinics.service';
+import {WorkspaceStore} from '../../core/services/workspace.store';
 import {SecretariesComponent} from './secretaries.component';
+import {signal} from '@angular/core';
 
 describe('Simplified secretary creation',()=>{
- beforeEach(()=>TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting(),provideRouter([]),{provide:ClinicsService,useValue:{listClinics:()=>of({items:[{id:'1',name:'Consultorio',status:'ACTIVE'}],totalElements:1})}}]}));
+ beforeEach(()=>TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting(),provideRouter([]),{provide:ClinicsService,useValue:{listClinics:()=>of({items:[{id:'1',name:'Consultorio',status:'ACTIVE'}],totalElements:1})}},{provide:WorkspaceStore,useValue:{contexts:signal([]),loadContexts:()=>Promise.resolve([])}}]}));
  afterEach(()=>{TestBed.inject(HttpTestingController).verify();TestBed.resetTestingModule();});
  async function make(){
   const fixture=TestBed.createComponent(SecretariesComponent);const http=TestBed.inject(HttpTestingController);

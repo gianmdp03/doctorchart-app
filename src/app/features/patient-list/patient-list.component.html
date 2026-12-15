@@ -14,9 +14,11 @@
           }
         </p>
       </div>
-      <button type="button" class="dc-button dc-button--primary" (click)="createPatient()">
-        + Nuevo paciente
-      </button>
+      @if (canCreatePatient()) {
+        <button type="button" class="dc-button dc-button--primary" (click)="createPatient()">
+          + Nuevo paciente
+        </button>
+      }
     </header>
     <div class="directory-actions-group">
       <!-- Search Input Filter -->
@@ -46,13 +48,15 @@
         }
       </div>
 
-      <details class="directory-more">
-        <summary>Más opciones</summary>
-        <nav aria-label="Opciones administrativas">
-          <a routerLink="/patients/access-audit">Auditoría de accesos</a>
-          <a routerLink="/patients/archived">Fichas anuladas</a>
-        </nav>
-      </details>
+      @if (!staffMode) {
+        <details class="directory-more">
+          <summary>Más opciones</summary>
+          <nav aria-label="Opciones administrativas">
+            <a routerLink="/patients/access-audit">Auditoría de accesos</a>
+            <a routerLink="/patients/archived">Fichas anuladas</a>
+          </nav>
+        </details>
+      }
     </div>
 
     <details class="directory-filters" [open]="filtersInitiallyOpen()">
@@ -62,37 +66,39 @@
           <span class="active-filters-note">Filtros aplicados</span>
         }
       </summary>
-      <div class="directory-filters-topbar">
-        <div class="directory-disease-filter" role="search">
-          <label for="patient-disease-filter" class="disease-filter-label">Por enfermedad o alergia</label>
-          <div class="disease-filter-input-wrap">
-            <svg class="disease-filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-            </svg>
-            <input
-              id="patient-disease-filter"
-              #diseaseSearch
-              type="search"
-              class="disease-filter-input"
-              placeholder="Ej.: bronquitis, asma..."
-              aria-label="Filtrar por enfermedad o alergia en los antecedentes del paciente o la última consulta"
-              [value]="diseaseQuery()"
-              (input)="onDiseaseInput($event)"
-              (keydown.enter)="onDiseaseEnter()"
-            />
-            @if (diseaseQuery()) {
-              <button
-                type="button"
-                class="clear-disease-btn"
-                aria-label="Limpiar filtro de enfermedad"
-                (click)="clearDisease(); diseaseSearch.focus()"
-              >
-                ✕
-              </button>
-            }
+      @if (!staffMode) {
+        <div class="directory-filters-topbar">
+          <div class="directory-disease-filter" role="search">
+            <label for="patient-disease-filter" class="disease-filter-label">Por enfermedad o alergia</label>
+            <div class="disease-filter-input-wrap">
+              <svg class="disease-filter-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+              <input
+                id="patient-disease-filter"
+                #diseaseSearch
+                type="search"
+                class="disease-filter-input"
+                placeholder="Ej.: bronquitis, asma..."
+                aria-label="Filtrar por enfermedad o alergia en los antecedentes del paciente o la última consulta"
+                [value]="diseaseQuery()"
+                (input)="onDiseaseInput($event)"
+                (keydown.enter)="onDiseaseEnter()"
+              />
+              @if (diseaseQuery()) {
+                <button
+                  type="button"
+                  class="clear-disease-btn"
+                  aria-label="Limpiar filtro de enfermedad"
+                  (click)="clearDisease(); diseaseSearch.focus()"
+                >
+                  ✕
+                </button>
+              }
+            </div>
           </div>
         </div>
-      </div>
+      }
       <div class="directory-filter-options" role="group" aria-label="Filtrar por categoría">
         <button
           type="button"
@@ -105,7 +111,7 @@
           <span class="filter-range">Todas las edades</span>
         </button>
 
-        @if (doctorSpecialtyService.isPediatrics()) {
+        @if (isPediatricsSpecialty()) {
           @for (filter of pediatricFilters; track filter.value) {
             <button
               type="button"
@@ -117,14 +123,16 @@
               (click)="setFilter(filter.value)"
             ><span class="filter-name">{{ filter.name }}</span><span class="filter-range"> ({{ filter.range }})</span></button>
           }
-          <button type="button" class="directory-filter directory-filter-vaccine"
-            [class.filter-active]="selectedFilter() === 'VACCINE_PENDING'"
-            [attr.aria-pressed]="selectedFilter() === 'VACCINE_PENDING'"
-            (click)="setFilter('VACCINE_PENDING')">
-            <span class="filter-name">Vacunación</span>
-            <span class="filter-range"><span class="filter-status-dot" aria-hidden="true"></span>Pendiente</span>
-          </button>
-        } @else if (doctorSpecialtyService.supportsGrowthCharts()) {
+          @if (!staffMode) {
+            <button type="button" class="directory-filter directory-filter-vaccine"
+              [class.filter-active]="selectedFilter() === 'VACCINE_PENDING'"
+              [attr.aria-pressed]="selectedFilter() === 'VACCINE_PENDING'"
+              (click)="setFilter('VACCINE_PENDING')">
+              <span class="filter-name">Vacunación</span>
+              <span class="filter-range"><span class="filter-status-dot" aria-hidden="true"></span>Pendiente</span>
+            </button>
+          }
+        } @else if (!staffMode && doctorSpecialtyService.supportsGrowthCharts()) {
           <button
             type="button"
             class="directory-filter"
@@ -200,13 +208,17 @@
             <div><dt>Identificación</dt><dd>ID #{{ patient.id }} · {{ patient.genderLabel }}</dd></div>
             <div><dt>Nacimiento</dt><dd>{{ patient.birthDateDisplay }}</dd></div>
             <div><dt>Contacto</dt><dd>{{ (patient.rawPhone | phoneDisplay | async) || patient.rawPhone || 'Sin registrar' }}</dd></div>
-            <div><dt>Controles</dt><dd>{{ patient.lastCheckup }}</dd></div>
-            <div><dt>Última enfermedad</dt><dd>{{ patient.lastEncounterDisease || 'Sin registrar' }}</dd></div>
-            @if (doctorSpecialtyService.supportsGrowthCharts()) {
-              <div><dt>Vacunación</dt><dd>{{ patient.hasPendingVaccine ? 'Pendiente' : 'Al día' }}</dd></div>
+            @if (showClinicalColumns()) {
+              <div><dt>Controles</dt><dd>{{ patient.lastCheckup }}</dd></div>
+              <div><dt>Última enfermedad</dt><dd>{{ patient.lastEncounterDisease || 'Sin registrar' }}</dd></div>
+              @if (doctorSpecialtyService.supportsGrowthCharts()) {
+                <div><dt>Vacunación</dt><dd>{{ patient.hasPendingVaccine ? 'Pendiente' : 'Al día' }}</dd></div>
+              }
             }
           </dl>
-          <button class="dc-button dc-button--quiet mobile-open-record" type="button" (click)="selectPatient(patient)">Abrir ficha</button>
+          @if (rowActionLabel(); as actionLabel) {
+            <button class="dc-button dc-button--quiet mobile-open-record" type="button" (click)="selectPatient(patient)">{{ actionLabel }}</button>
+          }
         </details>
       </article>
     }
@@ -214,9 +226,11 @@
   <!-- Cards Grid -->
   <!-- Patients Table -->
   <div class="patient-table-card">
-    <div class="patient-table-hint">
-      Hacé clic en cualquier fila para abrir la ficha clínica del paciente
-    </div>
+    @if (rowActionLabel()) {
+      <div class="patient-table-hint">
+        {{ staffMode ? 'Hacé clic en una fila para ' + rowActionLabel().toLowerCase() : 'Hacé clic en cualquier fila para abrir la ficha clínica del paciente' }}
+      </div>
+    }
     <div class="patient-table-responsive">
       <table class="patient-table" aria-label="Directorio de pacientes">
         <thead>
@@ -225,23 +239,26 @@
             <th class="th-dni" scope="col">DNI</th>
             <th class="th-age" scope="col">Edad & Nacimiento</th>
             <th class="th-phone" scope="col">Contacto</th>
-            <th class="th-encounters" scope="col">Controles Previos</th>
-            <th class="th-disease" scope="col">Última enfermedad</th>
-            @if (doctorSpecialtyService.supportsGrowthCharts()) {
-              <th class="th-vaccines" scope="col">Vacunación</th>
+            @if (showClinicalColumns()) {
+              <th class="th-encounters" scope="col">Controles Previos</th>
+              <th class="th-disease" scope="col">Última enfermedad</th>
+              @if (doctorSpecialtyService.supportsGrowthCharts()) {
+                <th class="th-vaccines" scope="col">Vacunación</th>
+              }
             }
           </tr>
         </thead>
         <tbody>
           @for (patient of patients(); track patient.id) {
             <tr
-              class="patient-row patient-row-clickable"
-              tabindex="0"
-              role="button"
-              [attr.aria-label]="'Abrir ficha clínica de ' + patient.fullName"
+              class="patient-row"
+              [class.patient-row-clickable]="!!rowActionLabel()"
+              [attr.tabindex]="rowActionLabel() ? 0 : null"
+              [attr.role]="rowActionLabel() ? 'button' : null"
+              [attr.aria-label]="rowActionLabel() ? rowActionLabel() + ' de ' + patient.fullName : null"
               (click)="selectPatient(patient)"
               (keydown.enter)="selectPatient(patient)"
-              (keydown.space)="$event.preventDefault(); selectPatient(patient)"
+              (keydown.space)="onRowSpace($event, patient)"
             >
               <!-- Paciente (Avatar, Nombre, ID, Género) -->
               <td class="td-patient">
@@ -262,12 +279,14 @@
                       } @else if (patient.gender === 'female') {
                         <span class="gender-pill gender-pill-female" title="Mujer">♀ Mujer</span>
                       }
-                      <span class="patient-open-hint">
-                        Abrir ficha
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                      </span>
+                      @if (rowActionLabel(); as actionLabel) {
+                        <span class="patient-open-hint">
+                          {{ actionLabel }}
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                          </svg>
+                        </span>
+                      }
                     </div>
                   </div>
                 </div>
@@ -305,56 +324,58 @@
                 }
               </td>
 
-              <!-- Controles Clínicos -->
-              <td data-label="Controles previos" class="td-encounters">
-                @if (patient.totalEncounters > 0) {
-                  <div class="encounter-pill pill-completed" [title]="patient.lastCheckup">
-                    <span class="pill-dot"></span>
-                    <span class="pill-count">{{ patient.totalEncounters }} {{ patient.totalEncounters === 1 ? 'control' : 'controles' }}</span>
-                    @if (patient.lastEncounterDateDisplay) {
-                      <span class="pill-date">• {{ patient.lastEncounterDateDisplay }}</span>
-                    }
-                  </div>
-                } @else {
-                  <div class="encounter-pill pill-empty" title="Sin consultas registradas previamente">
-                    <span class="pill-dot"></span>
-                    <span>Sin controles previos</span>
-                  </div>
-                }
-              </td>
-
-              <!-- Última enfermedad -->
-              <td data-label="Última enfermedad" class="td-disease">
-                @if (patient.lastEncounterDisease) {
-                  <span class="encounter-disease-tag" [title]="patient.lastEncounterDisease">
-                    {{ patient.lastEncounterDisease }}
-                  </span>
-                } @else {
-                  <span class="cell-muted">—</span>
-                }
-              </td>
-
-              <!-- Vacunación -->
-              @if (doctorSpecialtyService.supportsGrowthCharts()) {
-                <td data-label="Vacunación" class="td-vaccines">
-                  @if (patient.hasPendingVaccine) {
-                    <span class="vaccine-chip chip-pending">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="8" x2="12" y2="12"></line>
-                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                      </svg>
-                      Pendiente
-                    </span>
+              @if (showClinicalColumns()) {
+                <!-- Controles Clínicos -->
+                <td data-label="Controles previos" class="td-encounters">
+                  @if (patient.totalEncounters > 0) {
+                    <div class="encounter-pill pill-completed" [title]="patient.lastCheckup">
+                      <span class="pill-dot"></span>
+                      <span class="pill-count">{{ patient.totalEncounters }} {{ patient.totalEncounters === 1 ? 'control' : 'controles' }}</span>
+                      @if (patient.lastEncounterDateDisplay) {
+                        <span class="pill-date">• {{ patient.lastEncounterDateDisplay }}</span>
+                      }
+                    </div>
                   } @else {
-                    <span class="vaccine-chip chip-ok">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                      </svg>
-                      Al día
-                    </span>
+                    <div class="encounter-pill pill-empty" title="Sin consultas registradas previamente">
+                      <span class="pill-dot"></span>
+                      <span>Sin controles previos</span>
+                    </div>
                   }
                 </td>
+
+                <!-- Última enfermedad -->
+                <td data-label="Última enfermedad" class="td-disease">
+                  @if (patient.lastEncounterDisease) {
+                    <span class="encounter-disease-tag" [title]="patient.lastEncounterDisease">
+                      {{ patient.lastEncounterDisease }}
+                    </span>
+                  } @else {
+                    <span class="cell-muted">—</span>
+                  }
+                </td>
+
+                <!-- Vacunación -->
+                @if (doctorSpecialtyService.supportsGrowthCharts()) {
+                  <td data-label="Vacunación" class="td-vaccines">
+                    @if (patient.hasPendingVaccine) {
+                      <span class="vaccine-chip chip-pending">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <line x1="12" y1="8" x2="12" y2="12"></line>
+                          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        Pendiente
+                      </span>
+                    } @else {
+                      <span class="vaccine-chip chip-ok">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Al día
+                      </span>
+                    }
+                  </td>
+                }
               }
 
             </tr>

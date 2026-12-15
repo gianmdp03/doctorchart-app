@@ -68,32 +68,34 @@
     <ng-content select="[patient-details-trigger]" />
   </div>
 
-  <div class="banner-safety-block" role="region" aria-label="Alertas médicas críticas de seguridad">
-    <!-- Allergies Badges (Red / Danger) -->
-    @if (allergyList().length > 0) {
-      <div class="alerts-group allergies-group">
-        @for (allergy of allergyList(); track allergy) {
-          <div class="safety-badge danger" [title]="'Alergia severa reportada: ' + allergy">
-            <span class="safety-dot-pulse red"></span>
-            <ng-icon name="lucideShieldAlert" class="safety-icon text-red-600" />
-            <span class="safety-text"><strong>ALERGIA:</strong> {{ allergy }}</span>
-          </div>
-        }
-      </div>
-    }
+  @if (!staffMode()) {
+    <div class="banner-safety-block" role="region" aria-label="Alertas médicas críticas de seguridad">
+      <!-- Allergies Badges (Red / Danger) -->
+      @if (allergyList().length > 0) {
+        <div class="alerts-group allergies-group">
+          @for (allergy of allergyList(); track allergy) {
+            <div class="safety-badge danger" [title]="'Alergia severa reportada: ' + allergy">
+              <span class="safety-dot-pulse red"></span>
+              <ng-icon name="lucideShieldAlert" class="safety-icon text-red-600" />
+              <span class="safety-text"><strong>ALERGIA:</strong> {{ allergy }}</span>
+            </div>
+          }
+        </div>
+      }
 
-    <!-- Chronic Conditions (Amber / Warning) -->
-    @if (chronicConditionList().length > 0) {
-      <div class="alerts-group chronic-group">
-        @for (cond of chronicConditionList(); track cond) {
-          <div class="safety-badge warning" [title]="'Condición médica de base: ' + cond">
-            <ng-icon name="lucideAlertTriangle" class="safety-icon text-amber-600" />
-            <span class="safety-text"><strong>ANTECEDENTE:</strong> {{ cond }}</span>
-          </div>
-        }
-      </div>
-    }
-  </div>
+      <!-- Chronic Conditions (Amber / Warning) -->
+      @if (chronicConditionList().length > 0) {
+        <div class="alerts-group chronic-group">
+          @for (cond of chronicConditionList(); track cond) {
+            <div class="safety-badge warning" [title]="'Condición médica de base: ' + cond">
+              <ng-icon name="lucideAlertTriangle" class="safety-icon text-amber-600" />
+              <span class="safety-text"><strong>ANTECEDENTE:</strong> {{ cond }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
 
 
   <div class="banner-actions-block">

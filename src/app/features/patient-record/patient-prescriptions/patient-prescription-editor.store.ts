@@ -12,7 +12,9 @@ import {
   untracked,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { StaffPortalService } from '../../staff/staff-portal.service';
 import { ActivePatientService } from '../../../core/services/active-patient.service';
 import { PatientRecordActionsService } from '../../../core/experience/patient-record-actions.service';
 import { WorkspaceStore } from '../../../core/services/workspace.store';
@@ -38,7 +40,15 @@ export class PatientPrescriptionEditorStore {
   private readonly interaction = inject(InteractionStatusService);
   private readonly clinicalScope = inject(ClinicalContextService);
   private readonly workspace = inject(WorkspaceStore);
-  readonly prescriptionsEnabled = computed(() => this.workspace.hasRecordTab('PRESCRIPTIONS'));
+  readonly staffMode = !!inject(ActivatedRoute, { optional: true })?.snapshot?.data?.['staffMode'];
+  private readonly staffPortal = inject(StaffPortalService);
+  readonly prescriptionsEnabled = computed(() =>
+    this.staffMode ? this.staffPortal.canClinical('prescriptions_print') : this.workspace.hasRecordTab('PRESCRIPTIONS'),
+  );
+  readonly canPrintPrescription = computed(() =>
+    this.staffMode ? this.staffPortal.canClinical('prescriptions_print') : this.recordActions.has('PRINT_DOCUMENT'),
+  );
+  readonly staffPrinting = signal(false);
   readonly recordActions = inject(PatientRecordActionsService);
   readonly prescriptionStore = inject(PatientPrescriptionStore);
   readonly activePatientService = inject(ActivePatientService);
@@ -140,8 +150,13 @@ export class PatientPrescriptionEditorStore {
   constructor() {
     effect(() => {
       const patient = this.activePatientService.activePatient();
-      this.authService.currentUser();
-      this.clinicalScope.id();
+      if (this.staffMode) {
+        this.staffPortal.doctorId();
+        this.staffPortal.selectedSpecialtyId();
+      } else {
+        this.authService.currentUser();
+        this.clinicalScope.id();
+      }
       const enabled = this.prescriptionsEnabled();
       untracked(() => {
         const context = this.contextKey();
@@ -155,6 +170,14 @@ export class PatientPrescriptionEditorStore {
     });
   }
   private contextKey(): string {
+    if (this.staffMode) {
+      return JSON.stringify([
+        'staff',
+        this.staffPortal.doctorId(),
+        this.staffPortal.selectedSpecialtyId(),
+        this.activePatientService.patientId(),
+      ]);
+    }
     return JSON.stringify([
       this.authService.currentUser()?.id ?? null,
       this.clinicalScope.id(),
@@ -299,7 +322,36 @@ export class PatientPrescriptionEditorStore {
   }
 
   reprintSavedRecord(record: SavedPrescriptionRecord): void {
+    if (this.staffMode) {
+      void this.openStaffPrescriptionPdf(record);
+      return;
+    }
     this.openSavedPrescription(record);
+  }
+
+  private async openStaffPrescriptionPdf(record: SavedPrescriptionRecord): Promise<void> {
+    if (!isPlatformBrowser(this.platformId) || typeof window === 'undefined' || this.staffPrinting()) return;
+    const ownerId = this.staffPortal.doctorId();
+    const specId = this.staffPortal.selectedSpecialtyId();
+    if (!ownerId || !specId || !this.staffPortal.canClinical('prescriptions_print')) return;
+    this.staffPrinting.set(true);
+    this.rxErrorMessage.set(null);
+    try {
+      const blob = await this.staffPortal.api.prescriptionPdf(ownerId, specId, record.patientId, record.id);
+      const url = URL.createObjectURL(blob);
+      const popup = window.open(url, '_blank', 'noopener');
+      if (!popup) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `receta-${record.id}.pdf`;
+        a.click();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      this.rxErrorMessage.set('No se pudo descargar el PDF de la receta. Reintentá en unos segundos.');
+    } finally {
+      this.staffPrinting.set(false);
+    }
   }
 
   private openSavedPrescription(

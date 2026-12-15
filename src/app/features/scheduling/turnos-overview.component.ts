@@ -1,4 +1,4 @@
-import { AsyncPipe, DOCUMENT } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,14 +34,14 @@ import {
 } from '@ng-icons/lucide';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
-import { PhoneDisplayPipe } from '../../shared/phone-input/phone-display.pipe';
 import {
   Clinic,
   ClinicStatus,
   ClinicStatusFilter,
   formatClinicWithModality,
 } from '../clinics/clinics.models';
-import { StaffAccess, StaffPermission } from '../staff/staff.service';
+import { StaffAccess } from '../staff/staff.service';
+import { SecretariesComponent } from '../staff/secretaries.component';
 import { TurnosReadinessBannerComponent, ReadinessBannerContext } from './turnos-readiness-banner.component';
 import { TurnosSetupStepKey } from './turnos-setup.models';
 import { TurnosSetupService } from './turnos-setup.service';
@@ -64,14 +64,6 @@ function isOverviewTab(value: string | null | undefined): value is TurnosOvervie
   return !!value && (OVERVIEW_TAB_ORDER as readonly string[]).includes(value);
 }
 
-const PERMISSION_LABELS: Record<StaffPermission, string> = {
-  view: 'Ver agenda',
-  create: 'Crear turnos',
-  reschedule: 'Reprogramar',
-  cancel: 'Cancelar',
-  status: 'Cambiar estado',
-};
-
 const FIXED_PATIENT_FIELDS = [
   'Nombre y apellido',
   'Teléfono de contacto',
@@ -82,12 +74,11 @@ const FIXED_PATIENT_FIELDS = [
 @Component({
   selector: 'app-turnos-overview',
   imports: [
-    AsyncPipe,
     RouterLink,
     NgIconComponent,
-    PhoneDisplayPipe,
     TurnosSubnavComponent,
     TurnosReadinessBannerComponent,
+    SecretariesComponent,
     WeeklyScheduleOverviewComponent,
   ],
   providers: [
@@ -542,28 +533,5 @@ export class TurnosOverviewComponent implements OnInit {
   clinicScheduleSummary(clinicId: string, specialtyContextId?: string): string {
     const schedule = this.setup.schedulesByClinic().get(clinicId);
     return summarizeWeeklySchedule(schedule, specialtyContextId).summary || 'Sin horarios cargados';
-  }
-
-  staffInitials(name: string): string {
-    const parts = name.trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return 'S';
-    return parts
-      .slice(0, 2)
-      .map(p => p[0]?.toUpperCase() ?? '')
-      .join('');
-  }
-
-  staffClinicNames(access: StaffAccess): string {
-    const map = this.clinicById();
-    const labels = access.clinicIds
-      .map(id => map.get(id))
-      .filter((clinic): clinic is Clinic => !!clinic)
-      .map(clinic => formatClinicWithModality(clinic.name, clinic.modality));
-    return labels.length ? labels.join(' · ') : 'Sin agendas asignadas';
-  }
-
-  staffPermissionSummary(permissions: StaffPermission[]): string {
-    if (!permissions.length) return 'Solo lectura';
-    return permissions.map(p => PERMISSION_LABELS[p] ?? p).join(' · ');
   }
 }

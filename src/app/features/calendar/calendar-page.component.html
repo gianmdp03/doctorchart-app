@@ -1,34 +1,5 @@
 <div class="calendar-page" [class.staff-agenda]="staff">
-  @if (staff; as delegated) {
-    <header class="staff-account-bar" aria-label="Cuenta de Secretaría">
-      <a class="staff-brand" routerLink="/">
-        <img src="/doctorchart-logo.svg" width="27" height="30" alt="" />
-        <span>DoctorChart<small>Secretaría</small></span>
-      </a>
-      <div class="staff-doctor" [class.has-doctor]="delegated.doctorId()">
-        <label for="staff-doctor">Médico activo</label>
-        <select
-          id="staff-doctor"
-          [ngModel]="delegated.doctorId()"
-          (ngModelChange)="changeStaffDoctor($event)"
-          [disabled]="writing() || !delegated.doctors().length"
-        >
-          <option value="">Elegí un médico</option>
-          @for (doctor of delegated.doctors(); track doctor.id) {
-            <option [value]="doctor.id">{{ doctor.label }}</option>
-          }
-        </select>
-        <span class="staff-doctor-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M6 3v2m8-2v2M4 4h2m8 0h2v5a6 6 0 0 1-12 0V4m6 11v1a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>
-        </span>
-        <svg class="staff-doctor-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </div>
-      <div class="account-actions">
-        <app-theme-toggle />
-        <app-staff-account [locked]="writing()" />
-      </div>
-    </header>
-  } @else {
+  @if (!staff) {
     <app-turnos-subnav active="calendar" />
     <app-turnos-readiness-banner context="calendar" />
   }

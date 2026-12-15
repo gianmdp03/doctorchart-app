@@ -127,9 +127,12 @@
               @if (invitationName()) {
                 <section class="invitation-context" aria-label="Datos de la invitación">
                   <h2>Hola, {{ invitationName() }}</h2>
-                  <p><strong>{{ invitingDoctor() || 'Tu profesional' }}</strong> te invitó a acceder a sus agendas en DoctorChart.</p>
+                  <p><strong>{{ invitingDoctor() || 'Tu profesional' }}</strong> te invitó a trabajar como secretaría en DoctorChart.</p>
                   @if (invitedAgendas().length) {
-                    <ul>@for (agenda of invitedAgendas(); track $index) { <li>{{ agenda }}</li> }</ul>
+                    <ul>@for (agenda of invitedAgendas(); track $index) { <li>Agenda: {{ agenda }}</li> }</ul>
+                  }
+                  @if (invitedSpecialties().length) {
+                    <ul>@for (spec of invitedSpecialties(); track $index) { <li>Especialidad: {{ spec }}</li> }</ul>
                   }
                   <p>{{ email }}</p>
                 </section>
@@ -167,8 +170,8 @@
                   <p id="password-policy" class="field-note">Usá al menos 6 caracteres.</p>
                 }
               </div>
-              <button type="submit" class="primary" [disabled]="busy() || loadingInvitation() || invalidInvitation()">
-                {{ busy() ? 'Verificando…' : mode === 'activate' ? 'Entrar a la agenda' : 'Ingresar' }}
+              <button type="submit" class="primary" [disabled]="busy() || loadingInvitation() || invalidInvitation() || retryInvitation()">
+                {{ busy() ? 'Verificando…' : mode === 'activate' ? 'Activar acceso' : 'Ingresar' }}
                 <ng-icon name="lucideArrowRight" aria-hidden="true" />
               </button>
             </fieldset>

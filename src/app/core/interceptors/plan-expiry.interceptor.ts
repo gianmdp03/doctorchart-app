@@ -8,7 +8,8 @@ import { AuthService } from '../services/auth.service';
 export const planExpiryInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const apiBase = environment.apiUrl.replace(/\/$/, '');
-  const isClinicalApi = req.url === apiBase || req.url.startsWith(`${apiBase}/`) || req.url.startsWith(`${apiBase}?`);
+  const isStaffApi = req.url.startsWith(`${apiBase}/staff`) || req.url.includes('/api/doctorchart/staff');
+  const isClinicalApi = !isStaffApi && (req.url === apiBase || req.url.startsWith(`${apiBase}/`) || req.url.startsWith(`${apiBase}?`));
 
   return next(req).pipe(
     catchError((error: unknown) => {

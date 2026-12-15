@@ -4,6 +4,7 @@ import {
   computed,
   EventEmitter,
   inject,
+  input,
   Input,
   Output,
   signal,
@@ -60,6 +61,8 @@ export class PatientBannerComponent {
   @Output() newEncounter = new EventEmitter<void>();
   @Output() editPatient = new EventEmitter<void>();
   @Output() viewCurves = new EventEmitter<void>();
+  readonly staffMode = input(false);
+  readonly staffCanEdit = input(false);
 
   readonly initials = computed(() => {
     const p = this.patient || this.activePatientService.activePatient();
@@ -229,14 +232,35 @@ export class PatientBannerComponent {
     return [...new Set(list.filter(Boolean))];
   });
 
-  readonly availableActions = computed(() =>
-    this.recordActions.actions().filter((action) => action.id !== 'VIEW_GROWTH' || this.isChild()),
-  );
+  readonly availableActions = computed(() => {
+    if (this.staffMode()) {
+      return this.staffCanEdit()
+        ? [
+            {
+              id: 'EDIT_PATIENT' as PatientRecordActionId,
+              primary: {
+                css: 'dc-button secondary-outline-btn',
+                icon: 'lucideUser',
+                label: 'Editar paciente',
+                title: 'Editar datos del paciente',
+              },
+            },
+          ]
+        : [];
+    }
+    return this.recordActions.actions().filter((action) => action.id !== 'VIEW_GROWTH' || this.isChild());
+  });
   readonly primaryActions = computed(() =>
     this.availableActions().filter((action) => action.primary),
   );
 
   runAction(id: PatientRecordActionId): void {
+    if (this.staffMode()) {
+      if (id === 'EDIT_PATIENT' && this.staffCanEdit()) {
+        this.editPatient.emit();
+      }
+      return;
+    }
     if (!this.recordActions.has(id)) return;
     const handlers: Partial<Record<PatientRecordActionId, () => void>> = {
       EDIT_PATIENT: () => this.onEditPatient(),
@@ -247,7 +271,7 @@ export class PatientBannerComponent {
   }
 
   goBack(): void {
-    this.router.navigate(['/patients']);
+    this.router.navigate([this.staffMode() ? '/staff/patients' : '/patients']);
   }
 
   onNewEncounter(): void {

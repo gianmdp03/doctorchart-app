@@ -39,13 +39,21 @@ export class StaffAuthComponent {
  readonly loadingInvitation=signal(false);readonly invalidInvitation=signal(false);readonly retryInvitation=signal(false);readonly invitationName=signal('');readonly existingAccount=signal(false);fromLink=false;
  readonly invitingDoctor = signal('');
  readonly invitedAgendas = signal<string[]>([]);
+ readonly invitedSpecialties = signal<string[]>([]);
+ private readonly inviteStorageKey = 'dc_staff_invite_token';
  constructor(){
   const win=this.document.defaultView;
   if(this.mode!=='activate'||!win)return;
   const params=new URLSearchParams(win.location.hash.slice(1));
-  if(!params.has('invite'))return;
-  this.fromLink=true;this.code=params.get('invite')??'';
-  win.history.replaceState(win.history.state,'',win.location.pathname+win.location.search);
+  let token = params.get('invite') ?? '';
+  if (token) {
+    try { win.sessionStorage.setItem(this.inviteStorageKey, token); } catch { /* ignore */ }
+    win.history.replaceState(win.history.state,'',win.location.pathname+win.location.search);
+  } else {
+    try { token = win.sessionStorage.getItem(this.inviteStorageKey) ?? ''; } catch { /* ignore */ }
+  }
+  if (!token) return;
+  this.fromLink=true;this.code=token;
   void this.inspectInvitation();
  }
  async inspectInvitation(): Promise<void> {
@@ -60,10 +68,12 @@ export class StaffAuthComponent {
      this.existingAccount.set(invitation.existingAccount);
      this.invitingDoctor.set(invitation.doctorName ?? '');
      this.invitedAgendas.set(invitation.agendas ?? []);
+     this.invitedSpecialties.set(invitation.specialties ?? []);
    } catch (error) {
      const status = (error as {status?:number})?.status;
      if (status === 401) {
        this.invalidInvitation.set(true);
+       try { this.document.defaultView?.sessionStorage.removeItem(this.inviteStorageKey); } catch { /* ignore */ }
        this.error.set('La invitación venció o ya fue utilizada. Pedile al médico un enlace nuevo.');
      } else {
        this.retryInvitation.set(true);
@@ -75,7 +85,12 @@ export class StaffAuthComponent {
  }
  async submit(){if(this.busy()||this.loadingInvitation()||this.invalidInvitation()||this.retryInvitation())return;this.busy.set(true);this.error.set('');try{
   if (this.mode === 'recover') return;
-  await this.api.authenticate(this.mode,{email:this.email,password:this.password,...(this.mode==='activate'?{invitationCode:this.code}:{})});if(this.mode==='activate')this.interaction.notifySuccess('Tu acceso de secretaría se activó correctamente.');await this.router.navigateByUrl('/staff/calendar');
+  await this.api.authenticate(this.mode,{email:this.email,password:this.password,...(this.mode==='activate'?{invitationCode:this.code}:{})});
+  if(this.mode==='activate'){
+    try { this.document.defaultView?.sessionStorage.removeItem(this.inviteStorageKey); } catch { /* ignore */ }
+    this.interaction.notifySuccess('Tu acceso de secretaría se activó correctamente.');
+  }
+  await this.router.navigateByUrl('/staff/calendar');
   this.password='';this.passwordVisible.set(false);this.code='';
  }catch(e){this.error.set(staffError(e));}finally{this.busy.set(false);}}
  private showRecoveryStep(step: 'email' | 'code' | 'password' | 'done'): void {

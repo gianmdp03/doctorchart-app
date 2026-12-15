@@ -1,4 +1,5 @@
 import { DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../core/services/auth.service';
 import { ActivePatientService } from '../../../core/services/active-patient.service';
@@ -23,6 +24,7 @@ export function sortWhatsAppConsultations(items: readonly WhatsAppConsultation[]
 @Injectable()
 export class PatientWhatsappConsultationsStore {
   private readonly clinicalScope = inject(ClinicalContextService);
+  private readonly staffMode = !!inject(ActivatedRoute, { optional: true })?.snapshot?.data?.['staffMode'];
   private readonly auth = inject(AuthService);
   private readonly activePatient = inject(ActivePatientService);
   private readonly api = inject(WhatsAppConsultationService);
@@ -77,6 +79,7 @@ export class PatientWhatsappConsultationsStore {
         this.pendingAnnul.set(null);
         this.isAnnulling.set(false);
         this.annulError.set(null);
+        if (this.staffMode) return;
         if (patient?.id) {
           this.load(patient.id);
         }

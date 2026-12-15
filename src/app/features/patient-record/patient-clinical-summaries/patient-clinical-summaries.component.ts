@@ -29,6 +29,7 @@ import { ClinicalDocumentPrintService } from '../../../core/services/clinical-do
 import { DoctorSignaturesService } from '../../../core/services/doctor-signatures.service';
 import { DoctorSpecialtyService } from '../../../core/services/doctor-specialty.service';
 import { UserClockService } from '../../../core/services/user-clock.service';
+import { StaffPortalService } from '../../staff/staff-portal.service';
 import { AnnulmentPromptComponent } from '../annulment-prompt.component';
 import { PatientClinicalSummariesStore } from './patient-clinical-summaries.store';
 
@@ -62,11 +63,18 @@ export class PatientClinicalSummariesComponent {
   private readonly clock = inject(UserClockService);
   private readonly auth = inject(AuthService);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly staffPortal = inject(StaffPortalService);
+
+  readonly staffMode = this.store.staffMode;
+  readonly staffDownloading = signal(false);
+  readonly staffDownloadError = signal<string | null>(null);
 
   readonly patientId = input.required<number>();
   readonly patient = computed(() => this.activePatient.activePatient());
   readonly isPediatrics = computed(() => this.specialty.isPediatrics());
-  readonly canPrint = computed(() => this.recordActions.has('PRINT_DOCUMENT'));
+  readonly canPrint = computed(() =>
+    this.staffMode ? this.staffPortal.canClinical('summaries_download') : this.recordActions.has('PRINT_DOCUMENT'),
+  );
 
   readonly label = signal('');
   readonly documentTitle = signal(DEFAULT_DOCUMENT_TITLE);
@@ -343,11 +351,42 @@ export class PatientClinicalSummariesComponent {
   saveAndPrint(): void {
     if (!this.canPrint()) return;
     const existing = this.selectedSummary();
+    if (this.staffMode) {
+      if (existing) {
+        void this.downloadStaffSummaryPdf(existing.id);
+      }
+      return;
+    }
     if (existing && !this.isDirty()) {
       this.openPrintPreview(existing.id);
       return;
     }
     this.save((saved) => this.openPrintPreview(saved.id));
+  }
+
+  async downloadStaffSummaryPdf(summaryId: number): Promise<void> {
+    if (!isPlatformBrowser(this.platformId) || typeof window === 'undefined' || this.staffDownloading()) return;
+    const ownerId = this.staffPortal.doctorId();
+    const specId = this.staffPortal.selectedSpecialtyId();
+    if (!ownerId || !specId || !this.staffPortal.canClinical('summaries_download')) return;
+    this.staffDownloading.set(true);
+    this.staffDownloadError.set(null);
+    try {
+      const blob = await this.staffPortal.api.clinicalSummaryPdf(ownerId, specId, this.patientId(), summaryId);
+      const url = URL.createObjectURL(blob);
+      const popup = window.open(url, '_blank', 'noopener');
+      if (!popup) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `resumen-hc-${summaryId}.pdf`;
+        a.click();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      this.staffDownloadError.set('No se pudo descargar el PDF del resumen de historia clínica.');
+    } finally {
+      this.staffDownloading.set(false);
+    }
   }
 
   private openPrintPreview(summaryId: number): void {

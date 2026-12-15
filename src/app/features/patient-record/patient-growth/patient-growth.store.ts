@@ -1,6 +1,7 @@
 import { ClinicalContextService } from '../../../core/services/clinical-context.service';
 import { userTimeZone } from '../../../core/date/user-time-zone';
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval, of, Subscription, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
@@ -25,6 +26,7 @@ export class PatientGrowthStore {
   private readonly destroyRef = inject(DestroyRef);
   private readonly authService = inject(AuthService);
   readonly activePatientService = inject(ActivePatientService);
+  private readonly staffMode = !!inject(ActivatedRoute, { optional: true })?.snapshot?.data?.['staffMode'];
   readonly growthService = inject(PatientGrowthService);
   private readonly workspaceStore = inject(WorkspaceStore);
   private growthRead = 0;
@@ -145,6 +147,7 @@ export class PatientGrowthStore {
       .subscribe(() => this.today.set(this.userDay()));
     this.destroyRef.onDestroy(() => this.readSubscription?.unsubscribe());
     effect(() => {
+      if (this.staffMode) return;
       const patient = this.activePatientService.activePatient();
       this.authService.currentUser();
       this.clinicalScope.id();

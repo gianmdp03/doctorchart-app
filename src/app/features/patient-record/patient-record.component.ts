@@ -39,6 +39,8 @@ import { PatientWhatsappConsultationsStore } from './patient-whatsapp-consultati
 import { PatientClinicalSummariesStore } from './patient-clinical-summaries/patient-clinical-summaries.store';
 import { PatientRecordActionsService } from '../../core/experience/patient-record-actions.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
+import { StaffPortalService } from '../staff/staff-portal.service';
+import { staffError } from '../staff/staff.service';
 import { PatientRecordModuleDirective } from './patient-record-module.directive';
 import {
   PATIENT_RECORD_MODULES,
@@ -101,9 +103,16 @@ export class PatientRecordComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly staffPortal = inject(StaffPortalService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
+
+  readonly staffMode = !!this.route.snapshot?.data?.['staffMode'];
+  readonly staffCanEdit = computed(() => this.staffMode && this.staffPortal.canClinical('patients_edit'));
+  readonly staffLoading = signal(false);
+  readonly staffErrorMsg = signal<string | null>(null);
+  private staffEpoch = 0;
   private scrolledSource = '';
   private recordContext = JSON.stringify([
     this.authService.currentUser()?.id ?? null,
@@ -129,6 +138,26 @@ export class PatientRecordComponent implements OnInit {
   readonly annulling = signal(false);
   readonly annulmentError = signal('');
   readonly tabs = computed<RecordTabItem[]>(() => {
+    if (this.staffMode) {
+      const items: RecordTabItem[] = [];
+      if (this.staffPortal.canClinical('prescriptions_print')) {
+        const rx = PATIENT_RECORD_MODULES['PRESCRIPTIONS'];
+        items.push({ id: rx.tab, label: rx.label, module: rx });
+      }
+      if (this.staffPortal.canClinical('summaries_download')) {
+        const badge =
+          this.clinicalSummaries.loaded() && this.clinicalSummaries.summaries().length > 0
+            ? this.clinicalSummaries.summaries().length
+            : undefined;
+        items.push({
+          id: CLINICAL_SUMMARIES_MODULE.tab,
+          label: CLINICAL_SUMMARIES_MODULE.label,
+          badge,
+          module: CLINICAL_SUMMARIES_MODULE,
+        });
+      }
+      return items;
+    }
     const configured = this.workspace.patientRecordTabs();
     const base = configured
       .map((id, index) => {
@@ -169,7 +198,8 @@ export class PatientRecordComponent implements OnInit {
   readonly activeTab = computed(
     () =>
       this.tabs().find((tab) => tab.id === this.selectedTab()) ??
-      this.tabs().find((tab) => tab.id === 'resumen'),
+      this.tabs().find((tab) => tab.id === 'resumen') ??
+      this.tabs()[0],
   );
   constructor() {
     afterEveryRender(() => {
@@ -221,9 +251,24 @@ export class PatientRecordComponent implements OnInit {
           this.isEncounterFormOpen.set(false);
           this.history.cancelCreatingEncounter();
         }
-        if (!tabs.some((tab) => tab.id === this.selectedTab())) this.selectedTab.set('resumen');
+        if (!tabs.some((tab) => tab.id === this.selectedTab())) {
+          this.selectedTab.set(tabs[0]?.id ?? 'resumen');
+        }
       });
     });
+    if (this.staffMode) {
+      effect(() => {
+        const loaded = this.staffPortal.loaded();
+        const owner = this.staffPortal.doctorId();
+        const spec = this.staffPortal.selectedSpecialtyId();
+        if (!loaded || !owner || !spec || !this.requestedPatientId) return;
+        untracked(() => void this.loadStaffPatient(this.requestedPatientId!));
+      });
+      this.destroyRef.onDestroy(() => {
+        this.staffEpoch++;
+        this.activePatientService.clear();
+      });
+    }
   }
   ngOnInit(): void {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -232,7 +277,13 @@ export class PatientRecordComponent implements OnInit {
         const id = Number(idParam);
         if (!isNaN(id) && id > 0) {
           this.requestedPatientId = id;
-          this.activePatientService.loadPatient(id);
+          if (this.staffMode) {
+            if (this.staffPortal.loaded()) {
+              void this.loadStaffPatient(id);
+            }
+          } else {
+            this.activePatientService.loadPatient(id);
+          }
         }
       }
     });
@@ -254,8 +305,32 @@ export class PatientRecordComponent implements OnInit {
       }
     });
   }
+  private async loadStaffPatient(id: number): Promise<void> {
+    const owner = this.staffPortal.doctorId();
+    const spec = this.staffPortal.selectedSpecialtyId();
+    if (!owner || !spec) return;
+    const epoch = ++this.staffEpoch;
+    this.staffLoading.set(true);
+    this.staffErrorMsg.set(null);
+    try {
+      const patient = await this.staffPortal.api.getPatient(owner, spec, id);
+      if (epoch !== this.staffEpoch) return;
+      this.activePatientService.setActivePatient(patient);
+    } catch (err) {
+      if (epoch !== this.staffEpoch) return;
+      this.staffErrorMsg.set(staffError(err));
+    } finally {
+      if (epoch === this.staffEpoch) this.staffLoading.set(false);
+    }
+  }
+
   retryPatientLoad(): void {
-    if (this.requestedPatientId !== null) this.activePatientService.loadPatient(this.requestedPatientId);
+    if (this.requestedPatientId === null) return;
+    if (this.staffMode) {
+      void this.loadStaffPatient(this.requestedPatientId);
+      return;
+    }
+    this.activePatientService.loadPatient(this.requestedPatientId);
   }
 
   onEncounterCreated(event?: Event): void {
@@ -284,7 +359,7 @@ export class PatientRecordComponent implements OnInit {
   }
 
   navigateToPatients(): void {
-    this.router.navigate(['/patients']);
+    this.router.navigate([this.staffMode ? '/staff/patients' : '/patients']);
   }
 
   selectManagement(section: ManagementSection | null): void {
@@ -335,6 +410,15 @@ export class PatientRecordComponent implements OnInit {
   }
 
   editPatient(event?: Event): void {
+    if (this.staffMode) {
+      if (!this.staffCanEdit()) return;
+      if (event) event.stopPropagation();
+      const patientId = this.activePatientService.patientId();
+      if (patientId) {
+        void this.router.navigate(['/staff/patients', patientId, 'edit']);
+      }
+      return;
+    }
     if (!this.recordActions.has('EDIT_PATIENT')) return;
     if (event) event.stopPropagation();
     this.isPatientEditorOpen.set(true);

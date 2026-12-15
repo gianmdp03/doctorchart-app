@@ -109,6 +109,9 @@ a { color: var(--dc-brand-ink); text-underline-offset: 3px; }
 .empty-state { border-style: dashed; }
 .empty-state p:last-child { margin-bottom: 0; }
 .form-group > .check:last-child { margin-bottom: 0; }
+.form-subgroup { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--dc-line); }
+.form-subgroup h4 { margin: 0 0 8px; font-size: .875rem; font-weight: 650; }
+.form-subgroup > .check:last-child { margin-bottom: 0; }
 .form-actions { margin-top: 24px; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 label, .picker-field { display: grid; gap: 7px; margin: 16px 0; min-width: 0; font-size: .8125rem; font-weight: 600; line-height: 1.5; }

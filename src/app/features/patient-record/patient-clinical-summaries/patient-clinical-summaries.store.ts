@@ -1,4 +1,5 @@
 import { DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   CreateClinicalSummaryRequest,
@@ -10,6 +11,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ClinicalContextService } from '../../../core/services/clinical-context.service';
 import { InteractionStatusService } from '../../../core/services/interaction-status.service';
 import { PatientClinicalSummaryService } from '../../../core/services/patient-clinical-summary.service';
+import { StaffPortalService } from '../../staff/staff-portal.service';
 
 @Injectable()
 export class PatientClinicalSummariesStore {
@@ -19,6 +21,8 @@ export class PatientClinicalSummariesStore {
   private readonly api = inject(PatientClinicalSummaryService);
   private readonly interaction = inject(InteractionStatusService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly staffMode = !!inject(ActivatedRoute, { optional: true })?.snapshot?.data?.['staffMode'];
+  private readonly staffPortal = inject(StaffPortalService);
 
   private recordContext = '';
   private readRevision = 0;
@@ -39,8 +43,13 @@ export class PatientClinicalSummariesStore {
   constructor() {
     effect(() => {
       const patient = this.activePatient.activePatient();
-      this.auth.currentUser();
-      this.clinicalScope.id();
+      if (this.staffMode) {
+        this.staffPortal.doctorId();
+        this.staffPortal.selectedSpecialtyId();
+      } else {
+        this.auth.currentUser();
+        this.clinicalScope.id();
+      }
       untracked(() => {
         const context = this.contextKey();
         if (context === this.recordContext) return;
@@ -56,7 +65,7 @@ export class PatientClinicalSummariesStore {
         this.pendingAnnul.set(null);
         this.isAnnulling.set(false);
         this.annulError.set(null);
-        if (patient?.id) {
+        if (patient?.id && (!this.staffMode || this.staffPortal.canClinical('summaries_download'))) {
           this.load(patient.id);
         }
       });
@@ -64,6 +73,14 @@ export class PatientClinicalSummariesStore {
   }
 
   private contextKey(): string {
+    if (this.staffMode) {
+      return JSON.stringify([
+        'staff',
+        this.staffPortal.doctorId(),
+        this.staffPortal.selectedSpecialtyId(),
+        this.activePatient.patientId(),
+      ]);
+    }
     return JSON.stringify([
       this.auth.currentUser()?.id ?? null,
       this.clinicalScope.id(),
@@ -76,6 +93,33 @@ export class PatientClinicalSummariesStore {
     const revision = ++this.readRevision;
     this.isLoading.set(true);
     this.error.set(null);
+    if (this.staffMode) {
+      const ownerId = this.staffPortal.doctorId();
+      const specId = this.staffPortal.selectedSpecialtyId();
+      if (!ownerId || !specId || !this.staffPortal.canClinical('summaries_download')) {
+        this.isLoading.set(false);
+        return;
+      }
+      void this.staffPortal.api
+        .patientClinicalSummaries(ownerId, specId, patientId)
+        .then((items) => {
+          if (revision !== this.readRevision || context !== this.contextKey()) return;
+          const list = items || [];
+          this.summaries.set(list);
+          const currentSelected = this.selectedId();
+          if (currentSelected === null || currentSelected === 'new' || !list.some((item) => item.id === currentSelected)) {
+            this.selectedId.set(list.length > 0 ? list[0].id : null);
+          }
+          this.loaded.set(true);
+          this.isLoading.set(false);
+        })
+        .catch(() => {
+          if (revision !== this.readRevision || context !== this.contextKey()) return;
+          this.error.set('No se pudieron cargar los resúmenes de historia clínica.');
+          this.isLoading.set(false);
+        });
+      return;
+    }
     this.api
       .list(patientId)
       .pipe(takeUntilDestroyed(this.destroyRef))
