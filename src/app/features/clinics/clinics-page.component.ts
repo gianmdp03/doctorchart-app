@@ -38,6 +38,7 @@ import {
 } from '@ng-icons/lucide';
 import { firstValueFrom, of, takeUntil, timeout } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
+import { ServerClockService } from '../../core/services/server-clock.service';
 import { AccountReadScope } from '../../core/services/account-read-scope';
 import { ClinicalContextService } from '../../core/services/clinical-context.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
@@ -141,6 +142,7 @@ export class ClinicsPageComponent implements OnInit {
   private readonly schedulesService = inject(SchedulesService, { optional: true });
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  private readonly serverClock = inject(ServerClockService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly context = inject(ClinicalContextService);
   private readonly workspace = inject(WorkspaceStore);
@@ -276,18 +278,18 @@ export class ClinicsPageComponent implements OnInit {
 
   canCreate(): boolean {
     this.capabilityExpiryTick();
-    return canCreateClinic(this.capabilities(), Date.now());
+    return canCreateClinic(this.capabilities(), this.serverClock.now());
   }
 
   quotaSummary(): string {
     this.capabilityExpiryTick();
-    return formatQuotaSummary(this.capabilities(), Date.now());
+    return formatQuotaSummary(this.capabilities(), this.serverClock.now());
   }
 
   capabilityBanner(): CapabilityBannerDescriptor | null {
     this.capabilityExpiryTick();
     const caps = this.capabilities();
-    const banner = describeCapabilityBanner(caps, Date.now());
+    const banner = describeCapabilityBanner(caps, this.serverClock.now());
     return this.renewingCapabilities() && caps?.entitlements.status === 'VERIFIED' && banner?.showRetryButton
       ? null
       : banner;
@@ -365,7 +367,8 @@ export class ClinicsPageComponent implements OnInit {
       this.capabilities.set(null);
       return;
     }
-    const now = Date.now();
+    this.serverClock.syncFromIso(caps.serverNow);
+    const now = this.serverClock.now();
     const normalized = normalizeCapabilities(caps, now);
     this.capabilities.set(normalized);
     if (normalized.entitlements.status === 'VERIFIED') {
@@ -382,7 +385,7 @@ export class ClinicsPageComponent implements OnInit {
             this.capabilityRetryCount < MAX_SILENT_CAPABILITY_RETRIES &&
             canKeepVerifiedGrace(currentCaps, this.auth)
           ) {
-            this.capabilities.set(extendVerifiedGrace(currentCaps, Date.now()));
+            this.capabilities.set(extendVerifiedGrace(currentCaps, this.serverClock.now()));
           }
           this.capabilityExpiryTick.update(v => v + 1);
           if (!this.renewingCapabilities() && !this.capabilityRenewalTimer) {
@@ -432,7 +435,8 @@ export class ClinicsPageComponent implements OnInit {
         this.setCapabilities({ ...raw, entitlements: { ...raw.entitlements, status: 'DENIED', clinicManagement: false } });
         return;
       }
-      const caps = normalizeCapabilities(raw, Date.now());
+      this.serverClock.syncFromIso(raw?.serverNow);
+      const caps = normalizeCapabilities(raw, this.serverClock.now());
       if (caps.entitlements.status !== 'UNAVAILABLE') {
         this.capabilityRetryCount = 0;
         this.setCapabilities(caps);
@@ -452,7 +456,7 @@ export class ClinicsPageComponent implements OnInit {
     this.capabilityRetryCount = nextAttempt;
     if (nextAttempt <= MAX_SILENT_CAPABILITY_RETRIES) {
       if (canKeepVerifiedGrace(previous, this.auth)) {
-        const now = Date.now();
+        const now = this.serverClock.now();
         if (!isCapabilityVerified(previous, now)) {
           this.capabilities.set(extendVerifiedGrace(previous, now));
         }
@@ -642,7 +646,7 @@ export class ClinicsPageComponent implements OnInit {
     if (
       this.isLoading() ||
       this.pendingTeleconsultation() !== null ||
-      !isCapabilityVerified(this.capabilities()) ||
+      !isCapabilityVerified(this.capabilities(), this.serverClock.now()) ||
       this.capabilities()?.entitlements.clinicManagement !== true
     ) {
       return false;
@@ -745,7 +749,7 @@ export class ClinicsPageComponent implements OnInit {
 
   canEdit(clinic: Clinic): boolean {
     this.capabilityExpiryTick();
-    return canEditClinic(clinic, this.capabilities(), Date.now());
+    return canEditClinic(clinic, this.capabilities(), this.serverClock.now());
   }
 
   canTransition(clinic: Clinic, targetStatus: ClinicStatus): boolean {
@@ -753,7 +757,7 @@ export class ClinicsPageComponent implements OnInit {
     if (this.mutatingClinicId() !== null) {
       return false;
     }
-    return canTransitionClinicStatus(clinic, targetStatus, this.capabilities(), Date.now());
+    return canTransitionClinicStatus(clinic, targetStatus, this.capabilities(), this.serverClock.now());
   }
 
   statusLabel(status: ClinicStatus): string {

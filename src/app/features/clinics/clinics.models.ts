@@ -88,6 +88,7 @@ export interface ClinicActions {
 }
 
 export interface ClinicCapabilities {
+  serverNow?: string;
   entitlements: ClinicEntitlements;
   usage: ClinicUsage;
   actions: ClinicActions;

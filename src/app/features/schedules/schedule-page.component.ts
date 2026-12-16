@@ -15,6 +15,7 @@ import {
 } from '../../shared/searchable-select/searchable-select.component';
 import { AuthService } from '../../core/services/auth.service';
 import { BrowserUiStorageService } from '../../core/services/browser-ui-storage.service';
+import { ServerClockService } from '../../core/services/server-clock.service';
 import { isArgentineTimezone } from '../../core/date/user-time-zone';
 import { ClinicsService } from '../clinics/clinics.service';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
@@ -464,6 +465,7 @@ export class SchedulePageComponent {
   private readonly storage = inject(BrowserUiStorageService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly serverClock = inject(ServerClockService);
   private readonly destroy = inject(DestroyRef);
   private readonly datePickers = viewChildren(DatePickerComponent);
   private generation = 0;
@@ -475,7 +477,7 @@ export class SchedulePageComponent {
   private capRenewalInFlight = false;
   private readonly onCapabilitiesResume = () => {
     if (!this.id || !this.owner || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) return;
-    if (this.capabilityRetryCount > 0 || !isCapabilityVerified(this.capabilities(), Date.now())) {
+    if (this.capabilityRetryCount > 0 || !isCapabilityVerified(this.capabilities(), this.serverClock.now())) {
       void this.retryCapabilities(0);
     }
   };
@@ -739,9 +741,10 @@ export class SchedulePageComponent {
   private setCapabilities(value: ClinicCapabilities | null, preserveRetryCount = false) {
     this.clearCapTimers();
     if (!preserveRetryCount) this.capabilityRetryCount = 0;
+    this.serverClock.syncFromIso(value?.serverNow);
     this.capabilities.set(value);
-    const now = Date.now();
-    this.permissionClock.set(now);
+    const now = this.serverClock.now();
+    this.permissionClock.set(Date.now());
     if (value?.entitlements.status === 'VERIFIED') {
       const proactive = computeProactiveRenewalDelayMs(value.entitlements.validUntil, now);
       if (proactive !== null) this.scheduleCapRenewal(proactive, this.capabilityRetryCount);
@@ -754,7 +757,7 @@ export class SchedulePageComponent {
             this.capabilityRetryCount < MAX_SILENT_CAPABILITY_RETRIES &&
             canKeepVerifiedGrace(current, this.auth)
           ) {
-            this.capabilities.set(extendVerifiedGrace(current, Date.now()));
+            this.capabilities.set(extendVerifiedGrace(current, this.serverClock.now()));
           }
           this.permissionClock.set(Date.now());
           if (!this.renewalTimer && !this.capRenewalInFlight) void this.retryCapabilities(this.capabilityRetryCount);
@@ -979,7 +982,7 @@ export class SchedulePageComponent {
       !this.validatingBlocks() &&
       this.clinic()?.status !== 'ARCHIVED' &&
       !!this.clinic() &&
-      isCapabilityVerified(caps) &&
+      isCapabilityVerified(caps, this.serverClock.now()) &&
       (this.isTeleconsultation() ? !!this.teleconsultationScope() : !!caps?.actions.edit)
     );
   }
@@ -1086,7 +1089,8 @@ export class SchedulePageComponent {
         this.setCapabilities({ ...raw, entitlements: { ...raw.entitlements, status: 'DENIED', clinicManagement: false } });
         return;
       }
-      const caps = normalizeCapabilities(raw, Date.now());
+      this.serverClock.syncFromIso(raw?.serverNow);
+      const caps = normalizeCapabilities(raw, this.serverClock.now());
       if (caps.entitlements.status !== 'UNAVAILABLE') {
         this.capabilityRetryCount = 0;
         this.setCapabilities(caps);
@@ -1109,11 +1113,11 @@ export class SchedulePageComponent {
     this.capabilityRetryCount = nextAttempt;
     if (nextAttempt <= MAX_SILENT_CAPABILITY_RETRIES) {
       if (canKeepVerifiedGrace(previous, this.auth)) {
-        const now = Date.now();
+        const now = this.serverClock.now();
         if (!isCapabilityVerified(previous, now)) {
           this.capabilities.set(extendVerifiedGrace(previous, now));
         }
-        this.permissionClock.set(now);
+        this.permissionClock.set(Date.now());
       }
       this.scheduleCapRenewal(capabilityRetryDelayMs(nextAttempt), nextAttempt);
       return;

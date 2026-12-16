@@ -13,6 +13,7 @@ import {
 import { environment } from '../../../environments/environment';
 import { InteractionStatusService } from './interaction-status.service';
 import { createAuthFetch } from './auth-fetch';
+import { ServerClockService } from './server-clock.service';
 
 export const SUPABASE_CLIENT = new InjectionToken<SupabaseClient | null>('SUPABASE_CLIENT');
 
@@ -78,6 +79,7 @@ function sameUserSnapshot(a: User | null, b: User | null): boolean {
 })
 export class AuthService {
   private readonly interaction = inject(InteractionStatusService);
+  private readonly serverClock = inject(ServerClockService, { optional: true });
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly destroyRef = inject(DestroyRef);
@@ -166,7 +168,7 @@ export class AuthService {
     const tier = typeof mod.tier === 'string' ? mod.tier.trim().toUpperCase() : null;
     const expiresAt = typeof mod.expires_at === 'string' ? mod.expires_at : null;
     const parsedTime = this.expiryTime(expiresAt);
-    const notExpired = Number.isFinite(parsedTime) && parsedTime > this.entitlementClock();
+    const notExpired = Number.isFinite(parsedTime) && parsedTime > this.serverNow(this.entitlementClock());
 
     return {
       active,
@@ -207,7 +209,7 @@ export class AuthService {
     if (isNaN(expTime)) {
       return 0;
     }
-    const diffMs = expTime - this.entitlementClock();
+    const diffMs = expTime - this.serverNow(this.entitlementClock());
     return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
   });
 
@@ -241,6 +243,7 @@ export class AuthService {
       document.addEventListener('visibilitychange', this.onPlanVisibility);
       effect(() => {
         this.currentUser();
+        this.serverClock?.offsetMs();
         untracked(() => {
           this.entitlementClock.set(Date.now());
           this.scheduleEntitlementClock();
@@ -253,7 +256,7 @@ export class AuthService {
 
     if (!this.supabaseClient && this.isBrowser) {
       this.supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
-        global: { fetch: createAuthFetch() },
+        global: { fetch: createAuthFetch(12000, date => this.serverClock?.syncFromDateHeader(date)) },
         auth: doctorchartSessionOptions(mailCallback),
       });
     }
@@ -294,10 +297,14 @@ export class AuthService {
     return Date.parse(value);
   }
 
+  private serverNow(clientNowMs = Date.now()): number {
+    return this.serverClock ? this.serverClock.now(clientNowMs) : clientNowMs;
+  }
+
   private scheduleEntitlementClock(): void {
     clearTimeout(this.entitlementTimer);
     const expiry = this.expiryTime(this.currentUser()?.app_metadata?.['app_modules']?.['doctorchart']?.expires_at ?? null);
-    const remaining = expiry - Date.now();
+    const remaining = expiry - this.serverNow();
     if (this.destroyed || !Number.isFinite(remaining) || remaining <= 0) return;
     this.entitlementTimer = setTimeout(() => {
       this.entitlementClock.set(Date.now());
@@ -361,6 +368,9 @@ export class AuthService {
     this.sessionGeneration++;
     const response = await this.interaction.wait(this.supabaseClient.auth.signInWithPassword(credentials));
     if (response.data?.session) {
+      if (!this.serverClock?.synced()) {
+        this.serverClock?.syncFromFreshJwt(response.data.session.access_token);
+      }
       this.session.set(response.data.session);
       this.currentUser.set(response.data.user);
     }
@@ -380,6 +390,9 @@ export class AuthService {
       },
     });
     if (response.data?.session) {
+      if (!this.serverClock?.synced()) {
+        this.serverClock?.syncFromFreshJwt(response.data.session.access_token);
+      }
       this.session.set(response.data.session);
       this.currentUser.set(response.data.user);
     }
@@ -419,6 +432,9 @@ export class AuthService {
         if (error || !data.session) throw new Error('No pudimos actualizar tu plan. Reintentá en unos momentos.');
         if (this.destroyed || generation !== this.sessionGeneration || this.currentUser()?.id !== identity || data.session.user.id !== identity) {
           throw new Error('La sesión cambió. Volvé a iniciar sesión.');
+        }
+        if (!this.serverClock?.synced()) {
+          this.serverClock?.syncFromFreshJwt(data.session.access_token);
         }
         this.session.set(data.session);
         this.currentUser.set(data.session.user);

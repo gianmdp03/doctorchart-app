@@ -27,6 +27,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { ClinicalContextService } from '../../core/services/clinical-context.service';
 import { ClinicalEncounterService } from '../../core/services/clinical-encounter.service';
 import { InteractionStatusService } from '../../core/services/interaction-status.service';
+import { ServerClockService } from '../../core/services/server-clock.service';
 import { UserClockService } from '../../core/services/user-clock.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
 import { Booking, BookingState, bookingState, bookingStatusLabel } from '../calendar/bookings.models';
@@ -87,6 +88,7 @@ export class DashboardComponent implements OnInit {
   private readonly clinics = inject(ClinicsService);
   private readonly workspace = inject(WorkspaceStore);
   private readonly interaction = inject(InteractionStatusService);
+  private readonly serverClock = inject(ServerClockService);
   private readonly clock = inject(UserClockService);
   private readonly destroyRef = inject(DestroyRef);
   readonly specialtyContextId = this.clinicalContext.id;
@@ -139,7 +141,7 @@ export class DashboardComponent implements OnInit {
     const entitlement = this.agendaEntitlement();
     return this.calendarConfigured() && entitlement !== null &&
       entitlement.plan === this.auth.doctorchartPlanTier() &&
-      entitlement.owner === this.auth.currentUser()?.id && entitlement.validUntil > this.clock.now();
+      entitlement.owner === this.auth.currentUser()?.id && entitlement.validUntil > this.serverClock.now(this.clock.now());
   });
   private readonly todayBookings = signal<Booking[]>([]);
   readonly agendaLoading = signal(true);
@@ -232,7 +234,7 @@ export class DashboardComponent implements OnInit {
       const configured = this.calendarConfigured();
       const plan = this.auth.doctorchartPlanTier();
       const entitlement = this.agendaEntitlement();
-      const expired = entitlement !== null && entitlement.validUntil <= this.clock.now();
+      const expired = entitlement !== null && entitlement.validUntil <= this.serverClock.now(this.clock.now());
       const dateChanged = day !== observedDay || zone !== observedZone;
       if (dateChanged || configured !== calendarConfigured || plan !== planTier || expired) {
         observedDay = day;
@@ -302,7 +304,8 @@ export class DashboardComponent implements OnInit {
         { defaultValue: null },
       );
       if (!current()) return;
-      verified = isCapabilityVerified(capabilities, this.clock.now());
+      this.serverClock.syncFromIso(capabilities?.serverNow);
+      verified = isCapabilityVerified(capabilities, this.serverClock.now(this.clock.now()));
       const validUntil = capabilities?.entitlements.validUntil;
       this.agendaEntitlement.set(verified && validUntil ? { plan, owner, validUntil: Date.parse(validUntil) } : null);
       if (!verified) return;

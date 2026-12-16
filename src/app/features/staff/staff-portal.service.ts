@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { ServerClockService } from '../../core/services/server-clock.service';
 import {
   Assignment,
   StaffDoctorAssignment,
@@ -14,6 +15,7 @@ import {
 export class StaffPortalService {
   readonly api = inject(StaffService);
   private readonly router = inject(Router);
+  private readonly serverClock = inject(ServerClockService, { optional: true });
 
   readonly doctors = signal<StaffDoctorAssignment[]>([]);
   readonly assignments = signal<Assignment[]>([]);
@@ -83,6 +85,9 @@ export class StaffPortalService {
         const clientNow = Date.now();
         const serverNowMs = res.serverNow ? Date.parse(res.serverNow) : Number.NaN;
         this.serverClockOffsetMs.set(Number.isFinite(serverNowMs) ? clientNow - serverNowMs : 0);
+        if (Number.isFinite(serverNowMs)) {
+          this.serverClock?.sync(serverNowMs, clientNow);
+        }
         const doctors = this.normalizeDoctors(res.doctors, res.items ?? []);
         this.doctors.set(doctors);
         this.assignments.set(res.items ?? []);

@@ -29,6 +29,7 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { SelectivePreloadingStrategy } from './core/strategies/selective-preloading.strategy';
 import { interactionInterceptor } from './core/interceptors/interaction.interceptor';
 import { planExpiryInterceptor } from './core/interceptors/plan-expiry.interceptor';
+import { serverClockInterceptor } from './core/interceptors/server-clock.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -43,7 +44,7 @@ export const appConfig: ApplicationConfig = {
     ),
     provideClientHydration(withNoIncrementalHydration()),
     provideAnimationsAsync(),
-    provideHttpClient(withFetch(), withInterceptors([interactionInterceptor, planExpiryInterceptor, clinicalContextInterceptor, authInterceptor, timeZoneInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([serverClockInterceptor, interactionInterceptor, planExpiryInterceptor, clinicalContextInterceptor, authInterceptor, timeZoneInterceptor])),
     provideIcons({
       lucideLayoutDashboard,
       lucideUsers,

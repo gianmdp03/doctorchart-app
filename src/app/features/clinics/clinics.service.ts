@@ -1,7 +1,8 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ServerClockService } from '../../core/services/server-clock.service';
 import {
   Clinic,
   ClinicCapabilities,
@@ -22,6 +23,7 @@ export const CLINICS_TRANSPORT = new InjectionToken<ClinicsTransport>('CLINICS_T
 export class ClinicsService implements ClinicsTransport {
   private readonly http = inject(HttpClient, { optional: true });
   private readonly customTransport = inject(CLINICS_TRANSPORT, { optional: true });
+  private readonly serverClock = inject(ServerClockService, { optional: true });
   private readonly baseUrl = `${environment.apiUrl}/clinics`;
 
   listTeleconsultations(): Observable<TeleconsultationSetting[]> {
@@ -53,7 +55,10 @@ export class ClinicsService implements ClinicsTransport {
     return (this.customTransport
       ? this.customTransport.getCapabilities()
       : this.requireHttp().get<ClinicCapabilities>(`${this.baseUrl}/capabilities`)
-    ).pipe(this.cloneResponse());
+    ).pipe(
+      tap(res => this.serverClock?.syncFromIso(res?.serverNow)),
+      this.cloneResponse(),
+    );
   }
 
   getClinic(id: string): Observable<Clinic> {

@@ -51,6 +51,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { GoogleMeetService } from '../../core/services/google-meet.service';
 import { InteractionStatusService } from '../../core/services/interaction-status.service';
+import { ServerClockService } from '../../core/services/server-clock.service';
 import { httpErrorMessage } from '../../core/utils/user-error';
 import { Publication } from '../appointments/appointments.models';
 import { PublicationPageComponent } from '../appointments/publication-page.component';
@@ -165,6 +166,7 @@ export class TurnosSetupWizardComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  private readonly serverClock = inject(ServerClockService);
   private readonly clinicsApi = inject(ClinicsService);
   private readonly googleMeet = inject(GoogleMeetService, { optional: true });
   private readonly interaction = inject(InteractionStatusService);
@@ -304,9 +306,9 @@ export class TurnosSetupWizardComponent implements OnInit {
     return filter === 'ALL' ? all : all.filter(clinic => clinic.status === filter);
   });
 
-  readonly capabilityBanner = computed(() => describeCapabilityBanner(this.setup.capabilities(), Date.now()));
-  readonly quotaSummary = computed(() => formatQuotaSummary(this.setup.capabilities(), Date.now()));
-  readonly canCreateInPerson = computed(() => canCreateClinic(this.setup.capabilities(), Date.now()));
+  readonly capabilityBanner = computed(() => describeCapabilityBanner(this.setup.capabilities(), this.serverClock.now()));
+  readonly quotaSummary = computed(() => formatQuotaSummary(this.setup.capabilities(), this.serverClock.now()));
+  readonly canCreateInPerson = computed(() => canCreateClinic(this.setup.capabilities(), this.serverClock.now()));
 
   readonly googleMeetRequiredForActivation = computed(
     () =>
@@ -711,12 +713,12 @@ export class TurnosSetupWizardComponent implements OnInit {
   }
 
   canEditClinicItem(clinic: Clinic): boolean {
-    return canEditClinic(clinic, this.setup.capabilities(), Date.now());
+    return canEditClinic(clinic, this.setup.capabilities(), this.serverClock.now());
   }
 
   canTransitionClinicItem(clinic: Clinic, targetStatus: ClinicStatus): boolean {
     if (this.clinicActionBusyId() !== null) return false;
-    return canTransitionClinicStatus(clinic, targetStatus, this.setup.capabilities(), Date.now());
+    return canTransitionClinicStatus(clinic, targetStatus, this.setup.capabilities(), this.serverClock.now());
   }
 
   async changeClinicStatus(clinic: Clinic, targetStatus: ClinicStatus): Promise<void> {
@@ -764,7 +766,7 @@ export class TurnosSetupWizardComponent implements OnInit {
       this.setup.loading() ||
       this.pendingTeleContextId() !== null ||
       this.setup.isBasicPlan() ||
-      !isCapabilityVerified(this.setup.capabilities()) ||
+      !isCapabilityVerified(this.setup.capabilities(), this.serverClock.now()) ||
       this.setup.capabilities()?.entitlements.clinicManagement !== true
     ) {
       return false;

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AuthService, doctorchartSessionOptions, forwardDoctorchartMailCallback, SUPABASE_CLIENT } from './auth.service';
+import { ServerClockService } from './server-clock.service';
 import { PLATFORM_ID } from '@angular/core';
 import { Session, User } from '@supabase/supabase-js';
 import { InteractionStatusService } from './interaction-status.service';
@@ -583,6 +584,33 @@ describe('AuthService', () => {
       expect(mockAuth.refreshSession).toHaveBeenCalledTimes(1);
       expect(service.getAccessToken()).toBe('old-token');
       expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('evaluates plan expiry against ServerClockService even when local clock is 1 year ahead', () => {
+      const serverClock = TestBed.inject(ServerClockService);
+      const serverNow = Date.parse('2026-12-16T13:00:00Z');
+      vi.setSystemTime(new Date('2027-12-16T13:00:00Z'));
+
+      service.currentUser.set({
+        id: 'doctor-skew',
+        email: 'skew@example.com',
+        app_metadata: {
+          role: 'COMPANY',
+          app_modules: {
+            doctorchart: { active: true, tier: 'PRO', expires_at: '2027-01-16T13:00:00Z' },
+          },
+        },
+        user_metadata: {},
+      } as unknown as User);
+      TestBed.flushEffects();
+
+      expect(service.hasDoctorchartPlan()).toBe(false);
+
+      serverClock.sync(serverNow);
+      TestBed.flushEffects();
+      expect(service.hasDoctorchartPlan()).toBe(true);
+      expect(service.doctorchartPlanTier()).toBe('PRO');
+      expect(service.daysRemaining()).toBe(31);
     });
   });
 

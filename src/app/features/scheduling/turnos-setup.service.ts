@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import { AuthService } from '../../core/services/auth.service';
 import { BrowserUiStorageService } from '../../core/services/browser-ui-storage.service';
+import { ServerClockService } from '../../core/services/server-clock.service';
 import {
   DISCONNECTED_GOOGLE_MEET_STATUS,
   GoogleMeetService,
@@ -33,6 +34,7 @@ import {
 } from './turnos-setup.models';
 
 interface StaffAccessListResponse {
+  serverNow?: string;
   items: StaffAccess[];
   capabilities?: { manage: boolean; reason: string | null; validUntil: string | null };
 }
@@ -46,6 +48,7 @@ export class TurnosSetupService {
   private readonly googleMeetApi = inject(GoogleMeetService, { optional: true });
   private readonly http = inject(HttpClient, { optional: true });
   private readonly storage = inject(BrowserUiStorageService, { optional: true });
+  private readonly serverClock = inject(ServerClockService, { optional: true });
 
   private get schedulesApi(): SchedulesService | null {
     try {
@@ -211,6 +214,7 @@ export class TurnosSetupService {
         if (!this.current(generation, owner)) return;
 
         if (capsRes.status === 'fulfilled') {
+          this.serverClock?.syncFromIso(capsRes.value?.serverNow);
           this.capabilities.set(capsRes.value);
         }
 
@@ -231,6 +235,7 @@ export class TurnosSetupService {
         }
 
         if (staffRes.status === 'fulfilled' && staffRes.value) {
+          this.serverClock?.syncFromIso(staffRes.value.serverNow);
           this.secretaries.set(staffRes.value.items ?? []);
           this.secretariesCanManage.set(staffRes.value.capabilities?.manage ?? null);
         }
@@ -352,7 +357,10 @@ export class TurnosSetupService {
         : Promise.resolve<TeleconsultationSetting[]>([]),
     ]);
     if (!this.current(generation, owner)) return;
-    if (capsRes.status === 'fulfilled') this.capabilities.set(capsRes.value);
+    if (capsRes.status === 'fulfilled') {
+      this.serverClock?.syncFromIso(capsRes.value?.serverNow);
+      this.capabilities.set(capsRes.value);
+    }
     if (teleRes.status === 'fulfilled') this.teleconsultations.set(teleRes.value);
     if (clinicsRes.status === 'fulfilled') {
       this.clinics.set(clinicsRes.value);

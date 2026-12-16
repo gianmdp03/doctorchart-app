@@ -37,6 +37,7 @@ import {
   SearchableSelectOption,
 } from '../../shared/searchable-select/searchable-select.component';
 import { AuthService } from '../../core/services/auth.service';
+import { ServerClockService } from '../../core/services/server-clock.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
 import { ClinicsService } from '../clinics/clinics.service';
 import {
@@ -153,6 +154,7 @@ export class CalendarPageComponent {
   private readonly clinicsApi = inject(ClinicsService);
   private readonly schedules = inject(SchedulesService);
   private readonly auth = inject(AuthService);
+  private readonly serverClock = inject(ServerClockService);
   private readonly destroy = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly contactInput = viewChild<ElementRef<HTMLInputElement>>('contactInput');
@@ -692,9 +694,10 @@ export class CalendarPageComponent {
   private setCaps(caps: ClinicCapabilities | null, preserveRetryCount = false) {
     this.clearCapTimers();
     if (!preserveRetryCount) this.capRetryCount = 0;
+    this.serverClock.syncFromIso(caps?.serverNow);
     this.capabilities.set(caps);
-    const now = Date.now();
-    this.clock.set(now);
+    const now = this.serverClock.now();
+    this.clock.set(Date.now());
     if (caps?.entitlements.status === 'VERIFIED') {
       const proactive = computeProactiveRenewalDelayMs(caps.entitlements.validUntil, now);
       if (proactive !== null) this.scheduleCapRenewal(proactive, this.capRetryCount);
@@ -704,7 +707,7 @@ export class CalendarPageComponent {
           this.expiry = null;
           const current = this.capabilities();
           if (this.capRetryCount < MAX_SILENT_CAPABILITY_RETRIES && canKeepVerifiedGrace(current, this.auth)) {
-            this.capabilities.set(extendVerifiedGrace(current, Date.now()));
+            this.capabilities.set(extendVerifiedGrace(current, this.serverClock.now()));
           }
           this.clock.set(Date.now());
           if (!this.capRenewalTimer && !this.capRenewalInFlight) void this.retryCapabilities(this.capRetryCount);
@@ -719,7 +722,7 @@ export class CalendarPageComponent {
   }
   allowed() {
     this.clock();
-    return this.staff ? this.staff.can('view', Date.now()) : isCapabilityVerified(this.capabilities(), Date.now());
+    return this.staff ? this.staff.can('view', Date.now()) : isCapabilityVerified(this.capabilities(), this.serverClock.now());
   }
   canBook(clinic?: CalendarClinic) {
     if (this.staff) return this.staff.can('create', this.clock()) && this.allowed();
@@ -810,7 +813,8 @@ export class CalendarPageComponent {
         this.setCaps({ ...raw, entitlements: { ...raw.entitlements, status: 'DENIED', clinicManagement: false } });
         return;
       }
-      const caps = normalizeCapabilities(raw, Date.now());
+      this.serverClock.syncFromIso(raw?.serverNow);
+      const caps = normalizeCapabilities(raw, this.serverClock.now());
       if (caps.entitlements.status !== 'UNAVAILABLE') {
         this.capRetryCount = 0;
         this.setCaps(caps);
@@ -832,11 +836,11 @@ export class CalendarPageComponent {
     this.capRetryCount = nextAttempt;
     if (nextAttempt <= MAX_SILENT_CAPABILITY_RETRIES) {
       if (canKeepVerifiedGrace(previous, this.auth)) {
-        const now = Date.now();
+        const now = this.serverClock.now();
         if (!isCapabilityVerified(previous, now)) {
           this.capabilities.set(extendVerifiedGrace(previous, now));
         }
-        this.clock.set(now);
+        this.clock.set(Date.now());
       }
       this.scheduleCapRenewal(capabilityRetryDelayMs(nextAttempt), nextAttempt);
       return;

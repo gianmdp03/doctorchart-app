@@ -46,6 +46,7 @@ import {
   isAuthOrDenialCapabilityError,
 } from '../clinics/capability-resilience';
 import { AuthService } from '../../core/services/auth.service';
+import { ServerClockService } from '../../core/services/server-clock.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
 import { StaffAccess, StaffPermission, staffError } from './staff.service';
 import {
@@ -62,6 +63,7 @@ import { TurnosReadinessBannerComponent } from '../scheduling/turnos-readiness-b
 import { TurnosSubnavComponent } from '../scheduling/turnos-subnav.component';
 
 interface StaffAccessList {
+  serverNow?: string;
   items: StaffAccess[];
   capabilities: { manage: boolean; reason: string | null; validUntil: string | null };
 }
@@ -126,6 +128,7 @@ export class SecretariesComponent {
   private readonly clinicsApi = inject(ClinicsService);
   private readonly workspace = inject(WorkspaceStore);
   private readonly auth = inject(AuthService, { optional: true });
+  private readonly serverClock = inject(ServerClockService);
   private readonly destroy = inject(DestroyRef);
   private readonly base = environment.apiUrl.replace(/\/$/, '') + '/secretaries';
 
@@ -314,7 +317,7 @@ export class SecretariesComponent {
     if (!preserveRetry) this.capRetryCount = 0;
     this.capabilities.set(caps);
     if (caps?.manage) {
-      const delay = computeProactiveRenewalDelayMs(caps.validUntil, Date.now());
+      const delay = computeProactiveRenewalDelayMs(caps.validUntil, this.serverClock.now());
       if (delay !== null) this.scheduleCapRenewal(delay, this.capRetryCount);
     } else if (caps?.reason === 'ENTITLEMENTS_UNAVAILABLE' && this.capRetryCount < MAX_SILENT_CAPABILITY_RETRIES) {
       this.scheduleCapRenewal(capabilityRetryDelayMs(this.capRetryCount + 1), this.capRetryCount);
@@ -327,6 +330,7 @@ export class SecretariesComponent {
     try {
       const list = await firstValueFrom(this.http.get<StaffAccessList>(this.base));
       if (generation !== this.epoch) return;
+      this.serverClock.syncFromIso(list.serverNow);
       if (list.capabilities?.reason !== 'ENTITLEMENTS_UNAVAILABLE') {
         this.items.set(list.items);
         this.capRetryCount = 0;
@@ -348,7 +352,7 @@ export class SecretariesComponent {
       if (previous?.manage && hasActivePlanSession(this.auth)) {
         this.capabilities.set({
           ...previous,
-          validUntil: new Date(Date.now() + CAPABILITY_GRACE_EXTENSION_MS).toISOString(),
+          validUntil: new Date(this.serverClock.now() + CAPABILITY_GRACE_EXTENSION_MS).toISOString(),
         });
       }
       this.scheduleCapRenewal(capabilityRetryDelayMs(nextAttempt), nextAttempt);
@@ -359,7 +363,7 @@ export class SecretariesComponent {
 
   canManage() {
     const c = this.capabilities();
-    return !!c && c.manage && Date.parse(c.validUntil ?? '') > this.now();
+    return !!c && c.manage && Date.parse(c.validUntil ?? '') > this.serverClock.now(this.now());
   }
 
   async load() {
@@ -376,6 +380,7 @@ export class SecretariesComponent {
         if (!next.items.length) break;
       }
       if (generation !== this.epoch) return;
+      this.serverClock.syncFromIso(list.serverNow);
       this.items.set(list.items);
       this.secretariesChanged.emit(list.items);
       this.applyCapabilities(list.capabilities);

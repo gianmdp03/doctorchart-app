@@ -357,4 +357,93 @@ describe('ClinicsPageComponent', () => {
     expect(component.canTransition(activeClinic, 'INACTIVE')).toBe(false);
     expect(component.capabilityBanner()?.showRetryButton).toBe(true);
   });
+
+  it('keeps capabilities VERIFIED when client clock is ahead of server clock by 10 minutes', async () => {
+    vi.useFakeTimers();
+    const serverNowMs = Date.parse('2026-12-16T13:00:00Z');
+    const skewedClientNowMs = serverNowMs + 10 * 60_000;
+    vi.setSystemTime(new Date(skewedClientNowMs));
+
+    const skewedCaps = {
+      serverNow: new Date(serverNowMs).toISOString(),
+      entitlements: {
+        status: 'VERIFIED' as const,
+        revision: 'rev-skew-ahead',
+        validUntil: new Date(serverNowMs + 55_000).toISOString(),
+        clinicManagement: true,
+        max_clinics: 5,
+      },
+      usage: { counted: 1 },
+      actions: {
+        create: true,
+        edit: true,
+        activate: true,
+        deactivate: true,
+        archive: true,
+        restore: true,
+      },
+      reason: null,
+    };
+
+    vi.spyOn(mockBackend, 'getCapabilities').mockReturnValue(of(skewedCaps));
+
+    await component.reloadAll();
+    fixture.detectChanges();
+
+    expect(component.capabilities()?.entitlements.status).toBe('VERIFIED');
+    expect(component.canCreate()).toBe(true);
+    expect(component.capabilityBanner()).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('schedules proactive renewal using server time when client clock is 2 hours behind', async () => {
+    vi.useFakeTimers();
+    const serverNowMs = Date.parse('2026-12-16T13:00:00Z');
+    const behindClientNowMs = serverNowMs - 2 * 60 * 60_000;
+    vi.setSystemTime(new Date(behindClientNowMs));
+
+    const firstCaps = {
+      serverNow: new Date(serverNowMs).toISOString(),
+      entitlements: {
+        status: 'VERIFIED' as const,
+        revision: 'rev-skew-behind-1',
+        validUntil: new Date(serverNowMs + 50_000).toISOString(),
+        clinicManagement: true,
+        max_clinics: 5,
+      },
+      usage: { counted: 1 },
+      actions: {
+        create: true,
+        edit: true,
+        activate: true,
+        deactivate: true,
+        archive: true,
+        restore: true,
+      },
+      reason: null,
+    };
+    const renewedCaps = {
+      ...firstCaps,
+      serverNow: new Date(serverNowMs + 38_000).toISOString(),
+      entitlements: {
+        ...firstCaps.entitlements,
+        revision: 'rev-skew-behind-2',
+        validUntil: new Date(serverNowMs + 95_000).toISOString(),
+      },
+    };
+
+    const getCapsSpy = vi
+      .spyOn(mockBackend, 'getCapabilities')
+      .mockReturnValueOnce(of(firstCaps))
+      .mockReturnValueOnce(of(renewedCaps));
+
+    await component.reloadAll();
+    expect(getCapsSpy).toHaveBeenCalledTimes(1);
+
+    // Lead is min(15s, 25% of 50s = 12.5s) -> renewal fires at ~37.5s, NOT 2 hours later.
+    await vi.advanceTimersByTimeAsync(38_000);
+    expect(getCapsSpy).toHaveBeenCalledTimes(2);
+    expect(component.capabilities()?.entitlements.revision).toBe('rev-skew-behind-2');
+    vi.useRealTimers();
+  });
 });

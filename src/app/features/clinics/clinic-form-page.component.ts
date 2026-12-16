@@ -39,6 +39,7 @@ import {
 } from '@ng-icons/lucide';
 import { firstValueFrom, takeUntil } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
+import { ServerClockService } from '../../core/services/server-clock.service';
 import { AccountReadScope } from '../../core/services/account-read-scope';
 import { ClinicalContextService } from '../../core/services/clinical-context.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
@@ -143,6 +144,7 @@ export class ClinicFormPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly clinicsService = inject(ClinicsService);
   private readonly auth = inject(AuthService);
+  private readonly serverClock = inject(ServerClockService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly workspace = inject(WorkspaceStore);
   private readonly clinicalContext = inject(ClinicalContextService);
@@ -340,7 +342,7 @@ export class ClinicFormPageComponent implements OnInit {
   isAllowedByCapabilities(): boolean {
     this.capabilityExpiryTick();
     const caps = this.capabilities();
-    const nowMs = Date.now();
+    const nowMs = this.serverClock.now();
     if (this.isEditMode()) {
       return canEditClinic(this.clinic(), caps, nowMs);
     }
@@ -359,7 +361,7 @@ export class ClinicFormPageComponent implements OnInit {
 
   capabilityBanner(): CapabilityBannerDescriptor | null {
     this.capabilityExpiryTick();
-    return describeCapabilityBanner(this.capabilities(), Date.now());
+    return describeCapabilityBanner(this.capabilities(), this.serverClock.now());
   }
 
   pageTitle(): string {
@@ -482,7 +484,8 @@ export class ClinicFormPageComponent implements OnInit {
       this.capabilities.set(null);
       return;
     }
-    const now = Date.now();
+    this.serverClock.syncFromIso(caps.serverNow);
+    const now = this.serverClock.now();
     const normalized = normalizeCapabilities(caps, now);
     this.capabilities.set(normalized);
     const expectedGen = this.contextGeneration;
@@ -511,7 +514,7 @@ export class ClinicFormPageComponent implements OnInit {
             this.capabilityRetryCount < MAX_SILENT_CAPABILITY_RETRIES &&
             canKeepVerifiedGrace(currentCaps, this.auth)
           ) {
-            this.capabilities.set(extendVerifiedGrace(currentCaps, Date.now()));
+            this.capabilities.set(extendVerifiedGrace(currentCaps, this.serverClock.now()));
           }
           this.capabilityExpiryTick.update((v) => v + 1);
           if (!this.capabilityRenewalTimer && !this.silentRenewalInFlight) {
@@ -791,7 +794,7 @@ export class ClinicFormPageComponent implements OnInit {
     if (this.isSubmitting() || this.isLoading()) {
       return false;
     }
-    return canTransitionClinicStatus(this.clinic(), targetStatus, this.capabilities(), Date.now());
+    return canTransitionClinicStatus(this.clinic(), targetStatus, this.capabilities(), this.serverClock.now());
   }
 
   statusLabel(status: ClinicStatus): string {
@@ -1063,7 +1066,8 @@ export class ClinicFormPageComponent implements OnInit {
         this.setCapabilities({ ...raw, entitlements: { ...raw.entitlements, status: 'DENIED', clinicManagement: false } });
         return;
       }
-      const caps = normalizeCapabilities(raw, Date.now());
+      this.serverClock.syncFromIso(raw?.serverNow);
+      const caps = normalizeCapabilities(raw, this.serverClock.now());
       if (caps.entitlements.status !== 'UNAVAILABLE') {
         this.capabilityRetryCount = 0;
         this.setCapabilities(caps);
@@ -1090,7 +1094,7 @@ export class ClinicFormPageComponent implements OnInit {
     this.capabilityRetryCount = nextAttempt;
     if (nextAttempt <= MAX_SILENT_CAPABILITY_RETRIES) {
       if (canKeepVerifiedGrace(previous, this.auth)) {
-        const now = Date.now();
+        const now = this.serverClock.now();
         if (!isCapabilityVerified(previous, now)) {
           this.capabilities.set(extendVerifiedGrace(previous, now));
         }
