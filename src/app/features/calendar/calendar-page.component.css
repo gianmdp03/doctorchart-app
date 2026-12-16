@@ -588,6 +588,29 @@ dd { margin: 0; overflow-wrap: anywhere; }
  .staff-doctor { grid-column: 1 / -1; grid-row: 2; width: 100%; }
  h1 { font-size: 1.5rem; }
  .day, .editor, .manual-booking { padding: 16px; }
+ .agenda-title-group { width: 100%; }
+ .modality-switcher {
+   display: grid;
+   grid-template-columns: 0.72fr 1.04fr 1.24fr;
+   width: 100%;
+   padding: 4px;
+   border-radius: var(--dc-radius-control);
+   gap: 4px;
+ }
+ .modality-pill {
+   min-height: 44px;
+   min-width: 0;
+   justify-content: center;
+   gap: 4px;
+   padding: 6px 4px;
+   border-radius: 7px;
+   font-size: .75rem;
+   text-align: center;
+   white-space: nowrap;
+ }
+ .active-filter-chip,
+ .clear-filters-btn,
+ .slot-change-btn { min-height: 44px; }
  .agenda-actions { flex-basis: 100%; justify-content: flex-start; }
  .agenda-clinic { flex: 1 1 100%; width: 100%; min-width: 0; }
  .new-booking-cta { flex: 1 1 auto; }
@@ -603,6 +626,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 360px) {
  .agenda-actions { flex-wrap: wrap; }
  .agenda-clinic { flex-basis: 100%; }
+ .modality-pill ng-icon { display: none; }
 }
 
 .booking-meet-panel {

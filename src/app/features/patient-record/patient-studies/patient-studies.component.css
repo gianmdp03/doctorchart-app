@@ -526,3 +526,28 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   display: inline-block;
 }
 .field-error { display: block; margin-top: 6px; color: var(--dc-error-ink, #b91c1c); font-size: .8rem; }
+
+@media (max-width: 768px), (pointer: coarse) {
+  .text-input {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .file-select-btn,
+  .btn-action {
+    min-height: 44px;
+  }
+
+  .btn-delete,
+  .clear-file-btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .studies-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

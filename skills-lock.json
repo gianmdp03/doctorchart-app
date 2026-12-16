@@ -1,5 +1,20 @@
 {
   "skills": {
+    "mobile-responsive": {
+      "commit": "47a9124b78349d562f6da6f4dcd72513c90a11ec",
+      "computedHash": "ebc13500598714543bfd1c9a924b65590708d36e61f5dc25a0242a526304ed9b",
+      "skillPath": "SKILL.md",
+      "source": "AsadSumbul/mobile-responsive",
+      "sourceType": "github"
+    },
+    "ui-design": {
+      "commit": "63e973e12d9bac2f69f10a7cda2bec2fbd399c5a",
+      "computedHash": "9abe235ef1dcef62edbbd10ba86de73bed2283e9cdc839c5e3904212b7d3b447",
+      "ref": "main",
+      "skillPath": "skills/ui-design/SKILL.md",
+      "source": "mblode/agent-skills",
+      "sourceType": "github"
+    },
     "web-design-guidelines": {
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",

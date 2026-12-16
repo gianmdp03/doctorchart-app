@@ -185,19 +185,20 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--dc-focus); outl
   .login-card-body { padding: 28px; }
 }
 @media (max-width: 720px) {
-  .login-tools { padding: 8px 16px; min-height: 64px; }
-  .login-main { padding: 8px 16px 24px; }
+  .login-tools { padding: 8px 16px; min-height: 56px; }
+  .login-main { padding: 4px 16px 24px; }
   .login-page-card { display: flex; flex-direction: column; max-width: 520px; border-radius: 16px; }
-  .login-introduction { padding: 28px 24px; gap: 24px; }
-  .brand-title { font-size: 1.4rem; }
-  .brand-logo-row img { width: 40px; height: 40px; }
-  .login-introduction h2 { font-size: 2.15rem; margin-bottom: 12px; }
+  .login-introduction { padding: 18px 20px; gap: 14px; }
+  .brand-title { font-size: 1.25rem; }
+  .brand-logo-row img { width: 34px; height: 34px; }
+  .login-introduction h2 { font-size: 1.7rem; margin-bottom: 6px; }
   .login-introduction h2 br { display: none; }
-  .login-introduction-copy p { max-width: none; font-size: 1rem; }
-  .login-account-note { padding-top: 20px; }
-  .login-card-body { padding: 24px; }
-  .role-navigation { margin-bottom: 24px; }
-  .login-form-heading { margin-bottom: 24px; }
+  .login-introduction-copy p { max-width: none; font-size: .92rem; line-height: 1.45; }
+  .login-account-note { padding-top: 12px; font-size: .8125rem; line-height: 1.45; }
+  .login-account-note p + p { margin-top: 4px; }
+  .login-card-body { padding: 20px; }
+  .role-navigation { margin-bottom: 18px; }
+  .login-form-heading { margin-bottom: 18px; }
   .login-page-footer { padding-inline: 20px; }
 }
 @media (max-width: 360px) {

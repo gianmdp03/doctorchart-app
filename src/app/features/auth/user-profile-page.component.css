@@ -496,6 +496,12 @@ dd {
   }
 }
 
+@media (max-width: 768px), (pointer: coarse) {
+  .dc-input {
+    font-size: 1rem;
+  }
+}
+
 @media (max-width: 500px) {
   dl {
     grid-template-columns: 1fr;

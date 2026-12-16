@@ -529,3 +529,73 @@
   padding-bottom: 0.3rem;
   font-size: 0.8125rem;
 }
+
+@media (max-width: 768px), (pointer: coarse) {
+  .rx-card-header {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .rx-header-title-group {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rx-header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .rx-signature-picker {
+    width: 100%;
+  }
+
+  .rx-sig-select {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    min-height: 44px;
+    padding: 0.55rem 0.85rem;
+    font-size: 1rem;
+  }
+
+  .rx-header-actions .cta-primary-btn {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+  }
+
+  .rx-builder-body {
+    padding: 16px;
+  }
+
+  .rx-mode-selector {
+    display: flex;
+    width: 100%;
+  }
+
+  .rx-mode-tab {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.6rem 0.9rem;
+  }
+
+  .rx-input {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .rx-quick-chip,
+  .rx-btn-add-item,
+  .secondary-outline-btn {
+    min-height: 44px;
+  }
+
+  .rx-btn-remove {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

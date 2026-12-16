@@ -1076,6 +1076,12 @@
   font-size: .8125rem;
 }
 
+@media (max-width: 768px), (pointer: coarse) {
+  .btn-compact {
+    min-height: 44px;
+  }
+}
+
 .btn-danger-text {
   color: var(--dc-danger);
 }

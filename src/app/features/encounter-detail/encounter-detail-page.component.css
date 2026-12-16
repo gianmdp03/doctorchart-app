@@ -26,6 +26,7 @@ select { padding: 10px; border-radius: 8px; border: 1px solid var(--dc-outline, 
 .feedback { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 18px; border-radius: 12px; background: var(--dc-warning-surface, #fff7ed); color: var(--dc-warning-ink, #92400e); font-size: .8125rem; }
 .loading { color: var(--dc-ink-secondary, #52647a); padding: 32px; }
 @media (max-width: 600px) { .encounter-page { gap: 18px; } h1 { font-size: 1.35rem; } .encounter-overview { padding: 18px; gap: 14px; } .recorded-at { flex: 1 1 auto; } .page-actions > span { flex-basis: 100%; } .page-actions .page-button { flex: 1; } .encounter-content.is-editing { padding: 16px; } }
+@media (max-width: 768px), (pointer: coarse) { .page-button { min-height: 44px; } select { min-height: 44px; font-size: 1rem; } }
 @media print { .back-link, .revision-trigger, .revision-dialog, .page-actions { display: none; } .encounter-page { color: var(--dc-text); } }
 
 .revision-trigger { gap: .45rem; }

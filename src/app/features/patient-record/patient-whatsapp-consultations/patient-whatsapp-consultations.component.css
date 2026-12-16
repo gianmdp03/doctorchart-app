@@ -419,3 +419,15 @@
     padding: 1rem;
   }
 }
+
+@media (max-width: 768px), (pointer: coarse) {
+  .form-textarea,
+  .form-input {
+    font-size: 1rem;
+  }
+
+  .retry-btn,
+  .action-btn {
+    min-height: 44px;
+  }
+}

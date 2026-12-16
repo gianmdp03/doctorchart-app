@@ -749,6 +749,19 @@
   }
 }
 
+@media (max-width: 768px), (pointer: coarse) {
+  .filter-pill,
+  .specialty-links-details summary {
+    min-height: 44px;
+  }
+
+  .panel-footnote a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 640px) {
   .overview-header-actions {
     width: 100%;

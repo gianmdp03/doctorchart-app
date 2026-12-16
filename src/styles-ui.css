@@ -132,7 +132,7 @@ body {
 @media (pointer: coarse) {
   :where(button, a, summary) { touch-action: manipulation; -webkit-tap-highlight-color: color-mix(in srgb, var(--dc-brand) 18%, transparent); }
   :where(button:not(.mat-calendar-body-cell), summary) { min-height: 44px; }
-  :where(input[type='text'], input[type='email'], input[type='password'], input[type='tel'], input[type='search'], textarea, select) { font-size: 1rem; }
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset']), textarea, select) { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

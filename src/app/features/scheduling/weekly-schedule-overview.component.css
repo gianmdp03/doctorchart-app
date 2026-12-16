@@ -472,6 +472,18 @@
   }
 }
 
+@media (max-width: 768px), (pointer: coarse) {
+  .filter-pill,
+  .missing-link,
+  .specialty-filter select {
+    min-height: 44px;
+  }
+
+  .specialty-filter select {
+    font-size: 1rem;
+  }
+}
+
 @media (max-width: 520px) {
   .week-columns,
   .loading-skeleton-grid {

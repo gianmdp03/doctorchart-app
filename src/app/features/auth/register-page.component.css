@@ -226,6 +226,11 @@ form .primary-action { width: 100%; }
   .mobile-plans { display: inline-flex; }
 }
 
+@media (max-width: 768px), (pointer: coarse) {
+  input:not([type='checkbox']) { font-size: 1rem; }
+  .signin-note a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
 @media (max-width: 480px) {
   .register-header { margin-bottom: 12px; }
   .field-row, .identity-row { grid-template-columns: minmax(0, 1fr); }

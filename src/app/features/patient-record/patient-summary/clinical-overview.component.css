@@ -130,7 +130,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px soli
   .overview-card { grid-template-columns: minmax(0, 1fr); }
   .card-header { align-items: center; padding: .875rem 1rem 0; background: transparent; border: 0; }
   .observation-body { padding: .65rem 1rem 1rem; }
-  .source-link { min-height: 2.5rem; }
+  .source-link { min-height: 44px; }
+}
+@media (pointer: coarse) {
+  .source-link { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

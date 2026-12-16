@@ -273,5 +273,6 @@ button.patient-link { border: 0; padding: 0; background: transparent; font: inhe
   .actions-group { flex-wrap: wrap; }
   .btn-detail, .btn-view-patient { min-height: 44px; }
   button.patient-link { min-height: 44px; }
+  .filter-input { font-size: 1rem; }
   .consultas-loading, .consultas-empty { padding: 24px 16px; }
 }

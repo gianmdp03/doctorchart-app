@@ -5,3 +5,4 @@
 .not-found p { margin: 0 0 24px; font-size: .9375rem; line-height: 1.6; color: var(--dc-text-secondary); }
 .not-found a { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 12px 20px; border-radius: var(--dc-radius-control); background: var(--dc-brand); color: var(--dc-on-brand); font-size: .875rem; font-weight: 600; text-decoration: none; }
 .not-found a:focus-visible { outline: 2px solid var(--dc-focus); outline-offset: 3px; }
+@media (max-width: 768px) { :host { padding: 24px 16px; } }

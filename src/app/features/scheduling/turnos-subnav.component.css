@@ -148,10 +148,25 @@
   .turnos-chrome {
     margin-bottom: 14px;
   }
+  .turnos-tabs {
+    display: flex;
+    width: 100%;
+    overflow-x: visible;
+    gap: 4px;
+    padding: 4px;
+  }
   .turnos-tab {
-    min-height: 44px;
-    padding: 8px 12px;
-    font-size: .8125rem;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 6px;
+    white-space: normal;
+    line-height: 1.2;
+    font-size: .78rem;
   }
   .turnos-back-link {
     min-height: 44px;

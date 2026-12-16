@@ -13,10 +13,13 @@
 @media (max-width: 1024px), (max-width: 1200px) and (pointer: coarse) {
   .app-layout-shell { flex-direction: column; }
   .app-main-viewport { min-height: 0; }
-  .app-main-content { padding: 24px clamp(16px, 3vw, 32px); }
+  .app-main-content { padding: 24px clamp(16px, 3vw, 32px) calc(24px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 768px) {
+  .onboarding-content { padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 600px) {
-  .app-main-content { padding-block: 16px 24px; }
+  .app-main-content { padding-block: 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) { .splash-spinner { animation-duration: 2s; } }
 @media print { .app-layout-shell, .app-splash-screen { display: none !important; } }

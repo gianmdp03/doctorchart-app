@@ -213,7 +213,8 @@ nav a:hover,
   color: var(--dc-danger);
   padding-block: 12px;
 }
-.mobile-menu-toggle {
+.mobile-menu-toggle,
+.mobile-nav-patient {
   display: none;
 }
 .hero {
@@ -763,11 +764,13 @@ h3 {
   }
   .header-inner {
     width: calc(100% - 32px);
-    gap: 14px 12px;
-    padding-block: 16px;
+    gap: 10px 12px;
+    padding-block: 10px 12px;
+    min-height: 0;
   }
   .brand {
-    font-size: 22px;
+    font-size: 21px;
+    min-height: 44px;
   }
   .mobile-menu-toggle {
     display: flex;
@@ -798,19 +801,41 @@ h3 {
     display: flex;
     align-items: center;
   }
+  .mobile-nav-patient {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--dc-brand-ink);
+    font-weight: 600;
+  }
   .header-actions {
     width: 100%;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
     gap: 8px;
   }
   .header-actions app-theme-toggle {
     order: 3;
+    justify-self: end;
+  }
+  .header-actions .login-dropdown,
+  .header-actions .login-trigger,
+  .header-actions .register-entry,
+  .header-actions .app-entry,
+  .header-actions .logout-button {
+    width: 100%;
+  }
+  .header-actions .login-menu {
+    left: 0;
+    right: auto;
+  }
+  .header-actions .patient-entry {
+    display: none;
   }
   .button-small {
-    padding-inline: 12px;
-  }
-  .patient-entry {
-    padding-inline: 12px;
+    padding-inline: 10px;
+    gap: 6px;
   }
   .hero-inner {
     display: flex;
@@ -931,10 +956,20 @@ h3 {
   .landing-footer {
     align-items: flex-start;
     flex-direction: column;
-    padding-block: 40px 24px;
+    padding-block: 40px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .landing-footer .brand {
+    min-height: 44px;
   }
   .footer-links {
-    gap: 0 24px;
+    gap: 4px 16px;
+  }
+  .footer-links a {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

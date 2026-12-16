@@ -37,6 +37,11 @@
       ><a [attr.href]="router.url.split('#')[0] + '#product-tour'">Cómo funciona</a
       ><a routerLink="/pricing">Planes</a
       ><a [attr.href]="router.url.split('#')[0] + '#faq'">Preguntas frecuentes</a>
+      @if (publicAppointmentsEnabled) {
+        <a routerLink="/appointments" class="mobile-nav-patient"
+          >Soy un paciente <span aria-hidden="true">↗</span></a
+        >
+      }
     </nav>
     <div class="header-actions">
       <app-theme-toggle />

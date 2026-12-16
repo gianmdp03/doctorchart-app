@@ -10,8 +10,18 @@ mat-datepicker-toggle { margin-right: 2px; color: var(--dc-text-secondary); }
 .field-error { display: block; margin-top: 6px; color: var(--dc-danger); font-size: .8125rem; line-height: 1.5; }
 .date-picker-input.has-error { color: var(--dc-danger); }
 
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 768px) {
   .date-picker-input { font-size: 1rem; }
+  mat-datepicker-toggle {
+    --mat-icon-button-state-layer-size: 44px;
+    --mat-icon-button-touch-target-size: 44px;
+  }
+  mat-datepicker-toggle ::ng-deep button.mat-mdc-icon-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 mat-calendar {

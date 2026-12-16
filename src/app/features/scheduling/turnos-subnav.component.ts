@@ -68,8 +68,14 @@ export class TurnosSubnavComponent {
   constructor() {
     afterRenderEffect(() => {
       this.active();
+      const tabs = this.host.nativeElement.querySelector<HTMLElement>('.turnos-tabs');
       const activeLink = this.host.nativeElement.querySelector<HTMLElement>('.turnos-tab.is-active');
-      if (activeLink && typeof activeLink.scrollIntoView === 'function') {
+      if (
+        tabs &&
+        tabs.scrollWidth > tabs.clientWidth + 1 &&
+        activeLink &&
+        typeof activeLink.scrollIntoView === 'function'
+      ) {
         activeLink.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
       }
     });

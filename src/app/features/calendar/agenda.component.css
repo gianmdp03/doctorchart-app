@@ -233,6 +233,7 @@ button:focus-visible, select:focus-visible, .calendar-board:focus-visible { outl
 @container agenda (max-width: 680px) {
   .calendar-toolbar { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 14px; }
   .date-range { font-size: 1.2rem; }
+  .date-jump { width: 158px; }
   .toolbar-options { grid-column: 1 / -1; justify-content: space-between; flex-wrap: wrap; }
   .view-switch button { min-height: 44px; }
   .next-booking { min-height: 44px; min-width: 0; text-align: start; }
@@ -242,7 +243,12 @@ button:focus-visible, select:focus-visible, .calendar-board:focus-visible { outl
   .daily-stats strong { padding-inline-end: 7px; }
   .calendar-board { --axis-width: 47px; max-height: max(340px, calc(100dvh - 422px)); }
   .timeline-grid { grid-template-rows: 62px minmax(160px, var(--track-height)); }
+  .timeline-grid:not(.single-day) {
+    grid-template-columns: var(--axis-width) repeat(var(--visible-days), minmax(136px, 1fr));
+    min-width: calc(var(--axis-width) + var(--visible-days) * 136px);
+  }
   .agenda-footer { padding-inline: 8px 5px; }
+  .agenda-footer button { min-height: 44px; }
 }
 @container agenda (max-width: 315px) {
   .calendar-toolbar { grid-template-columns: minmax(0, 1fr); padding: 12px; }

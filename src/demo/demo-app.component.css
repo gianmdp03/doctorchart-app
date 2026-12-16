@@ -118,8 +118,8 @@
 .demo-mobile-menu summary {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 0 0.7rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
   border: 1px solid var(--dc-line, #cbd5e1);
   border-radius: 8px;
   background: var(--dc-paper, #ffffff);
@@ -134,16 +134,19 @@
 
 .demo-mobile-dropdown {
   position: absolute;
-  right: 0;
+  left: 0;
+  right: auto;
   top: calc(100% + 4px);
   z-index: 60;
   display: grid;
   gap: 0.4rem;
   min-width: 195px;
+  max-width: calc(100vw - 2rem);
   padding: 0.6rem;
   border: 1px solid var(--dc-line, #cbd5e1);
   border-radius: 10px;
   background: var(--dc-paper, #ffffff);
+  box-shadow: var(--dc-shadow-overlay, 0 12px 32px rgb(16 35 47 / 18%));
 }
 
 .demo-mobile-dropdown .demo-bar-btn {

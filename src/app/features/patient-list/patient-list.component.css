@@ -261,28 +261,74 @@
 @media (max-width: 600px) {
   .directory-actions-group {
     width: 100%;
+    gap: 0.5rem;
   }
 
   .directory-search-wrapper {
     flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .directory-search-input {
+    font-size: 1rem;
+    min-height: 36px;
+  }
+
+  .directory-more {
+    margin-inline-start: auto;
+  }
+
+  .directory-disease-filter {
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .disease-filter-input {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .clear-disease-btn,
+  .clear-search-btn {
+    min-width: 40px;
+    min-height: 40px;
   }
 
   .directory-filters {
-    padding: 0.75rem;
+    padding: 0.25rem 0;
     border-radius: 14px;
   }
 
   .directory-filter-options {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .directory-filter {
-    min-height: 68px;
-    padding-left: 0.75rem;
+    flex-wrap: wrap;
+    min-height: 56px;
+    padding: 10px 12px;
   }
 
   .directory-filter-vaccine:last-child:nth-child(odd) {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 370px) {
+  .directory-filter-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .directory-search-input,
+  .disease-filter-input {
+    font-size: 1rem;
+  }
+  .disease-filter-input {
+    min-height: 44px;
   }
 }
 
@@ -328,6 +374,17 @@
   flex: 1;
   width: 100%;
   min-width: 0;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .directory-search-wrapper {
+    padding-block: 0;
+  }
+
+  .directory-search-input {
+    font-size: 1rem;
+    min-height: 44px;
+  }
 }
 
 .directory-search-input::placeholder {

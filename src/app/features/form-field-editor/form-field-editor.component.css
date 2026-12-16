@@ -220,6 +220,21 @@ fieldset {
     flex-direction: column;
   }
 }
+@media (max-width: 850px), (pointer: coarse) {
+  .category-actions button,
+  .field-actions button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  input:not([type='checkbox']),
+  select {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+  .chart-recovery-btn {
+    min-height: 44px;
+  }
+}
 @media (max-width: 550px) {
   .control-grid,
   .option-row {
