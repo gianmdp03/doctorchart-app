@@ -45,32 +45,69 @@
       }
     </header>
     <div class="wizard-layout" [class.has-steps]="!!definition()">
-      @if (definition()) { <ol class="step-navigation" aria-label="Pasos de configuración">
-          @for (step of steps(); track step.key; let index = $index) {
-            <li class="step-item">
-              <button type="button"
-                class="step-button"
-                [class.active]="step.key === activeStepKey()"
-                [class.completed]="index < activeStepIndex()"
-                [attr.aria-current]="step.key === activeStepKey() ? 'step' : null"
-                [disabled]="editorReadonly()"
-                (click)="goToStep(index)">
-                <span class="step-indicator" aria-hidden="true">
-                  @if (index < activeStepIndex()) {
-                    <svg class="step-check-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
-                    </svg>
-                  } @else {
-                    <span>{{ index + 1 }}</span>
-                  }
+      @if (definition()) {
+        <nav
+          class="step-nav-shell"
+          [class.is-mobile-open]="mobileStepsOpen()"
+          aria-label="Pasos de configuración"
+          (keydown.escape)="closeMobileSteps(true)"
+        >
+          <div class="step-picker-mobile">
+            <button
+              #mobileStepTrigger
+              type="button"
+              class="step-picker-trigger"
+              [class.is-open]="mobileStepsOpen()"
+              [attr.aria-expanded]="mobileStepsOpen()"
+              aria-controls="onboarding-wizard-step-list"
+              [disabled]="editorReadonly()"
+              (click)="toggleMobileSteps()"
+            >
+              <span class="step-indicator step-picker-badge" aria-hidden="true">
+                {{ activeStepIndex() >= 0 ? activeStepIndex() + 1 : '•' }}
+              </span>
+              <span class="step-picker-copy">
+                <span class="step-picker-kicker">
+                  {{ activeStepIndex() >= 0 ? 'Sección actual' : 'Organizar categorías' }}
                 </span>
-                <span class="step-content">
-                  <span class="step-title">{{ step.title }}</span>
-                </span>
-              </button>
-            </li>
-          }
-        </ol> }
+                <span class="step-picker-title">{{ activeStep().title }}</span>
+              </span>
+              <span class="step-picker-action" aria-hidden="true">
+                <span>{{ mobileStepsOpen() ? 'Ocultar' : 'Pasos' }}</span>
+                <svg class="step-picker-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="4 6 8 10 12 6" />
+                </svg>
+              </span>
+            </button>
+          </div>
+          <ol id="onboarding-wizard-step-list" class="step-navigation">
+            @for (step of steps(); track step.key; let index = $index) {
+              <li class="step-item">
+                <button type="button"
+                  class="step-button"
+                  [class.active]="step.key === activeStepKey()"
+                  [class.completed]="index < activeStepIndex()"
+                  [attr.aria-current]="step.key === activeStepKey() ? 'step' : null"
+                  [disabled]="editorReadonly()"
+                  (click)="goToStep(index)">
+                  <span class="step-indicator" aria-hidden="true">
+                    @if (index < activeStepIndex()) {
+                      <svg class="step-check-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
+                      </svg>
+                    } @else {
+                      <span>{{ index + 1 }}</span>
+                    }
+                  </span>
+                  <span class="step-content">
+                    <span class="step-title">{{ step.title }}</span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ol>
+        </nav>
+      }
       <div class="wizard-workspace">
 
     @if (isLoading()) { <p role="status">Cargando tu configuración...</p> }

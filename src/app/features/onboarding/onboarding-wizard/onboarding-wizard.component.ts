@@ -43,6 +43,7 @@ export class OnboardingWizardComponent implements OnInit {
   readonly serverCopy = signal<WorkspaceSetup | null>(null);
   readonly serverCopyLoaded = signal(false);
   readonly showPatientCategories = signal(false);
+  readonly mobileStepsOpen = signal(false);
   readonly showResetConfirmation = signal(false);
   readonly showDiscardConfirmation = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -110,9 +111,23 @@ export class OnboardingWizardComponent implements OnInit {
   }
 
   private readonly stepHeading = viewChild<ElementRef<HTMLHeadingElement>>('stepHeading');
+  private readonly mobileStepTrigger = viewChild<ElementRef<HTMLButtonElement>>('mobileStepTrigger');
   private readonly injector = inject(Injector);
 
+  toggleMobileSteps(): void {
+    this.mobileStepsOpen.update(open => !open);
+  }
+
+  closeMobileSteps(restoreFocus = false): void {
+    if (!this.mobileStepsOpen()) return;
+    this.mobileStepsOpen.set(false);
+    if (restoreFocus) {
+      this.mobileStepTrigger()?.nativeElement.focus();
+    }
+  }
+
   async goToStep(index: number): Promise<void> {
+    this.mobileStepsOpen.set(false);
     const step = this.steps()[index];
     if (!step || this.editorReadonly() || step.key === this.activeStepKey()) return;
     if (await this.saveDraft(step.key)) afterNextRender(() => this.stepHeading()?.nativeElement.focus(), { injector: this.injector });

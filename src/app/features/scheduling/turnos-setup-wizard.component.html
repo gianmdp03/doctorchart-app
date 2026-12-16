@@ -64,8 +64,69 @@
   }
 
   <div class="setup-layout">
-    <nav class="setup-rail" aria-label="Pasos del asistente de configuración de turnos">
-      <ol class="step-list">
+    <nav
+      class="setup-rail"
+      [class.is-mobile-open]="mobileStepsOpen()"
+      aria-label="Pasos del asistente de configuración de turnos"
+      (keydown.escape)="closeMobileSteps(true)"
+    >
+      @if (currentStepMeta(); as activeStep) {
+        <div class="step-picker-mobile">
+          <button
+            #mobileStepTrigger
+            type="button"
+            class="step-picker-trigger"
+            [class.is-open]="mobileStepsOpen()"
+            [class.is-completed]="activeStep.status === 'completed'"
+            [class.is-attention]="activeStep.status === 'needs_attention'"
+            [class.is-unavailable]="activeStep.status === 'unavailable'"
+            [attr.aria-expanded]="mobileStepsOpen()"
+            aria-controls="turnos-wizard-step-list"
+            data-testid="wizard-mobile-step-trigger"
+            (click)="toggleMobileSteps()"
+          >
+            <span class="step-badge" aria-hidden="true">
+              @if (activeStep.status === 'completed') {
+                <ng-icon name="lucideCheck" size="14" />
+              } @else if (activeStep.status === 'needs_attention') {
+                <ng-icon name="lucideAlertCircle" size="14" />
+              } @else if (activeStep.status === 'unavailable') {
+                <ng-icon name="lucideLock" size="13" />
+              } @else {
+                <span class="tabular-nums">{{ activeStep.number }}</span>
+              }
+            </span>
+            <span class="step-picker-copy">
+              <span class="step-picker-kicker">
+                <span class="tabular-nums">Paso {{ activeStep.number }} de {{ steps().length }}</span>
+                @if (activeStep.required) {
+                  <span class="step-tag step-tag--required">Obligatorio</span>
+                } @else if (activeStep.key === 'teleconsultation' || activeStep.key === 'secretaries') {
+                  <span class="step-tag step-tag--optional">Opcional</span>
+                }
+              </span>
+              <span class="step-picker-title">{{ activeStep.shortTitle }}</span>
+            </span>
+            <span class="step-picker-action" aria-hidden="true">
+              <span>{{ mobileStepsOpen() ? 'Ocultar' : 'Pasos' }}</span>
+              <ng-icon name="lucideChevronDown" size="16" class="step-picker-chevron" />
+            </span>
+          </button>
+
+          <div class="step-picker-segments" aria-hidden="true">
+            @for (step of steps(); track step.key) {
+              <span
+                class="step-picker-segment"
+                [class.is-current]="currentStep() === step.key"
+                [class.is-completed]="step.status === 'completed'"
+                [class.is-attention]="step.status === 'needs_attention'"
+              ></span>
+            }
+          </div>
+        </div>
+      }
+
+      <ol id="turnos-wizard-step-list" class="step-list">
         @for (step of steps(); track step.key) {
           <li class="step-list-item">
             <button
@@ -77,7 +138,7 @@
               [class.is-unavailable]="step.status === 'unavailable'"
               [attr.aria-current]="currentStep() === step.key ? 'step' : null"
               [attr.data-testid]="'wizard-step-nav-' + step.key"
-              (click)="goToStep(step.key)"
+              (click)="selectStepFromNav(step.key)"
             >
               <span class="step-badge" aria-hidden="true">
                 @if (step.status === 'completed') {

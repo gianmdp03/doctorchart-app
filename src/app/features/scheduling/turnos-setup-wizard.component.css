@@ -152,6 +152,10 @@
   background: var(--dc-paper);
 }
 
+.step-picker-mobile {
+  display: none;
+}
+
 .step-list {
   display: grid;
   gap: 2px;
@@ -1302,29 +1306,155 @@
 
   .setup-rail {
     position: static;
-    padding: 8px;
+    padding: 10px 12px 12px;
+  }
+
+  .step-picker-mobile {
+    display: grid;
+    gap: 10px;
+  }
+
+  .step-picker-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: var(--dc-radius-control);
+    background: transparent;
+    color: var(--dc-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .step-picker-trigger .step-badge {
+    margin-top: 0;
+    width: 30px;
+    height: 30px;
+    border-color: transparent;
+    background: var(--dc-brand);
+    color: var(--dc-on-brand);
+  }
+
+  .step-picker-trigger.is-completed .step-badge {
+    background: var(--dc-positive-soft);
+    color: var(--dc-positive);
+  }
+
+  .step-picker-trigger.is-attention .step-badge {
+    background: var(--dc-caution-soft);
+    color: var(--dc-caution);
+  }
+
+  .step-picker-trigger.is-unavailable .step-badge {
+    border: 1px solid var(--dc-control-line);
+    background: var(--dc-subtle);
+    color: var(--dc-text-secondary);
+  }
+
+  .step-picker-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .step-picker-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--dc-text-secondary);
+    line-height: 1.3;
+  }
+
+  .step-picker-title {
+    font-size: .9375rem;
+    font-weight: 700;
+    color: var(--dc-text);
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+  }
+
+  .step-picker-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    padding: 6px 10px;
+    border: 1px solid var(--dc-line);
+    border-radius: var(--dc-radius-pill);
+    background: var(--dc-subtle);
+    color: var(--dc-text-secondary);
+    font-size: .75rem;
+    font-weight: 650;
+    line-height: 1;
+    transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+  }
+
+  .step-picker-trigger.is-open .step-picker-action {
+    border-color: color-mix(in srgb, var(--dc-brand) 42%, var(--dc-line));
+    background: var(--dc-brand-soft);
+    color: var(--dc-brand-ink);
+  }
+
+  .step-picker-chevron {
+    transition: transform var(--dc-motion) var(--dc-ease);
+  }
+
+  .step-picker-trigger.is-open .step-picker-chevron {
+    transform: rotate(180deg);
+  }
+
+  .step-picker-segments {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 6px;
+  }
+
+  .step-picker-segment {
+    flex: 1 1 0;
+    height: 4px;
+    border-radius: var(--dc-radius-pill);
+    background: var(--dc-raised);
+    transition: background-color var(--dc-motion) var(--dc-ease), height var(--dc-motion) var(--dc-ease);
+  }
+
+  .step-picker-segment.is-completed {
+    background: color-mix(in srgb, var(--dc-positive) 48%, var(--dc-raised));
+  }
+
+  .step-picker-segment.is-attention {
+    background: var(--dc-caution);
+  }
+
+  .step-picker-segment.is-current {
+    height: 6px;
+    background: var(--dc-brand-ink);
   }
 
   .step-list {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 6px;
-    scrollbar-width: thin;
+    display: none;
+    gap: 4px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--dc-line);
   }
 
-  .step-list-item {
-    flex: 0 0 auto;
+  .setup-rail.is-mobile-open .step-list {
+    display: grid;
   }
 
   .step-nav-btn {
-    min-height: 44px;
-    padding: 8px 12px;
-    align-items: center;
-  }
-
-  .step-nav-meta {
-    display: none;
+    min-height: 48px;
+    padding: 10px 12px;
   }
 
   .summary-grid,
@@ -1390,6 +1520,9 @@
 @media (prefers-reduced-motion: reduce) {
   .setup-progress-fill,
   .step-nav-btn,
+  .step-picker-action,
+  .step-picker-chevron,
+  .step-picker-segment,
   .modality-option,
   .agenda-select-card {
     transition: none;

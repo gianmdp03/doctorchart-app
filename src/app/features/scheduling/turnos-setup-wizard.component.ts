@@ -7,7 +7,6 @@ import {
   Injector,
   OnInit,
   afterNextRender,
-  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -27,6 +26,7 @@ import {
   lucideCalendarRange,
   lucideCheck,
   lucideCheckCircle2,
+  lucideChevronDown,
   lucideClock,
   lucideContact,
   lucideCopy,
@@ -133,6 +133,7 @@ export const turnosSetupCanDeactivateGuard: CanDeactivateFn<TurnosSetupWizardCom
       lucideCalendarRange,
       lucideCheck,
       lucideCheckCircle2,
+      lucideChevronDown,
       lucideClock,
       lucideContact,
       lucideCopy,
@@ -175,13 +176,14 @@ export class TurnosSetupWizardComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly turnosNav = inject(TurnosNavService);
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly stepHeading = viewChild<ElementRef<HTMLElement>>('stepHeading');
+  private readonly mobileStepTrigger = viewChild<ElementRef<HTMLButtonElement>>('mobileStepTrigger');
   private readonly unsavedModalRef = viewChild<ElementRef<HTMLElement>>('unsavedModal');
   private readonly embeddedSchedule = viewChild(SchedulePageComponent);
   private readonly embeddedPublication = viewChild(PublicationPageComponent);
 
   readonly currentStep = signal<TurnosSetupStepKey>('welcome');
+  readonly mobileStepsOpen = signal(false);
   readonly initialStepResolved = signal(false);
   readonly returnDestination = signal<{ url: string; label: string } | null>(null);
 
@@ -350,13 +352,6 @@ export class TurnosSetupWizardComponent implements OnInit {
   });
 
   constructor() {
-    afterRenderEffect(() => {
-      this.currentStep();
-      const activeBtn = this.host.nativeElement.querySelector<HTMLElement>('.step-nav-btn.is-current');
-      if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
-        activeBtn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
-      }
-    });
     effect(() => {
       const agenda = this.selectedAgenda();
       if (agenda && !this.selectedScheduleClinicId()) {
@@ -479,6 +474,23 @@ export class TurnosSetupWizardComponent implements OnInit {
       this.pendingUnsavedAction.set({ kind: 'route', resolve });
       afterNextRender(() => this.unsavedModalRef()?.nativeElement?.focus(), { injector: this.injector });
     });
+  }
+
+  toggleMobileSteps(): void {
+    this.mobileStepsOpen.update(open => !open);
+  }
+
+  closeMobileSteps(restoreFocus = false): void {
+    if (!this.mobileStepsOpen()) return;
+    this.mobileStepsOpen.set(false);
+    if (restoreFocus) {
+      this.mobileStepTrigger()?.nativeElement.focus();
+    }
+  }
+
+  selectStepFromNav(target: TurnosSetupStepKey): void {
+    this.mobileStepsOpen.set(false);
+    this.goToStep(target);
   }
 
   goToStep(target: TurnosSetupStepKey, force = false): void {
@@ -628,6 +640,7 @@ export class TurnosSetupWizardComponent implements OnInit {
 
   private applyStep(step: TurnosSetupStepKey, replaceUrl: boolean): void {
     if (this.destroyed) return;
+    this.mobileStepsOpen.set(false);
     this.currentStep.set(step);
     this.setup.markStepVisited(step);
     if (step === 'schedules') {
