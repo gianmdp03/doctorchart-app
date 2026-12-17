@@ -195,4 +195,76 @@ describe('Shared calendar for Secretaría', () => {
     expect(component.allowed()).toBe(false);
     expect(component.canBook()).toBe(false);
   });
+
+  it('proactively renews a 60s staff lease before expiry and preserves calendar access after saving a booking', async () => {
+    vi.useFakeTimers();
+    try {
+      const baseMs = Date.parse('2030-01-07T08:00:00Z');
+      vi.setSystemTime(baseMs);
+      const lease = (offsetSeconds: number) => ({
+        serverNow: new Date(Date.now()).toISOString(),
+        items: [{...assignment, validUntil: new Date(Date.now() + offsetSeconds * 1000).toISOString()}],
+      });
+      api.assignments
+        .mockResolvedValueOnce(lease(60))
+        .mockResolvedValueOnce(lease(60));
+
+      const fixture = TestBed.createComponent(CalendarPageComponent);
+      fixture.detectChanges();
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+
+      expect(component.allowed()).toBe(true);
+      expect(api.assignments).toHaveBeenCalledTimes(1);
+
+      // Advance 46s: proactive renewal fires at 45s (15s before 60s expiry) and refreshes validUntil.
+      await vi.advanceTimersByTimeAsync(46_000);
+      fixture.detectChanges();
+      expect(api.assignments.mock.calls.length).toBeGreaterThanOrEqual(2);
+      expect(component.allowed()).toBe(true);
+
+      // Advance past the original 60s boundary (total 65s): calendar remains accessible, never showing the permission error.
+      await vi.advanceTimersByTimeAsync(19_000);
+      fixture.detectChanges();
+      expect(component.allowed()).toBe(true);
+      expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Acceso a la agenda no disponible');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps calendar usable under bounded grace on transient reload errors after saving, and revokes on 403', async () => {
+    vi.useFakeTimers();
+    try {
+      const baseMs = Date.parse('2030-01-07T08:00:00Z');
+      vi.setSystemTime(baseMs);
+      api.assignments.mockResolvedValueOnce({
+        serverNow: new Date(baseMs).toISOString(),
+        items: [{...assignment, validUntil: new Date(baseMs + 5_000).toISOString()}],
+      });
+      const fixture = TestBed.createComponent(CalendarPageComponent);
+      fixture.detectChanges();
+      await vi.advanceTimersByTimeAsync(0);
+      const component = fixture.componentInstance;
+      expect(component.allowed()).toBe(true);
+
+      // Simulate reload right after saving hitting a transient 503 while lease is about to expire.
+      api.assignments.mockRejectedValueOnce({status: 503, error: {code: 'ENTITLEMENTS_UNAVAILABLE'}});
+      await component.load();
+      await vi.advanceTimersByTimeAsync(6_000);
+      fixture.detectChanges();
+      expect(component.allowed()).toBe(true);
+      expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Acceso a la agenda no disponible');
+
+      // Explicit 403 revocation must drop access immediately (no grace).
+      api.assignments.mockRejectedValueOnce({status: 403, error: {code: 'SECRETARY_MANAGEMENT_DISABLED'}});
+      await component.load();
+      fixture.detectChanges();
+      expect(component.allowed()).toBe(false);
+      expect(component.error()).toContain('cobertura del profesional');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

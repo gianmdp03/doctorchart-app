@@ -1,6 +1,13 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ServerClockService } from '../../core/services/server-clock.service';
+import {
+  CAPABILITY_GRACE_EXTENSION_MS,
+  CAPABILITY_RENEWAL_LEAD_MS,
+  MAX_SILENT_CAPABILITY_RETRIES,
+  capabilityRetryDelayMs,
+  computeProactiveRenewalDelayMs,
+} from '../clinics/capability-resilience';
 import {
   Assignment,
   StaffDoctorAssignment,
@@ -17,6 +24,7 @@ export class StaffPortalService {
   readonly api = inject(StaffService);
   private readonly router = inject(Router);
   private readonly serverClock = inject(ServerClockService, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly doctors = signal<StaffDoctorAssignment[]>([]);
   readonly assignments = signal<Assignment[]>([]);
@@ -38,6 +46,40 @@ export class StaffPortalService {
   private readonly lastSpecialtyByDoctor = new Map<string, number>();
   private preferredDoctorId: string | null = null;
   private inFlight: Promise<void> | null = null;
+  private inFlightForeground = false;
+  private renewalTimer: ReturnType<typeof setTimeout> | null = null;
+  private expiryTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryCount = 0;
+  private epoch = 0;
+  private readonly onResume = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    if (!this.loaded()) return;
+    if (typeof this.api.session === 'function' && !this.api.session()) return;
+    if (this.retryCount > 0 || this.isNearLeaseExpiry()) {
+      void this.load(true);
+    }
+  };
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', this.onResume);
+      window.addEventListener('focus', this.onResume);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onResume);
+    }
+    this.destroyRef.onDestroy(() => {
+      this.epoch++;
+      this.clearLeaseTimers();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', this.onResume);
+        window.removeEventListener('focus', this.onResume);
+      }
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', this.onResume);
+      }
+    });
+  }
 
   readonly doctorOptions = computed(() => {
     const list = this.doctors();
@@ -77,8 +119,113 @@ export class StaffPortalService {
     return `${item.ownerId}|${item.clinicId}`;
   }
 
+  private serverNow(clientNow = Date.now()): number {
+    return clientNow - this.serverClockOffsetMs();
+  }
+
+  private clearLeaseTimers(): void {
+    if (this.renewalTimer) {
+      clearTimeout(this.renewalTimer);
+      this.renewalTimer = null;
+    }
+    if (this.expiryTimer) {
+      clearTimeout(this.expiryTimer);
+      this.expiryTimer = null;
+    }
+  }
+
+  private scheduleRenewal(delayMs: number, epoch: number): void {
+    if (this.renewalTimer) clearTimeout(this.renewalTimer);
+    this.renewalTimer = setTimeout(() => {
+      this.renewalTimer = null;
+      if (epoch !== this.epoch) return;
+      void this.load(true);
+    }, delayMs);
+  }
+
+  private earliestValidUntilMs(): number | null {
+    let earliest: number | null = null;
+    const inspect = (iso: string | null | undefined) => {
+      if (typeof iso !== 'string' || !iso.trim()) return;
+      const ms = Date.parse(iso);
+      if (!Number.isFinite(ms)) return;
+      if (earliest === null || ms < earliest) earliest = ms;
+    };
+    for (const doc of this.doctors()) inspect(doc.validUntil);
+    for (const item of this.assignments()) inspect(item.validUntil);
+    return earliest;
+  }
+
+  private isNearLeaseExpiry(now = this.serverNow()): boolean {
+    const earliest = this.earliestValidUntilMs();
+    return earliest !== null && earliest - now <= CAPABILITY_RENEWAL_LEAD_MS;
+  }
+
+  private extendLeaseGrace(now = this.serverNow()): void {
+    const threshold = now + 5_000;
+    const graceIso = new Date(now + CAPABILITY_GRACE_EXTENSION_MS).toISOString();
+    const shouldExtend = (iso: string | null | undefined) => {
+      if (typeof iso !== 'string' || !iso.trim()) return false;
+      const ms = Date.parse(iso);
+      return Number.isFinite(ms) && ms <= threshold;
+    };
+    this.doctors.update(list =>
+      list.some(doc => shouldExtend(doc.validUntil))
+        ? list.map(doc => (shouldExtend(doc.validUntil) ? { ...doc, validUntil: graceIso } : doc))
+        : list,
+    );
+    this.assignments.update(list =>
+      list.some(item => shouldExtend(item.validUntil))
+        ? list.map(item => (shouldExtend(item.validUntil) ? { ...item, validUntil: graceIso } : item))
+        : list,
+    );
+  }
+
+  private scheduleLeaseTimers(epoch: number): void {
+    this.clearLeaseTimers();
+    const earliest = this.earliestValidUntilMs();
+    if (earliest === null) {
+      this.retryCount = 0;
+      return;
+    }
+    const now = this.serverNow();
+    const remaining = earliest - now;
+    if (remaining <= 0) {
+      if (this.retryCount < MAX_SILENT_CAPABILITY_RETRIES) {
+        this.retryCount += 1;
+        this.extendLeaseGrace(now);
+        this.scheduleRenewal(capabilityRetryDelayMs(this.retryCount), epoch);
+      }
+      return;
+    }
+    this.retryCount = 0;
+    const proactive = computeProactiveRenewalDelayMs(new Date(earliest).toISOString(), now);
+    if (proactive !== null) {
+      this.scheduleRenewal(proactive, epoch);
+    }
+    this.expiryTimer = setTimeout(() => {
+      this.expiryTimer = null;
+      if (epoch !== this.epoch) return;
+      if (
+        this.retryCount < MAX_SILENT_CAPABILITY_RETRIES &&
+        (this.doctors().length > 0 || this.assignments().length > 0)
+      ) {
+        this.retryCount += 1;
+        this.extendLeaseGrace();
+        if (!this.inFlight && !this.renewalTimer) {
+          void this.load(true);
+        }
+      }
+    }, Math.min(remaining + 5, 2_147_483_647));
+  }
+
   load(background = false): Promise<void> {
-    if (this.inFlight) return this.inFlight;
+    if (this.inFlight) {
+      if (!background) this.inFlightForeground = true;
+      return this.inFlight;
+    }
+    const epoch = this.epoch;
+    this.inFlightForeground = !background;
     if (!background) {
       this.loading.set(true);
       this.error.set('');
@@ -86,6 +233,7 @@ export class StaffPortalService {
     const run = this.api
       .assignments()
       .then(res => {
+        if (epoch !== this.epoch) return;
         const clientNow = Date.now();
         const serverNowMs = res.serverNow ? Date.parse(res.serverNow) : Number.NaN;
         this.serverClockOffsetMs.set(Number.isFinite(serverNowMs) ? clientNow - serverNowMs : 0);
@@ -100,14 +248,33 @@ export class StaffPortalService {
         this.loaded.set(true);
         this.error.set('');
         this.reconcileSelection();
+        this.scheduleLeaseTimers(epoch);
       })
       .catch(err => {
+        if (epoch !== this.epoch) return;
         const status = (err as { status?: number })?.status ?? 0;
         if (status === 401) {
           this.invalidateSession();
           return;
         }
-        if (!background) {
+        if (status === 403) {
+          this.clearLeaseTimers();
+          this.retryCount = 0;
+          this.doctors.set([]);
+          this.assignments.set([]);
+          this.reconcileSelection();
+          this.error.set(staffError(err));
+          return;
+        }
+        const hadActive = this.doctors().length > 0 || this.assignments().length > 0;
+        if (hadActive && this.retryCount < MAX_SILENT_CAPABILITY_RETRIES) {
+          this.retryCount += 1;
+          this.extendLeaseGrace();
+          this.clearLeaseTimers();
+          this.scheduleRenewal(capabilityRetryDelayMs(this.retryCount), epoch);
+          return;
+        }
+        if (this.inFlightForeground || !hadActive) {
           this.error.set(staffError(err));
         }
       })
@@ -115,7 +282,10 @@ export class StaffPortalService {
         if (!background) {
           this.loading.set(false);
         }
-        if (this.inFlight === run) this.inFlight = null;
+        if (this.inFlight === run) {
+          this.inFlight = null;
+          this.inFlightForeground = false;
+        }
       });
     this.inFlight = run;
     return run;
@@ -299,6 +469,11 @@ export class StaffPortalService {
   }
 
   reset(): void {
+    this.epoch++;
+    this.clearLeaseTimers();
+    this.retryCount = 0;
+    this.inFlight = null;
+    this.inFlightForeground = false;
     this.doctors.set([]);
     this.assignments.set([]);
     this.unavailable.set([]);

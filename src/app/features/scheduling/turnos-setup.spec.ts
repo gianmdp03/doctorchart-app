@@ -896,4 +896,46 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
     expect(comp.scheduleDirty()).toBe(false);
     confirmSpy.mockRestore();
   });
+
+  it('proactively renews setup capabilities before a 60s lease expires', async () => {
+    vi.useFakeTimers();
+    try {
+      const baseMs = Date.parse('2030-01-07T10:00:00Z');
+      vi.setSystemTime(baseMs);
+      const makeCaps = () => ({
+        ...VERIFIED_CAPS,
+        serverNow: new Date(Date.now()).toISOString(),
+        entitlements: {
+          ...VERIFIED_CAPS.entitlements,
+          validUntil: new Date(Date.now() + 60_000).toISOString(),
+        },
+      });
+      const getCapabilities = vi.fn(() => of(makeCaps()));
+      setupModule({
+        clinics: [IN_PERSON_CLINIC],
+        capabilities: makeCaps(),
+      });
+      TestBed.overrideProvider(ClinicsService, {
+        useValue: {
+          listClinics: () => of({ items: [IN_PERSON_CLINIC], page: 0, size: 100, totalElements: 1 }),
+          getCapabilities,
+          listTeleconsultations: () => of([]),
+          setTeleconsultation: vi.fn(),
+        },
+      });
+      await TestBed.compileComponents();
+
+      const setup = TestBed.inject(TurnosSetupService);
+      await setup.load(true);
+      expect(getCapabilities).toHaveBeenCalledTimes(1);
+
+      // Advance past 60s: proactive renewal at 45s should have refreshed validUntil.
+      await vi.advanceTimersByTimeAsync(65_000);
+      expect(getCapabilities.mock.calls.length).toBeGreaterThanOrEqual(2);
+      const validUntil = Date.parse(setup.capabilities()?.entitlements.validUntil ?? '');
+      expect(validUntil).toBeGreaterThan(Date.now());
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

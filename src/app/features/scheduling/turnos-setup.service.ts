@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Injectable, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
@@ -18,8 +18,20 @@ import {
   Clinic,
   ClinicCapabilities,
   TeleconsultationSetting,
+  invalidateCapabilitiesForError,
+  isCapabilityVerified,
+  normalizeCapabilities,
   parseClinicHttpError,
 } from '../clinics/clinics.models';
+import {
+  MAX_SILENT_CAPABILITY_RETRIES,
+  canKeepVerifiedGrace,
+  capabilityRetryDelayMs,
+  computeProactiveRenewalDelayMs,
+  extendVerifiedGrace,
+  isAuthOrDenialCapabilityError,
+  isExplicitCapabilityDenial,
+} from '../clinics/capability-resilience';
 import { ClinicsService } from '../clinics/clinics.service';
 import { ClinicSchedule } from '../schedules/schedules.models';
 import { SchedulesService } from '../schedules/schedules.service';
@@ -49,6 +61,7 @@ export class TurnosSetupService {
   private readonly http = inject(HttpClient, { optional: true });
   private readonly storage = inject(BrowserUiStorageService, { optional: true });
   private readonly serverClock = inject(ServerClockService, { optional: true });
+  private readonly destroyRef = inject(DestroyRef);
 
   private get schedulesApi(): SchedulesService | null {
     try {
@@ -67,8 +80,22 @@ export class TurnosSetupService {
   }
 
   private generation = 0;
-  private owner: string | null = null;
+  private capEpoch = 0;
+  private owner: string | null = this.auth?.currentUser?.()?.id ?? null;
   private inflightLoad: Promise<void> | null = null;
+  private capRenewalTimer: ReturnType<typeof setTimeout> | null = null;
+  private capExpiryTimer: ReturnType<typeof setTimeout> | null = null;
+  private capRetryCount = 0;
+  private capRenewalInFlight = false;
+  private readonly onCapabilitiesResume = () => {
+    const owner = this.auth?.currentUser?.()?.id ?? null;
+    if (!owner || !this.loaded()) return;
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+    const now = this.serverClock?.now() ?? Date.now();
+    if (this.capRetryCount > 0 || !isCapabilityVerified(this.capabilities(), now)) {
+      void this.retryCapabilities(0);
+    }
+  };
 
   readonly clinics = signal<Clinic[]>([]);
   readonly capabilities = signal<ClinicCapabilities | null>(null);
@@ -125,6 +152,125 @@ export class TurnosSetupService {
       this.owner = nextOwner;
       untracked(() => this.reset());
     });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', this.onCapabilitiesResume);
+      window.addEventListener('focus', this.onCapabilitiesResume);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.onCapabilitiesResume);
+    }
+    this.destroyRef.onDestroy(() => {
+      this.generation += 1;
+      this.capEpoch += 1;
+      this.clearCapTimers();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('online', this.onCapabilitiesResume);
+        window.removeEventListener('focus', this.onCapabilitiesResume);
+      }
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', this.onCapabilitiesResume);
+      }
+    });
+  }
+
+  private clearCapTimers(): void {
+    if (this.capRenewalTimer) {
+      clearTimeout(this.capRenewalTimer);
+      this.capRenewalTimer = null;
+    }
+    if (this.capExpiryTimer) {
+      clearTimeout(this.capExpiryTimer);
+      this.capExpiryTimer = null;
+    }
+  }
+
+  private scheduleCapRenewal(delayMs: number, attempt = 0): void {
+    if (this.capRenewalTimer) clearTimeout(this.capRenewalTimer);
+    this.capRenewalTimer = setTimeout(() => {
+      this.capRenewalTimer = null;
+      void this.retryCapabilities(attempt);
+    }, delayMs);
+  }
+
+  private applyCapabilities(caps: ClinicCapabilities | null, preserveRetryCount = false): void {
+    this.clearCapTimers();
+    if (!preserveRetryCount) this.capRetryCount = 0;
+    this.serverClock?.syncFromIso(caps?.serverNow);
+    this.capabilities.set(caps);
+    const now = this.serverClock?.now() ?? Date.now();
+    if (caps?.entitlements.status === 'VERIFIED') {
+      const proactive = computeProactiveRenewalDelayMs(caps.entitlements.validUntil, now);
+      if (proactive !== null) this.scheduleCapRenewal(proactive, this.capRetryCount);
+      const remaining = Date.parse(caps.entitlements.validUntil ?? '') - now;
+      if (remaining > 0) {
+        this.capExpiryTimer = setTimeout(() => {
+          this.capExpiryTimer = null;
+          const current = this.capabilities();
+          if (this.capRetryCount < MAX_SILENT_CAPABILITY_RETRIES && canKeepVerifiedGrace(current, this.auth)) {
+            this.capabilities.set(extendVerifiedGrace(current, this.serverClock?.now() ?? Date.now()));
+          }
+          if (!this.capRenewalTimer && !this.capRenewalInFlight) {
+            void this.retryCapabilities(this.capRetryCount);
+          }
+        }, Math.min(remaining + 5, 2_147_483_647));
+      }
+    } else if (
+      caps?.entitlements.status === 'UNAVAILABLE' &&
+      this.capRetryCount < MAX_SILENT_CAPABILITY_RETRIES
+    ) {
+      this.scheduleCapRenewal(capabilityRetryDelayMs(this.capRetryCount + 1), this.capRetryCount);
+    }
+  }
+
+  async retryCapabilities(attempt = 0): Promise<void> {
+    if (!this.clinicsApi || typeof this.clinicsApi.getCapabilities !== 'function') return;
+    const epoch = ++this.capEpoch;
+    const owner = this.auth?.currentUser?.()?.id ?? null;
+    if (!owner) return;
+    const currentOwner = () => (this.auth?.currentUser?.()?.id ?? null) === owner;
+    const previous = this.capabilities();
+    this.capRenewalInFlight = true;
+    try {
+      const raw = await firstValueFrom(this.clinicsApi.getCapabilities());
+      if (epoch !== this.capEpoch || !currentOwner()) return;
+      if (isExplicitCapabilityDenial(raw)) {
+        this.capRetryCount = 0;
+        this.applyCapabilities({ ...raw, entitlements: { ...raw.entitlements, status: 'DENIED', clinicManagement: false } });
+        return;
+      }
+      this.serverClock?.syncFromIso(raw?.serverNow);
+      const now = this.serverClock?.now() ?? Date.now();
+      const caps = normalizeCapabilities(raw, now);
+      if (caps.entitlements.status !== 'UNAVAILABLE') {
+        this.capRetryCount = 0;
+        this.applyCapabilities(caps);
+        return;
+      }
+    } catch (error) {
+      if (epoch !== this.capEpoch || !currentOwner()) return;
+      if (isAuthOrDenialCapabilityError(error)) {
+        const parsed = parseClinicHttpError(error, '');
+        this.capRetryCount = 0;
+        this.applyCapabilities(invalidateCapabilitiesForError(previous, parsed));
+        return;
+      }
+    } finally {
+      if (epoch === this.capEpoch) this.capRenewalInFlight = false;
+    }
+    if (epoch !== this.capEpoch || !currentOwner()) return;
+    const nextAttempt = attempt + 1;
+    this.capRetryCount = nextAttempt;
+    if (nextAttempt <= MAX_SILENT_CAPABILITY_RETRIES) {
+      if (canKeepVerifiedGrace(previous, this.auth)) {
+        const now = this.serverClock?.now() ?? Date.now();
+        if (!isCapabilityVerified(previous, now)) {
+          this.capabilities.set(extendVerifiedGrace(previous, now));
+        }
+      }
+      this.scheduleCapRenewal(capabilityRetryDelayMs(nextAttempt), nextAttempt);
+      return;
+    }
+    this.applyCapabilities(null, true);
   }
 
   private workspaceScopeKey(): string {
@@ -138,6 +284,10 @@ export class TurnosSetupService {
 
   reset(): void {
     this.generation += 1;
+    this.capEpoch += 1;
+    this.clearCapTimers();
+    this.capRetryCount = 0;
+    this.capRenewalInFlight = false;
     this.inflightLoad = null;
     this.clinics.set([]);
     this.capabilities.set(null);
@@ -214,8 +364,7 @@ export class TurnosSetupService {
         if (!this.current(generation, owner)) return;
 
         if (capsRes.status === 'fulfilled') {
-          this.serverClock?.syncFromIso(capsRes.value?.serverNow);
-          this.capabilities.set(capsRes.value);
+          this.applyCapabilities(capsRes.value);
         }
 
         if (teleRes.status === 'fulfilled') {
@@ -358,8 +507,7 @@ export class TurnosSetupService {
     ]);
     if (!this.current(generation, owner)) return;
     if (capsRes.status === 'fulfilled') {
-      this.serverClock?.syncFromIso(capsRes.value?.serverNow);
-      this.capabilities.set(capsRes.value);
+      this.applyCapabilities(capsRes.value);
     }
     if (teleRes.status === 'fulfilled') this.teleconsultations.set(teleRes.value);
     if (clinicsRes.status === 'fulfilled') {

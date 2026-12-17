@@ -527,6 +527,15 @@ export class CalendarPageComponent {
         }
         if (combined !== lastKey) {
           lastKey = combined;
+          if (!doctor && !key) {
+            this.close();
+            this.clinics.set([]);
+            this.days.set([]);
+            if (this.staff!.portal.error()) {
+              this.error.set(this.staff!.portal.error());
+            }
+            return;
+          }
           this.reloadStaffSelection();
         }
       });
@@ -1011,6 +1020,9 @@ export class CalendarPageComponent {
       if (!current()) return;
       const selected = staff.assignment();
       if (!selected || !this.allowed()) {
+        if (staff.portal.error()) {
+          this.error.set(staff.portal.error());
+        }
         this.clinics.set([]);
         this.days.set([]);
         this.close();
