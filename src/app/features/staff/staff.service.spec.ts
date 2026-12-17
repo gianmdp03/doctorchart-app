@@ -36,4 +36,16 @@ describe('M7 local staff transport with real interceptors',()=>{
   req.flush(null,{status:204,statusText:'No Content'});
   await reset;
  });
+ it('accepts a pending invitation using cookie session and CSRF token', async () => {
+  const api = TestBed.inject(StaffService), http = TestBed.inject(HttpTestingController);
+  api.session.set({email:'s@example.invalid',name:'Name',csrfToken:'synthetic-csrf',expiresAt:'2030-01-01T00:00:00Z'});
+  const pending = api.acceptPendingInvitation('30eec36a-8c72-4abc-baa1-a91eecdbd001');
+  const req = http.expectOne(r => r.url.endsWith('/staff/invitations/30eec36a-8c72-4abc-baa1-a91eecdbd001/accept'));
+  expect(req.request.method).toBe('POST');
+  expect(req.request.withCredentials).toBe(true);
+  expect(req.request.headers.get('X-CSRF-Token')).toBe('synthetic-csrf');
+  expect(req.request.headers.has('Authorization')).toBe(false);
+  req.flush({accessId:'30eec36a-8c72-4abc-baa1-a91eecdbd001',ownerId:'doctor-2',doctorName:'Dra. Prieto'});
+  await expect(pending).resolves.toMatchObject({ownerId:'doctor-2',doctorName:'Dra. Prieto'});
+ });
 });

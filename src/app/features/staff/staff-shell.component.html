@@ -35,7 +35,12 @@
     @if (!isCollapsed() || narrowViewport) {
       <div class="sidebar-switchers">
         <div class="context-switch">
-          <span id="staff-doctor-label">Médico activo</span>
+          <div class="context-switch-header">
+            <span id="staff-doctor-label">Médico activo</span>
+            @if (doctorSelectOptions().length > 1) {
+              <span class="context-count-pill">{{ doctorSelectOptions().length }} profesionales</span>
+            }
+          </div>
           <mat-select
             aria-labelledby="staff-doctor-label"
             panelClass="sidebar-specialty-panel"
@@ -188,16 +193,46 @@
         </div>
       }
 
-      @if (portal.loaded() && !portal.doctors().length && portal.unavailable().length) {
+      @if (portal.loaded() && portal.pendingInvitations().length) {
+        @for (inv of portal.pendingInvitations(); track inv.accessId) {
+          <div class="staff-banner staff-banner--invite" role="status">
+            <div class="staff-banner-copy">
+              <strong>Nueva invitación de {{ formatDoctorName(inv.doctorName) }}</strong>
+              <p>
+                Te invitaron a sumarte a su secretaría con esta misma cuenta.
+                @if (pendingScopeSummary(inv); as scope) {
+                  <span>{{ scope }}</span>
+                }
+              </p>
+            </div>
+            <button
+              type="button"
+              class="staff-banner-primary"
+              (click)="acceptPendingInvitation(inv)"
+              [disabled]="portal.busy() || portal.acceptingInvitationId() !== null"
+            >
+              {{ portal.acceptingInvitationId() === inv.accessId ? 'Aceptando…' : 'Aceptar acceso' }}
+            </button>
+          </div>
+        }
+      }
+
+      @if (portal.loaded() && portal.unavailable().length) {
         <div class="staff-banner staff-banner--warning" role="status">
-          <div>
-            <strong>Acceso de secretaría pausado por cobertura</strong>
+          <div class="staff-banner-copy">
+            <strong>
+              {{
+                portal.doctors().length
+                  ? 'Hay un profesional con acceso pausado'
+                  : 'Acceso de secretaría pausado por cobertura'
+              }}
+            </strong>
             <p>
-              La cobertura actual de
+              Por el momento no está disponible el acceso de
               @for (u of portal.unavailable(); track u.ownerId; let last = $last) {
-                <strong>{{ u.doctorName }}</strong>@if (!last) {, }
+                <strong>{{ formatDoctorName(u.doctorName) }}</strong>@if (!last) {, }
               }
-              no tiene habilitada la gestión de secretaría. Consultá con el profesional para restablecer el acceso.
+              por cobertura o verificación comercial. Consultá con el profesional o volvé a verificar.
             </p>
           </div>
           <button type="button" (click)="portal.load()">Verificar nuevamente</button>

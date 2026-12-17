@@ -4,6 +4,7 @@ import { ServerClockService } from '../../core/services/server-clock.service';
 import {
   Assignment,
   StaffDoctorAssignment,
+  StaffPendingInvitation,
   StaffPermission,
   StaffService,
   StaffSpecialtyAssignment,
@@ -20,6 +21,8 @@ export class StaffPortalService {
   readonly doctors = signal<StaffDoctorAssignment[]>([]);
   readonly assignments = signal<Assignment[]>([]);
   readonly unavailable = signal<StaffUnavailableDoctor[]>([]);
+  readonly pendingInvitations = signal<StaffPendingInvitation[]>([]);
+  readonly acceptingInvitationId = signal<string | null>(null);
   readonly loading = signal(false);
   readonly loaded = signal(false);
   readonly error = signal('');
@@ -33,6 +36,7 @@ export class StaffPortalService {
   private readonly serverClockOffsetMs = signal(0);
   private readonly lastClinicByDoctor = new Map<string, string>();
   private readonly lastSpecialtyByDoctor = new Map<string, number>();
+  private preferredDoctorId: string | null = null;
   private inFlight: Promise<void> | null = null;
 
   readonly doctorOptions = computed(() => {
@@ -92,6 +96,7 @@ export class StaffPortalService {
         this.doctors.set(doctors);
         this.assignments.set(res.items ?? []);
         this.unavailable.set(res.unavailable ?? []);
+        this.pendingInvitations.set(res.pendingInvitations ?? []);
         this.loaded.set(true);
         this.error.set('');
         this.reconcileSelection();
@@ -148,6 +153,37 @@ export class StaffPortalService {
     return [...grouped.values()];
   }
 
+  setPreferredDoctor(ownerId: string | null | undefined): void {
+    this.preferredDoctorId = ownerId?.trim() || null;
+  }
+
+  async acceptInvitation(accessId: string): Promise<{ accessId: string; ownerId: string; doctorName: string } | null> {
+    if (!accessId || this.acceptingInvitationId() || this.busy()) return null;
+    this.acceptingInvitationId.set(accessId);
+    this.error.set('');
+    try {
+      const accepted = await this.api.acceptPendingInvitation(accessId);
+      this.setPreferredDoctor(accepted.ownerId);
+      await this.load();
+      return accepted;
+    } catch (err) {
+      const status = (err as { status?: number })?.status ?? 0;
+      if (status === 401) {
+        this.invalidateSession();
+        return null;
+      }
+      this.error.set(
+        status === 404
+          ? 'La invitación venció, fue revocada o ya fue aceptada. Pedile al profesional un nuevo enlace.'
+          : staffError(err),
+      );
+      void this.load(true);
+      return null;
+    } finally {
+      this.acceptingInvitationId.set(null);
+    }
+  }
+
   private reconcileSelection(): void {
     const docs = this.doctors();
     if (!docs.length) {
@@ -155,6 +191,14 @@ export class StaffPortalService {
       this.selectedClinicKey.set('');
       this.selectedSpecialtyId.set(null);
       return;
+    }
+    if (this.preferredDoctorId) {
+      const preferred = docs.find(d => d.ownerId === this.preferredDoctorId);
+      this.preferredDoctorId = null;
+      if (preferred) {
+        this.selectDoctor(preferred.ownerId);
+        return;
+      }
     }
     const currentDoctor = docs.find(d => d.ownerId === this.doctorId());
     if (!currentDoctor) {
@@ -258,6 +302,8 @@ export class StaffPortalService {
     this.doctors.set([]);
     this.assignments.set([]);
     this.unavailable.set([]);
+    this.pendingInvitations.set([]);
+    this.acceptingInvitationId.set(null);
     this.loaded.set(false);
     this.error.set('');
     this.doctorId.set('');
@@ -266,6 +312,7 @@ export class StaffPortalService {
     this.serverClockOffsetMs.set(0);
     this.lastClinicByDoctor.clear();
     this.lastSpecialtyByDoctor.clear();
+    this.preferredDoctorId = null;
   }
 
   invalidateSession(): void {

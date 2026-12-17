@@ -13,9 +13,11 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 import { AccessibilityService } from '../../core/services/accessibility.service';
+import { InteractionStatusService } from '../../core/services/interaction-status.service';
 import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
 import { StaffAccountComponent } from './staff-account.component';
 import { StaffPortalService } from './staff-portal.service';
+import type { StaffPendingInvitation } from './staff.service';
 
 @Component({
   selector: 'app-staff-shell',
@@ -47,6 +49,7 @@ import { StaffPortalService } from './staff-portal.service';
 export class StaffShellComponent implements OnInit {
   readonly portal = inject(StaffPortalService);
   readonly accessibilityService = inject(AccessibilityService);
+  private readonly interaction = inject(InteractionStatusService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -176,6 +179,32 @@ export class StaffShellComponent implements OnInit {
     if (/^\/staff\/patients\/\d+/.test(url)) {
       void this.router.navigateByUrl(this.showPatientsTab() ? '/staff/patients' : this.portal.firstAllowedRoute());
     }
+  }
+
+  async acceptPendingInvitation(invitation: StaffPendingInvitation): Promise<void> {
+    const accepted = await this.portal.acceptInvitation(invitation.accessId);
+    if (!accepted) return;
+    const doctor = this.formatDisplayName(accepted.doctorName || invitation.doctorName || 'el profesional');
+    this.interaction.notifySuccess(`Sumaste el acceso de ${doctor} a tu cuenta.`);
+    const url = this.router.url.split(/[?#]/)[0];
+    if (url.startsWith('/staff/patients/') && url !== '/staff/patients/new') {
+      void this.router.navigateByUrl(this.portal.firstAllowedRoute());
+    }
+  }
+
+  pendingScopeSummary(invitation: StaffPendingInvitation): string {
+    const parts: string[] = [];
+    if (invitation.agendas?.length) {
+      parts.push(`Agenda: ${invitation.agendas.join(', ')}`);
+    }
+    if (invitation.specialties?.length) {
+      parts.push(`Especialidad: ${invitation.specialties.join(', ')}`);
+    }
+    return parts.join(' · ');
+  }
+
+  formatDoctorName(name: string): string {
+    return this.formatDisplayName(name);
   }
 
   private formatDisplayName(name: string): string {

@@ -107,10 +107,30 @@
   min-width: 0;
 }
 
-.context-switch > span {
+.context-switch > span,
+.context-switch-header > span:first-child {
   color: var(--dc-text-secondary);
   font-size: 0.72rem;
   font-weight: 500;
+}
+
+.context-switch-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.context-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--dc-radius-pill);
+  background: var(--dc-brand-soft);
+  color: var(--dc-brand-ink);
+  font-size: 0.68rem;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .context-switch mat-select {
@@ -401,10 +421,28 @@
   background: var(--dc-caution-soft);
 }
 
-.staff-banner--warning p {
+.staff-banner--invite {
+  border-color: color-mix(in srgb, var(--dc-brand) 38%, var(--dc-line));
+  background: var(--dc-brand-soft);
+}
+
+.staff-banner-copy {
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.staff-banner--warning p,
+.staff-banner--invite p {
   margin: 4px 0 0;
   color: var(--dc-text-secondary);
   font-size: 0.875rem;
+}
+
+.staff-banner--invite p > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--dc-text);
+  font-weight: 500;
 }
 
 .staff-banner button {
@@ -420,8 +458,23 @@
   cursor: pointer;
 }
 
-.staff-banner button:hover {
+.staff-banner button:hover:not(:disabled) {
   background: var(--dc-subtle);
+}
+
+.staff-banner button.staff-banner-primary {
+  border-color: var(--dc-brand);
+  background: var(--dc-brand);
+  color: #ffffff;
+}
+
+.staff-banner button.staff-banner-primary:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.staff-banner button:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 :where(a, button, mat-select):focus-visible {

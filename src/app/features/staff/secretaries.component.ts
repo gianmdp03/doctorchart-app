@@ -563,7 +563,7 @@ export class SecretariesComponent {
       invite.phone.replace(/\D/g, '') +
       '?text=' +
       encodeURIComponent(
-        'Te invito a trabajar como secretaría en DoctorChart. Abrí este enlace privado y creá tu acceso (vence en 6 horas): ' +
+        'Te invito a trabajar como secretaría en DoctorChart. Abrí este enlace privado para activar o sumar tu acceso (vence en 6 horas): ' +
           invite.url,
       )
     );

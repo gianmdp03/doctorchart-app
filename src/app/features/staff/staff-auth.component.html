@@ -25,8 +25,14 @@
           @if (!emailRecoveryEnabled) {
             <p class="intro">La recuperación por correo no está disponible en este momento.</p>
           } @else if (recoveryStep() === 'done') {
-            <p class="intro">Ya podés ingresar a Secretaría con tu contraseña nueva.</p>
-            <a class="primary recovery-done" routerLink="/staff/login">Ir al ingreso <ng-icon name="lucideArrowRight" aria-hidden="true" /></a>
+            @if (hasPendingInvite()) {
+              <p class="intro">Ya podés aceptar tu invitación pendiente con tu contraseña nueva.</p>
+              <a class="primary recovery-done" routerLink="/staff/activate">Continuar con la invitación <ng-icon name="lucideArrowRight" aria-hidden="true" /></a>
+              <nav class="access-links" aria-label="Ayuda de acceso"><a routerLink="/staff/login">Ir al ingreso habitual</a></nav>
+            } @else {
+              <p class="intro">Ya podés ingresar a Secretaría con tu contraseña nueva.</p>
+              <a class="primary recovery-done" routerLink="/staff/login">Ir al ingreso <ng-icon name="lucideArrowRight" aria-hidden="true" /></a>
+            }
           } @else {
             <ol class="recovery-steps" aria-label="Pasos para recuperar el acceso">
               @for (step of recoverySteps; track step; let idx = $index) {

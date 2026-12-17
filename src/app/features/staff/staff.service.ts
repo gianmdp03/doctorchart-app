@@ -28,6 +28,7 @@ export interface StaffSession {
   name: string;
   csrfToken: string;
   expiresAt: string;
+  ownerId?: string;
 }
 
 export interface Assignment {
@@ -72,11 +73,21 @@ export interface StaffUnavailableDoctor {
   reason: string;
 }
 
+export interface StaffPendingInvitation {
+  accessId: string;
+  ownerId: string;
+  doctorName: string;
+  expiresAt: string;
+  agendas: string[];
+  specialties: string[];
+}
+
 export interface StaffAssignmentsResponse {
   serverNow?: string;
   items: Assignment[];
   doctors?: StaffDoctorAssignment[];
   unavailable?: StaffUnavailableDoctor[];
+  pendingInvitations?: StaffPendingInvitation[];
 }
 
 export interface StaffAccess {
@@ -212,6 +223,16 @@ export class StaffService {
 
   assignments() {
     return firstValueFrom(this.http.get<StaffAssignmentsResponse>(this.base + '/assignments', this.options()));
+  }
+
+  acceptPendingInvitation(accessId: string) {
+    return firstValueFrom(
+      this.http.post<{ accessId: string; ownerId: string; doctorName: string }>(
+        `${this.base}/invitations/${encodeURIComponent(accessId)}/accept`,
+        {},
+        this.options(true),
+      ),
+    );
   }
 
   availability(a: Assignment, from: string, days: number) {

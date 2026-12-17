@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { lucideKeyRound, lucideLogOut, lucideUserRound } from '@ng-icons/lucide';
 import { StaffService, staffError } from './staff.service';
+import { StaffPortalService } from './staff-portal.service';
 
 @Component({
   selector: 'app-staff-account',
@@ -15,6 +16,7 @@ import { StaffService, staffError } from './staff.service';
 })
 export class StaffAccountComponent {
   private readonly api = inject(StaffService);
+  private readonly portal = inject(StaffPortalService);
   private readonly router = inject(Router);
   readonly session = this.api.session;
   readonly locked = input(false);
@@ -55,6 +57,7 @@ export class StaffAccountComponent {
     this.logoutError.set('');
     try {
       await this.api.logout();
+      this.portal.reset();
       await this.router.navigateByUrl('/staff/login');
     } catch (error) {
       this.logoutError.set(staffError(error));

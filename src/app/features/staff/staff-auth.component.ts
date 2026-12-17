@@ -4,6 +4,7 @@ import {DOCUMENT} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute,Router,RouterLink} from '@angular/router';
 import {StaffService,staffError} from './staff.service';
+import {StaffPortalService} from './staff-portal.service';
 import {FEATURE_FLAGS} from '../../core/config/feature-flags';
 
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -21,7 +22,7 @@ export class StaffAuthComponent {
  readonly publicAppointmentsEnabled = FEATURE_FLAGS.PUBLIC_APPOINTMENTS_ENABLED;
  readonly passwordVisible = signal(false);
   private readonly interaction = inject(InteractionStatusService);
- private readonly api=inject(StaffService);private readonly router=inject(Router);
+ private readonly api=inject(StaffService);private readonly portal=inject(StaffPortalService);private readonly router=inject(Router);
  private readonly document=inject(DOCUMENT);
  readonly mode=(inject(ActivatedRoute).snapshot.data['mode']??'login') as 'login'|'activate'|'recover';
  readonly emailRecoveryEnabled=FEATURE_FLAGS.NOTIFICATIONS_ENABLED;
@@ -40,17 +41,23 @@ export class StaffAuthComponent {
  readonly invitingDoctor = signal('');
  readonly invitedAgendas = signal<string[]>([]);
  readonly invitedSpecialties = signal<string[]>([]);
+ readonly hasPendingInvite = signal(false);
  private readonly inviteStorageKey = 'dc_staff_invite_token';
  constructor(){
   const win=this.document.defaultView;
-  if(this.mode!=='activate'||!win)return;
+  if(!win)return;
+  if(this.mode==='recover'){
+    try { this.hasPendingInvite.set(Boolean(win.sessionStorage?.getItem(this.inviteStorageKey))); } catch { /* ignore */ }
+    return;
+  }
+  if(this.mode!=='activate')return;
   const params=new URLSearchParams(win.location.hash.slice(1));
   let token = params.get('invite') ?? '';
   if (token) {
-    try { win.sessionStorage.setItem(this.inviteStorageKey, token); } catch { /* ignore */ }
+    try { win.sessionStorage?.setItem(this.inviteStorageKey, token); } catch { /* ignore */ }
     win.history.replaceState(win.history.state,'',win.location.pathname+win.location.search);
   } else {
-    try { token = win.sessionStorage.getItem(this.inviteStorageKey) ?? ''; } catch { /* ignore */ }
+    try { token = win.sessionStorage?.getItem(this.inviteStorageKey) ?? ''; } catch { /* ignore */ }
   }
   if (!token) return;
   this.fromLink=true;this.code=token;
@@ -85,14 +92,25 @@ export class StaffAuthComponent {
  }
  async submit(){if(this.busy()||this.loadingInvitation()||this.invalidInvitation()||this.retryInvitation())return;this.busy.set(true);this.error.set('');try{
   if (this.mode === 'recover') return;
-  await this.api.authenticate(this.mode,{email:this.email,password:this.password,...(this.mode==='activate'?{invitationCode:this.code}:{})});
+  const session = await this.api.authenticate(this.mode,{email:this.email,password:this.password,...(this.mode==='activate'?{invitationCode:this.code}:{})});
+  this.portal.reset();
   if(this.mode==='activate'){
-    try { this.document.defaultView?.sessionStorage.removeItem(this.inviteStorageKey); } catch { /* ignore */ }
+    if (session?.ownerId) {
+      this.portal.setPreferredDoctor(session.ownerId);
+    }
+    try { this.document.defaultView?.sessionStorage?.removeItem(this.inviteStorageKey); } catch { /* ignore */ }
     this.interaction.notifySuccess('Tu acceso de secretaría se activó correctamente.');
   }
   await this.router.navigateByUrl('/staff/calendar');
   this.password='';this.passwordVisible.set(false);this.code='';
- }catch(e){this.error.set(staffError(e));}finally{this.busy.set(false);}}
+ }catch(e){
+  const status = (e as {status?: number})?.status;
+  if (this.mode === 'activate' && this.existingAccount() && status === 401) {
+    this.error.set('Contraseña incorrecta. Como ya tenés una cuenta de secretaría, ingresá tu contraseña actual o usá «Recuperar acceso».');
+  } else {
+    this.error.set(staffError(e));
+  }
+ }finally{this.busy.set(false);}}
  private showRecoveryStep(step: 'email' | 'code' | 'password' | 'done'): void {
    this.recoveryStep.set(step);
    afterNextRender(() => this.recoveryHeading()?.nativeElement.focus(), {injector:this.injector});

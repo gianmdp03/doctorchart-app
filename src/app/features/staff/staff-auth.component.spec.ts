@@ -31,8 +31,13 @@ describe('Secretaria invitation links',()=>{
  it('prevents submission for expired or consumed links and explains how to renew',async()=>{
   api.inspectInvitation.mockRejectedValue({status:401});const c=make();await Promise.resolve();await c.submit();expect(c.invalidInvitation()).toBe(true);expect(c.error()).toContain('enlace nuevo');expect(api.authenticate).not.toHaveBeenCalled();
  });
- it('asks an existing secretary for her current password',async()=>{
-  api.inspectInvitation.mockResolvedValue({email:'ana@example.invalid',name:'Ana',existingAccount:true});const c=make();await Promise.resolve();expect(c.existingAccount()).toBe(true);
+ it('asks an existing secretary for her current password and explains 401 clearly',async()=>{
+  api.inspectInvitation.mockResolvedValue({email:'ana@example.invalid',name:'Ana',existingAccount:true});
+  api.authenticate.mockRejectedValueOnce({status:401});
+  const c=make();await Promise.resolve();expect(c.existingAccount()).toBe(true);
+  c.password='wrong-password';await c.submit();
+  expect(c.error()).toContain('Contraseña incorrecta');
+  expect(c.error()).toContain('Recuperar acceso');
  });
  it('keeps a private invitation available to retry after a connection interruption',async()=>{
   api.inspectInvitation.mockRejectedValueOnce({status:0});
@@ -87,5 +92,39 @@ describe('Secretaría email recovery', () => {
   expect(api.recoverEmail).toHaveBeenCalledWith('ana@example.invalid','temporary-grant','new-password');
   expect(host.querySelector('h1')?.textContent).toContain('Contraseña actualizada');
   expect(host.textContent).not.toContain('temporary-grant');
+ });
+
+ it('returns to /staff/activate after recovery when an invitation token is pending in sessionStorage', async () => {
+  const api = {
+   requestRecoveryEmail: vi.fn().mockResolvedValue({}),
+   verifyRecoveryEmail: vi.fn().mockResolvedValue({resetToken:'temporary-grant'}),
+   recoverEmail: vi.fn().mockResolvedValue(undefined),
+   session: signal(null),
+  };
+  window.sessionStorage.setItem('dc_staff_invite_token', 'x'.repeat(43));
+  try {
+   TestBed.configureTestingModule({imports:[StaffAuthComponent],providers:[
+    provideRouter([]), {provide:StaffService,useValue:api},
+    {provide:ActivatedRoute,useValue:{snapshot:{data:{mode:'recover'}}}},
+   ]});
+   const fixture = TestBed.createComponent(StaffAuthComponent);
+   const component = fixture.componentInstance;
+   const host = fixture.nativeElement as HTMLElement;
+   fixture.detectChanges();
+   expect(component.hasPendingInvite()).toBe(true);
+   component.email = 'ana@example.invalid';
+   await component.requestEmail();
+   component.code = '012345';
+   await component.verifyRecoveryCode();
+   component.password = 'new-password';
+   component.confirmPassword = 'new-password';
+   await component.resetPassword();
+   fixture.detectChanges();
+   const primary = host.querySelector<HTMLAnchorElement>('a.recovery-done');
+   expect(primary?.textContent).toContain('Continuar con la invitación');
+   expect(primary?.getAttribute('href')).toBe('/staff/activate');
+  } finally {
+   window.sessionStorage.removeItem('dc_staff_invite_token');
+  }
  });
 });
