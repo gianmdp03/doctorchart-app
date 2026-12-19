@@ -1,61 +1,71 @@
-# DoctorChart frontend
+# DoctorChart App
 
-Frontend Angular con configuración clínica por especialidad. Node 24 verificado.
-El backend definitivo es DoctorChart Go. La integración local está lista para
-validar en staging; consultar [la guía Angular + Go](docs/angular-go-staging.md)
-y [el informe de evidencias](../doctorchart-backend-go/integration/REPORT.md).
-El [cierre de 13d](docs/startup-block-13d.md) conserva el contexto histórico.
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?style=flat-square&logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Angular Material](https://img.shields.io/badge/Angular_Material-22-3F51B5?style=flat-square&logo=angular&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![D3](https://img.shields.io/badge/Charts-D3.js-F9A03C?style=flat-square&logo=d3dotjs&logoColor=white)
 
-## Configuración y arranque
+> **Angular 22 frontend** for **DoctorChart** — specialty-aware electronic health records (EHR), clinical encounters, pediatric WHO growth charts, prescriptions, private medical studies, and clinic workflows.
+>
+> *Renamed from `doctorchart-frontend` to `doctorchart-app` to reflect its role as the main clinical web application.*
 
-Editar `src/environments/environment.base.ts`: contiene las URLs locales y configuración pública para desarrollo y tests; el despliegue utiliza site.config.json. `environment.development.ts` y `environment.ts` lo importan y sólo cambian `production`.
+## Overview
 
-Configurar `appUrl`, `apiUrl` (Gateway con `/api/doctorchart`), `aiGatewayUrl` (mismo Gateway con `/api/ai/doctorchart/chat`), `bycodePlansUrl` y el proyecto/clave publicable de Supabase. Para acceso desde otra computadora, usar la URL pública vigente del Gateway. Los valores `localhost` apuntan al equipo del navegador.
+DoctorChart App is a standalone Angular 22 web application designed for medical practices across multiple specialties. It uses **Signals**, **Signal Forms** (`@angular/forms/signals`), **Angular Material** (including the shared `app-date-picker` using `dd/MM/yyyy` Argentine date format), **D3** for WHO growth curves, and **Tailwind CSS v4**.
 
-No incluir claves de servicio Supabase, claves Gemini, credenciales de base ni secretos internos en frontend.
+- **Public site:** [doctorchart.bycode.com.ar](https://doctorchart.bycode.com.ar)
+- **Backend:** [`doctorchart-backend`](https://github.com/gianmdp03/doctorchart-backend) (Go 1.27 + PostgreSQL RLS)
+- **UI language:** Spanish (routes and anchors in English)
 
-Desde la raíz:
+## Key Features
 
-```powershell
+- **Specialty-Aware EHR:** Separate clinical records and workflows per specialty context.
+- **Patients & Encounters:** Structured medical history, first-visit safeguards, prescriptions, and clinical PDF documents.
+- **WHO Pediatric Growth Charts:** 20 LMS-backed SVG growth curves rendered with `d3-scale` and `d3-shape`.
+- **Private Medical Studies:** Secure upload and download flows backed by private object storage and explicit image processing.
+- **Scheduling & Secretaries:** Clinic calendars, availability setup, booking publication, and staff calendar views *(being extracted into a standalone appointments module)*.
+- **Timezone Safety:** Displays instants in the device timezone while preserving document emission timezones.
+- **Demo Build Support:** Dedicated `serve-demo` / `build-demo` Angular configurations.
+
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| Framework | Angular 22 (Standalone Components, Signals, Signal Forms) |
+| UI Components | Angular Material 22 + Tailwind CSS 4 + Lucide (`@ng-icons/lucide`) |
+| Data Visualization | D3 (`d3-scale`, `d3-shape`) |
+| Auth & Phone Input | Supabase JS + `@intl-tel-input/angular` |
+| Testing | Vitest + Playwright visual/SEO/static/config checks |
+
+## Getting Started
+
+Requires **Node.js 24**. Configure public values in `src/environments/environment.base.ts` (never place service keys, database credentials, or AI secrets in the frontend).
+
+```bash
 npm ci
-ng serve
+npm start          # Starts local dev server on http://localhost:4202
 ```
 
-También se puede usar `npm start`. Ambos arrancan en el puerto 4202 usando directamente el archivo base, sin generación previa. Los `.env.*` locales del frontend ya no se leen.
+## Scripts & Verification
 
-Antes deben estar disponibles Billing, DoctorChart Go y el Gateway; ver [la preparación del backend Go](../doctorchart-backend-go/README.md). El acceso usa cuentas reales de Supabase con roles y suscripciones administrados en servidor.
-
-## Pruebas y build
-
-```powershell
-npm test -- --watch=false
-npm run build
-npm run test:seo
-npm run test:static
-npm run test:config
+```bash
+npm test -- --watch=false   # Unit tests
+npm run build               # Production static build
+npm run build:demo          # Demo build configuration
+npm run test:growth:visual  # Visual checks for growth charts
+npm run test:seo            # SEO validation
+npm run test:static         # Static bundle smoke tests
+npm run test:config         # Production config checks
+npm run preview             # Preview built bundle locally
 ```
 
-Para revisar localmente usar `npm run build` y `npm run preview`. Para un despliegue futuro usar `npm run build:deploy` después de completar la configuración pública; ver [la guía estática](docs/frontend-estatico.md). No se publica nada desde estos comandos.
+## Conventions
 
-## Convenciones y documentación
+- All date inputs use the shared `app-date-picker` Angular Material component (no native `<input type="date">`).
+- Dates display and accept `dd/MM/yyyy`; ISO `YYYY-MM-DD` conversion occurs strictly at the data boundary.
+- Routes are written in English; legacy Spanish paths remain as compatibility redirects.
 
-Usar el componente compartido `app-date-picker` en todos los selectores de fecha.
-Entrada y presentación: `dd/MM/aaaa`; conversión ISO solo en la frontera de datos.
-Los datos clínicos persistidos pertenecen al backend. El navegador conserva las
-preferencias y referencias descritas en [13c](docs/browser-storage-block-13c.md).
+## Related Public Repositories
 
-Consultar [el plan y estado de los bloques](docs/refactor-plan.md),
-[seguridad y configuración](docs/security-configuration-block-13a.md) y
-[almacenamiento privado de estudios](docs/study-storage-block-13b.md).
-
-## SEO y salida estática
-
-Las páginas comerciales se prerenderizan; las rutas funcionales se renderizan en cliente. No hay runtime SSR en producción. Ver [la guía de configuración, comandos y pendientes](docs/frontend-estatico.md). El dominio de DoctorChart es provisional y la URL pública del backend todavía está pendiente.
-
-## UTC y zonas horarias
-
-Los instantes se muestran en la zona del dispositivo; el backend asigna la fecha de creación y los documentos conservan su zona de emisión. Ver [implementación, pruebas y requisitos del backend](docs/zonas-horarias.md).
-
-## Docker local y VPS
-
-Ver [configuración de entornos y autenticación](docs/conexion-entornos.md). `npm start` usa la configuración pública local y `npm run build` requiere la configuración pública definitiva de producción.
+- [`doctorchart-backend`](https://github.com/gianmdp03/doctorchart-backend) — Go 1.27 EHR backend with PostgreSQL RLS
