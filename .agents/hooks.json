@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cmd /c if exist \"..\\.agent\\skills\\impeccable\\scripts\\impeccable.cmd\" \"..\\.agent\\skills\\impeccable\\scripts\\impeccable.cmd\" hook",
+            "command": "cmd /c if exist \".agents\\skills\\impeccable\\scripts\\impeccable.cmd\" \".agents\\skills\\impeccable\\scripts\\impeccable.cmd\" hook",
             "timeout": 5
           }
         ]
@@ -15,7 +15,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "cmd /c if exist \"..\\.agent\\skills\\impeccable\\scripts\\impeccable.cmd\" \"..\\.agent\\skills\\impeccable\\scripts\\impeccable.cmd\" hook",
+        "command": "cmd /c if exist \".agents\\skills\\impeccable\\scripts\\impeccable.cmd\" \".agents\\skills\\impeccable\\scripts\\impeccable.cmd\" hook",
         "timeout": 30
       }
     ]

@@ -1,7 +1,13 @@
-import { Component, inject, input } from '@angular/core';
-import { ControlContainer, FormsModule } from '@angular/forms';
+import { Component, input } from '@angular/core';
 import { PublicBookingForm } from '../appointments/appointments.models';
 import { BookingPortalIdentity } from './bookings.models';
+
+export function isBookingPortalValid(form: PublicBookingForm, draft: BookingPortalIdentity): boolean {
+  if (!/^[0-9]{5,8}$/.test(draft.document.trim())) return false;
+  const email = draft.email.trim();
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+  return form.questions.every(question => !question.required || (draft.answers[question.key]?.trim().length ?? 0) > 0);
+}
 
 export function bookingPortalIntake(form: PublicBookingForm, draft: BookingPortalIdentity) {
   return {
@@ -16,22 +22,19 @@ export function bookingPortalIntake(form: PublicBookingForm, draft: BookingPorta
 
 @Component({
   selector: 'app-booking-portal-fields',
-  imports: [FormsModule],
-  viewProviders: [{
-    provide: ControlContainer,
-    useFactory: () => inject(ControlContainer, { skipSelf: true }),
-  }],
   template: `
     <label class="portal-field">
       <span>DNI del solicitante</span>
       <input name="portalDocument" [id]="idPrefix() + '-document'" inputmode="numeric"
-        [(ngModel)]="draft().document" required pattern="[0-9]{5,8}" maxlength="8" autocomplete="off"
+        [value]="draft().document" (input)="draft().document = $any($event.target).value"
+        required pattern="[0-9]{5,8}" maxlength="8" autocomplete="off"
         placeholder="Ej.: 34123456" />
     </label>
     <label class="portal-field">
       <span>Email</span>
       <input name="portalEmail" [id]="idPrefix() + '-email'" type="email"
-        [(ngModel)]="draft().email" required email maxlength="254" autocomplete="email" spellcheck="false"
+        [value]="draft().email" (input)="draft().email = $any($event.target).value"
+        required maxlength="254" autocomplete="email" spellcheck="false"
         placeholder="nombre@correo.com" />
     </label>
     <p class="portal-hint">Con ese DNI y correo el solicitante puede consultar el turno en Mis turnos.</p>
@@ -40,7 +43,9 @@ export function bookingPortalIntake(form: PublicBookingForm, draft: BookingPorta
       @for (question of form().questions; track question.key) {
         <label class="portal-field">
           <span>{{ question.label }}{{ question.required ? '' : ' (opcional)' }}</span>
-          <input [name]="'portal-' + question.key" [(ngModel)]="draft().answers[question.key]"
+          <input [name]="'portal-' + question.key"
+            [value]="draft().answers[question.key] ?? ''"
+            (input)="draft().answers[question.key] = $any($event.target).value"
             [required]="question.required" maxlength="240" />
         </label>
       }

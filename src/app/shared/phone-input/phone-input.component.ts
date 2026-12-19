@@ -1,8 +1,8 @@
 import {
   afterNextRender, afterRenderEffect, booleanAttribute, Component, computed, ElementRef,
-  forwardRef, inject, input, signal, untracked, viewChild,
+  inject, input, model, output, signal, untracked, viewChild,
 } from '@angular/core';
-import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, Validator } from '@angular/forms';
+import { FormValueControl, transformedValue } from '@angular/forms/signals';
 import IntlTelInput from '@intl-tel-input/angular';
 import type { ItiUtils, ValidationError } from 'intl-tel-input';
 import { es } from 'intl-tel-input/locale';
@@ -18,13 +18,14 @@ const messages: Partial<Record<ValidationError, string>> = {
   TOO_LONG: 'El número es demasiado largo para el país seleccionado.',
 };
 
+interface PhoneParseEntry {
+  canonical: string | null;
+  error: string | null;
+}
+
 @Component({
   selector: 'app-phone-input',
   imports: [IntlTelInput],
-  providers: [
-    { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => PhoneInputComponent), multi: true },
-    { provide: NG_VALIDATORS, useExisting: forwardRef(() => PhoneInputComponent), multi: true },
-  ],
   template: `
     @if (utils()) {
       <intl-tel-input
@@ -46,11 +47,11 @@ const messages: Partial<Record<ValidationError, string>> = {
         [disabled]="disabled() || loading()"
         [readonly]="readonly()"
         (input)="edit($event)"
-        (blur)="touch()"
+        (blur)="markTouched()"
         (paste)="paste($event)"
       />
     } @else {
-      <input class="dc-phone-placeholder" [id]="inputId()" type="tel" [value]="modelValue() ?? ''"
+      <input class="dc-phone-placeholder" [id]="inputId()" type="tel" [value]="value() ?? ''"
         [attr.aria-describedby]="description()" [attr.aria-busy]="!loadFailed()" disabled />
     }
     @if (historical()) {
@@ -63,33 +64,42 @@ const messages: Partial<Record<ValidationError, string>> = {
     }
   `,
 })
-export class PhoneInputComponent implements ControlValueAccessor, Validator {
+export class PhoneInputComponent implements FormValueControl<string | null> {
   readonly inputId = input.required<string>();
+  readonly value = model<string | null>(null);
+  readonly disabled = input(false);
   readonly required = input(false, { transform: booleanAttribute });
   readonly readonly = input(false, { transform: booleanAttribute });
+  readonly touched = input(false);
   readonly showErrors = input(false);
   readonly preserveExisting = input(false);
   readonly describedBy = input('');
   // The invitation endpoint also applies the existing staff_access storage constraint.
   readonly minimumE164Length = input(0);
+  readonly touch = output<void>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly component = viewChild(IntlTelInput);
   protected readonly selectorParent = signal<HTMLElement | null>(null);
   protected readonly utils = signal<ItiUtils | null>(null);
-  protected readonly modelValue = signal<string | null>(null);
   protected readonly loadFailed = signal(false);
-  protected readonly disabled = signal(false);
-  private readonly touched = signal(false);
+  private readonly localTouched = signal(false);
   private readonly ready = signal(false);
   private readonly entryError = signal<string | null>(null);
   private readonly edited = signal(false);
   protected readonly historical = signal(false);
   protected readonly loading = computed(() => !this.ready() && !this.loadFailed());
   private writing = false;
-  private onChange: (value: string | null) => void = () => {};
-  private onTouched = () => {};
-  private onValidatorChange = () => {};
+  private lastInternalValue: string | null | undefined = undefined;
+  private hasInternalValue = false;
+
+  private readonly parsed = transformedValue<string | null, PhoneParseEntry>(this.value, {
+    parse: (entry) =>
+      entry.error
+        ? { value: null, error: { kind: 'phone', message: entry.error } }
+        : { value: entry.canonical },
+    format: (val) => ({ canonical: val, error: null }),
+  });
 
   protected readonly defaultCountry = DEFAULT_COUNTRY;
   protected readonly countryOrder = [...COUNTRY_ORDER];
@@ -99,12 +109,12 @@ export class PhoneInputComponent implements ControlValueAccessor, Validator {
     if (this.disabled() || this.readonly()) return null;
     if (this.loadFailed()) return 'No se pudo cargar la validación del teléfono. Recargá la página.';
     if (this.entryError()) return this.entryError();
-    if (!this.edited() && this.modelValue() && this.loading()) return 'Cargando el teléfono…';
-    if (this.required() && !this.modelValue()?.trim() && !this.edited()) return REQUIRED_PHONE;
+    if (!this.edited() && this.value() && this.loading()) return 'Cargando el teléfono…';
+    if (this.required() && !this.value()?.trim() && !this.edited()) return REQUIRED_PHONE;
     return null;
   });
   protected readonly visibleError = computed(() =>
-    this.showErrors() || this.touched() || this.loadFailed() ? this.validationMessage() : null,
+    this.showErrors() || this.touched() || this.localTouched() || this.loadFailed() ? this.validationMessage() : null,
   );
   protected readonly description = computed(() => [
     this.describedBy(),
@@ -128,7 +138,6 @@ export class PhoneInputComponent implements ControlValueAccessor, Validator {
         this.utils.set((await loadPhoneUtils()).default);
       } catch {
         this.loadFailed.set(true);
-        this.onValidatorChange();
       }
     });
     afterRenderEffect(() => {
@@ -139,12 +148,21 @@ export class PhoneInputComponent implements ControlValueAccessor, Validator {
         this.ready.set(true);
       }).catch(() => {
         this.loadFailed.set(true);
-        this.onValidatorChange();
       });
     });
     afterRenderEffect(() => {
+      const current = this.value();
       if (!this.ready()) return;
-      untracked(() => this.restore());
+      if (this.hasInternalValue && Object.is(current, this.lastInternalValue)) {
+        this.hasInternalValue = false;
+        return;
+      }
+      this.hasInternalValue = false;
+      untracked(() => {
+        this.edited.set(false);
+        this.entryError.set(null);
+        this.restore();
+      });
     });
     afterRenderEffect(() => {
       const instance = this.component()?.getInstance();
@@ -160,21 +178,13 @@ export class PhoneInputComponent implements ControlValueAccessor, Validator {
     return this.host.nativeElement.querySelector('input.iti__tel-input');
   }
 
-  writeValue(value: string | null): void {
+  reset(): void {
     this.edited.set(false);
     this.entryError.set(null);
-    this.modelValue.set(value ?? null);
-    // Angular also writes the same value on reset.
+    this.localTouched.set(false);
+    this.hasInternalValue = false;
+    this.lastInternalValue = undefined;
     if (this.ready()) this.restore();
-  }
-
-  registerOnChange(fn: (value: string | null) => void): void { this.onChange = fn; }
-  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
-  registerOnValidatorChange(fn: () => void): void { this.onValidatorChange = fn; }
-  setDisabledState(disabled: boolean): void { this.disabled.set(disabled); }
-  validate(_control: AbstractControl) {
-    const message = this.validationMessage();
-    return message ? { phone: message } : null;
   }
 
   private restore(): void {
@@ -182,7 +192,7 @@ export class PhoneInputComponent implements ControlValueAccessor, Validator {
     const textbox = this.textbox;
     const utils = this.utils();
     if (!instance || !textbox || !utils) return;
-    const value = this.modelValue();
+    const value = this.value();
     const preserve = this.preserveExisting();
     const raw = value?.trim() ?? '';
     const canonical = raw && normalizedPhone(utils, raw, DEFAULT_COUNTRY);
@@ -200,7 +210,6 @@ export class PhoneInputComponent implements ControlValueAccessor, Validator {
     }
     this.historical.set(!!raw && preserve && !canonical);
     this.entryError.set(raw && !preserve && (!canonical || canonical.length < this.minimumE164Length()) ? INVALID_PHONE : null);
-    this.onValidatorChange();
   }
 
   protected edit(event: Event): void {
@@ -218,11 +227,13 @@ export class PhoneInputComponent implements ControlValueAccessor, Validator {
       : !canonical
         ? (messages[instance.getValidationError() ?? 'IS_POSSIBLE'] ?? INVALID_PHONE)
         : canonical.length < this.minimumE164Length() ? INVALID_PHONE : null;
+    const nextValue = error ? null : canonical;
     this.edited.set(true);
     this.historical.set(false);
     this.entryError.set(error);
-    this.onChange(error ? null : canonical);
-    this.onValidatorChange();
+    this.lastInternalValue = nextValue;
+    this.hasInternalValue = true;
+    this.parsed.set({ canonical: nextValue, error });
   }
 
   protected paste(event: ClipboardEvent): void {
@@ -238,8 +249,8 @@ export class PhoneInputComponent implements ControlValueAccessor, Validator {
     instance.setNumber(canonical);
   }
 
-  protected touch(): void {
-    this.touched.set(true);
-    this.onTouched();
+  protected markTouched(): void {
+    this.localTouched.set(true);
+    this.touch.emit();
   }
 }

@@ -1,5 +1,4 @@
 import { Component, computed, DestroyRef, effect, inject, OnInit, signal, untracked } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -50,7 +49,7 @@ const monthLabel = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'nume
 
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, RouterLink, NgIcon, DashboardAtmosphereComponent, TurnosReadinessBannerComponent],
+  imports: [RouterLink, NgIcon, DashboardAtmosphereComponent, TurnosReadinessBannerComponent],
   providers: [
     provideIcons({
       lucideArrowRight,

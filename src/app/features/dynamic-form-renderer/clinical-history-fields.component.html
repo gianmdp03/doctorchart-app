@@ -58,21 +58,21 @@
               }}<span aria-hidden="true"> *</span></label
             >
             <textarea
-              #details="ngModel"
               [id]="'field-' + group.details"
               rows="4"
               maxlength="4000"
               [placeholder]="placeholder(group.details)"
-              [ngModel]="values()[group.details] ?? ''"
-              (ngModelChange)="update(group.details, $event)"
+              [value]="values()[group.details] ?? ''"
+              (input)="update(group.details, $any($event.target).value)"
+              (blur)="markDetailsTouched(group.details)"
               aria-required="true"
-              [attr.aria-invalid]="(showErrors() || details.touched) && !$any(values()[group.details])?.trim()"
-              [attr.aria-describedby]="'hint-' + group.details + ((showErrors() || details.touched) && !$any(values()[group.details])?.trim() ? ' error-' + group.details : '')"
+              [attr.aria-invalid]="(showErrors() || !!touchedDetails()[group.details]) && !$any(values()[group.details])?.trim()"
+              [attr.aria-describedby]="'hint-' + group.details + ((showErrors() || !!touchedDetails()[group.details]) && !$any(values()[group.details])?.trim() ? ' error-' + group.details : '')"
             ></textarea>
             <small [id]="'hint-' + group.details"
               >Un registro por línea. Se mostrará automáticamente en el resumen.</small
             >
-            @if ((showErrors() || details.touched) && !$any(values()[group.details])?.trim()) {
+            @if ((showErrors() || !!touchedDetails()[group.details]) && !$any(values()[group.details])?.trim()) {
               <p class="error" role="alert" [id]="'error-' + group.details">Detallá la información que seleccionaste.</p>
             }
           }
@@ -96,11 +96,11 @@
         <label class="sr-only" for="history-source">Origen de la información</label
         ><select
           id="history-source"
-          [ngModel]="values()['sys_historySource'] ?? 'REPORTED'"
-          (ngModelChange)="update('sys_historySource', $event)"
+          [value]="values()['sys_historySource'] ?? 'REPORTED'"
+          (change)="update('sys_historySource', $any($event.target).value)"
         >
-          <option value="REPORTED">Informado por el paciente o su familia</option>
-          <option value="CONFIRMED">Corroborado por el profesional</option>
+          <option value="REPORTED" [selected]="(values()['sys_historySource'] ?? 'REPORTED') === 'REPORTED'">Informado por el paciente o su familia</option>
+          <option value="CONFIRMED" [selected]="values()['sys_historySource'] === 'CONFIRMED'">Corroborado por el profesional</option>
         </select>
       }
     </div>

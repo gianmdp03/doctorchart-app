@@ -44,18 +44,18 @@
             @switch (recoveryStep()) {
               @case ('email') {
                 <p class="intro">Ingresá el correo que usás para entrar a Secretaría.</p>
-                <form ngNativeValidate #emailForm="ngForm" (ngSubmit)="emailForm.valid && requestEmail()">
+                <form (submit)="$event.preventDefault(); recoveryEmailForm().valid() && requestEmail()">
                   <fieldset [disabled]="busy()">
                     <label class="field">Correo electrónico
-                      <input type="email" name="email" [(ngModel)]="email" autocomplete="email" maxlength="254" required email />
+                      <input type="email" [formField]="recoveryEmailForm.email" autocomplete="email" />
                     </label>
-                    <button type="submit" class="primary" [disabled]="emailForm.invalid">{{ busy() ? 'Solicitando…' : 'Enviar código' }} <ng-icon name="lucideArrowRight" aria-hidden="true" /></button>
+                    <button type="submit" class="primary" [disabled]="recoveryEmailForm().invalid()">{{ busy() ? 'Solicitando…' : 'Enviar código' }} <ng-icon name="lucideArrowRight" aria-hidden="true" /></button>
                   </fieldset>
                 </form>
               }
               @case ('code') {
                 <p class="intro">Si hay una cuenta asociada a <strong>{{ email }}</strong>, vas a recibir un código de seis dígitos. Vence a los 15 minutos.</p>
-                <form (ngSubmit)="verifyRecoveryCode()">
+                <form (submit)="$event.preventDefault(); verifyRecoveryCode()">
                   <fieldset [disabled]="busy()">
                     <label class="field">Código del correo
                       <input #otp class="otp-input" name="emailCode" type="text" inputmode="numeric" autocomplete="one-time-code"
@@ -71,13 +71,13 @@
               }
               @case ('password') {
                 <p class="intro">El código se verificó. Creá una contraseña para volver a ingresar.</p>
-                <form ngNativeValidate #passwordForm="ngForm" (ngSubmit)="passwordForm.valid && resetPassword()">
+                <form (submit)="$event.preventDefault(); recoveryPasswordForm().valid() && resetPassword()">
                   <fieldset [disabled]="busy()">
                     <div class="field">
                       <label for="staff-new-password">Contraseña nueva</label>
                       <div class="password-control">
-                        <input id="staff-new-password" name="password" [type]="passwordVisible() ? 'text' : 'password'" [(ngModel)]="password"
-                          autocomplete="new-password" required minlength="6" maxlength="72" aria-describedby="recovery-password-policy" />
+                        <input id="staff-new-password" [type]="passwordVisible() ? 'text' : 'password'" [formField]="recoveryPasswordForm.password"
+                          autocomplete="new-password" aria-describedby="recovery-password-policy" />
                         <button type="button" class="visibility-button" (click)="passwordVisible.set(!passwordVisible())"
                           [attr.aria-label]="passwordVisible() ? 'Ocultar contraseña' : 'Ver contraseña'">
                           <ng-icon [name]="passwordVisible() ? 'lucideEyeOff' : 'lucideEye'" aria-hidden="true" />
@@ -86,10 +86,10 @@
                       <p id="recovery-password-policy" class="field-note">Usá al menos 6 caracteres.</p>
                     </div>
                     <label class="field">Repetí la contraseña nueva
-                      <input name="confirmPassword" [type]="passwordVisible() ? 'text' : 'password'" [(ngModel)]="confirmPassword"
-                        autocomplete="new-password" required maxlength="72" />
+                      <input [type]="passwordVisible() ? 'text' : 'password'" [formField]="recoveryPasswordForm.confirmPassword"
+                        autocomplete="new-password" />
                     </label>
-                    <button type="submit" class="primary" [disabled]="passwordForm.invalid">{{ busy() ? 'Guardando…' : 'Cambiar contraseña' }}</button>
+                    <button type="submit" class="primary" [disabled]="recoveryPasswordForm().invalid()">{{ busy() ? 'Guardando…' : 'Cambiar contraseña' }}</button>
                   </fieldset>
                 </form>
                 <div class="recovery-actions"><button type="button" (click)="changeRecoveryEmail()" [disabled]="busy()">Volver al correo</button></div>
@@ -126,7 +126,7 @@
         @if (mode === 'activate' && !fromLink) {
           <p class="intro">Ingresá el correo y el código de tu invitación.</p>
         }
-          <form ngNativeValidate (ngSubmit)="form.valid && submit()" #form="ngForm">
+          <form (submit)="$event.preventDefault(); authForm().valid() && submit()">
             <fieldset [disabled]="busy() || loadingInvitation() || invalidInvitation() || retryInvitation()">
               <legend class="sr-only">Datos de acceso</legend>
               @if (loadingInvitation()) { <p role="status">Verificando invitación…</p> }
@@ -148,13 +148,13 @@
                 <input type="email" name="email" [value]="email" autocomplete="username" hidden readonly />
               } @else {
                 <label class="field">Correo electrónico
-                  <input type="email" name="email" [(ngModel)]="email" autocomplete="username"
-                    placeholder="nombre@ejemplo.com" spellcheck="false" maxlength="254" required />
+                  <input type="email" [formField]="authForm.email" autocomplete="username"
+                    placeholder="nombre@ejemplo.com" spellcheck="false" />
                 </label>
               }
               @if (mode !== 'login' && !fromLink) {
                 <label class="field">Código de invitación
-                  <input name="code" [(ngModel)]="code" required autocomplete="off" spellcheck="false" maxlength="43" />
+                  <input [formField]="authForm.code" autocomplete="off" spellcheck="false" />
                 </label>
               }
               <div class="field">
@@ -163,8 +163,8 @@
                   @if (mode === 'login') { <a routerLink="/staff/recover">Recuperar acceso</a> }
                 </div>
                 <div class="password-control">
-                  <input id="staff-password" [type]="passwordVisible() ? 'text' : 'password'" name="password"
-                    [(ngModel)]="password" required minlength="6" maxlength="72"
+                  <input id="staff-password" [type]="passwordVisible() ? 'text' : 'password'"
+                    [formField]="authForm.password"
                     [attr.aria-describedby]="(mode === 'activate' && !existingAccount()) ? 'password-policy' : null"
                     [attr.autocomplete]="mode === 'login' || existingAccount() ? 'current-password' : 'new-password'" />
                   <button type="button" class="visibility-button" (click)="passwordVisible.set(!passwordVisible())"

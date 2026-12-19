@@ -10,7 +10,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
   createClinicalHistoryCategory,
   visibleEncounterForm,
@@ -207,7 +206,7 @@ const clone = <T>(value: T): T => structuredClone(value);
 
 @Component({
   selector: 'app-form-field-editor',
-  imports: [FormsModule, NgTemplateOutlet, SearchableSelectComponent],
+  imports: [NgTemplateOutlet, SearchableSelectComponent],
   templateUrl: './form-field-editor.component.html',
   styleUrl: './form-field-editor.component.css',
 })

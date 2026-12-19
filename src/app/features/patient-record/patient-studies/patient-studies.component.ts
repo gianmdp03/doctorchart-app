@@ -18,7 +18,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideUpload,
@@ -41,7 +40,7 @@ const MAX_STUDY_FILE_BYTES = 10_000_000;
 
 @Component({
   selector: 'app-patient-studies',
-  imports: [FormsModule, NgIcon, AnnulmentPromptComponent],
+  imports: [NgIcon, AnnulmentPromptComponent],
   providers: [
     provideIcons({
       lucideUpload,

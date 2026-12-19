@@ -12,7 +12,7 @@
   font-style: italic;
   font-display: swap;
 }
-/* DoctorChart: one palette shared by Material, Spartan and clinical components. */
+/* DoctorChart: one palette shared by Material and clinical components. */
 :root {
   color-scheme: light;
   --dc-brand: #08767b;

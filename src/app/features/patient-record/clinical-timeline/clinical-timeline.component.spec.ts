@@ -1,6 +1,5 @@
 import { clinicalFormFixture } from '../../../core/models/clinical-form.fixture';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SimpleChange } from '@angular/core';
 import { ClinicalTimelineComponent } from './clinical-timeline.component';
 import { ClinicalEncounterList } from '../../../core/models/clinical-encounter.model';
 
@@ -50,10 +49,7 @@ describe('ClinicalTimelineComponent', () => {
   });
 
   it('starts with every encounter collapsed', () => {
-    component.encounters = mockEncounters;
-    component.ngOnChanges({
-      encounters: new SimpleChange(null, mockEncounters, true),
-    });
+    fixture.componentRef.setInput('encounters', mockEncounters);
     fixture.detectChanges();
 
     expect(component.isCardExpanded(101)).toBe(false);
@@ -62,10 +58,8 @@ describe('ClinicalTimelineComponent', () => {
   });
 
   it('should collapse all encounters when collapseAll is called', () => {
-    component.encounters = mockEncounters;
-    component.ngOnChanges({
-      encounters: new SimpleChange(null, mockEncounters, true),
-    });
+    fixture.componentRef.setInput('encounters', mockEncounters);
+    fixture.detectChanges();
 
     component.collapseAll();
 
@@ -75,10 +69,8 @@ describe('ClinicalTimelineComponent', () => {
   });
 
   it('should expand all encounters when expandAll is called', () => {
-    component.encounters = mockEncounters;
-    component.ngOnChanges({
-      encounters: new SimpleChange(null, mockEncounters, true),
-    });
+    fixture.componentRef.setInput('encounters', mockEncounters);
+    fixture.detectChanges();
 
     component.collapseAll();
     expect(component.isCardExpanded(101)).toBe(false);
@@ -90,10 +82,8 @@ describe('ClinicalTimelineComponent', () => {
   });
 
   it('should toggle an encounter card open and closed', () => {
-    component.encounters = mockEncounters;
-    component.ngOnChanges({
-      encounters: new SimpleChange(null, mockEncounters, true),
-    });
+    fixture.componentRef.setInput('encounters', mockEncounters);
+    fixture.detectChanges();
 
     expect(component.isCardExpanded(101)).toBe(false);
 
@@ -118,7 +108,8 @@ describe('ClinicalTimelineComponent', () => {
   });
   it('filters by the displayed day instead of slicing the UTC date', () => {
     const localEvening = { ...mockEncounters[0], encounterDate: '2026-10-08T01:30:00Z' };
-    component.encounters = [localEvening];
+    fixture.componentRef.setInput('encounters', [localEvening]);
+    fixture.detectChanges();
     component.fromDate.set('2026-10-07'); component.toDate.set('2026-10-07');
     expect(component.filteredEncounters()).toEqual([localEvening]);
     component.fromDate.set('2026-10-08'); component.toDate.set('2026-10-08');

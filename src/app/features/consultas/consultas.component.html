@@ -15,8 +15,8 @@
         class="filter-input"
         aria-label="Buscar consultas clínicas"
         placeholder="Buscar por paciente, motivo o código CIE-10..."
-        [ngModel]="searchQuery()"
-        (ngModelChange)="onSearch($event)"
+        [value]="searchQuery()"
+        (input)="onSearch($any($event.target).value)"
       />
     </div>
   </div>

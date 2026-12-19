@@ -1,7 +1,6 @@
 import {
   afterRenderEffect, Component, computed, ElementRef, input, output, signal, viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCalendarDays, lucideCheck, lucideChevronLeft, lucideChevronRight,
@@ -26,7 +25,7 @@ export const AGENDA_STATUS_ICONS = {
 
 @Component({
   selector: 'app-agenda',
-  imports: [DatePickerComponent, FormsModule, NgIcon],
+  imports: [DatePickerComponent, NgIcon],
   providers: [provideIcons({
     lucideCalendarDays, lucideCheck, lucideChevronLeft, lucideChevronRight,
     lucideCircleCheck, lucideCircleMinus, lucideClock3, lucideLogIn,

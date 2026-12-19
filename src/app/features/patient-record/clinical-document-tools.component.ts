@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Observable, takeUntil } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AccountReadScope } from '../../core/services/account-read-scope';
@@ -23,7 +22,7 @@ interface IssuedDocument {
 @Component({
   styleUrl: './clinical-document-tools.component.css',
   selector: 'app-clinical-document-tools',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe],
   template: `
     @if (!shown()) {
       <button type="button" class="dc-button" (click)="load()">Documentos emitidos y exportación</button>
@@ -46,7 +45,7 @@ interface IssuedDocument {
               <button class="dc-button" type="button" [disabled]="busy()" (click)="downloadOriginal(item)">Descargar PDF original</button>
               @if (annulling() === item.id) {
                 <p>La emisión quedará registrada como anulada y su PDF original se conservará.</p>
-                <label>Motivo de anulación <input maxlength="500" [ngModel]="reason()" (ngModelChange)="reason.set($event)" /></label>
+                <label>Motivo de anulación <input maxlength="500" [value]="reason()" (input)="reason.set($any($event.target).value)" /></label>
                 <button class="dc-button dc-button--quiet" type="button" [disabled]="busy() || !reason().trim()" (click)="annul(item)">Confirmar anulación</button>
                 <button class="dc-button dc-button--quiet" type="button" [disabled]="busy()" (click)="stopAnnul()">Cancelar</button>
               } @else if (item.status !== 'ANNULLED') {

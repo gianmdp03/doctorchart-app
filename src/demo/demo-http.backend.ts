@@ -2,7 +2,6 @@ import {
   HttpBackend,
   HttpErrorResponse,
   HttpEvent,
-  HttpHeaders,
   HttpRequest,
   HttpResponse,
 } from '@angular/common/http';
@@ -24,9 +23,10 @@ import { BiologicalSex, GrowthObservation, MeasurementMode } from '../app/core/m
 import { PatientDetailDTO, PatientDirectoryFilter, PatientListDTO } from '../app/core/models/patient.model';
 import { PrescriptionRequest, SavedPrescriptionRecord } from '../app/core/models/prescription.model';
 import { VaccinationUpdateRequest } from '../app/core/models/vaccination.model';
+import { EncounterTemplate } from '../app/core/models/encounter-template.model';
 import {
   CLINICAL_HISTORY_GROUPS,
-  WizardDefinition,
+  WizardFormDefinition,
   WizardFormValues,
 } from '../app/core/models/wizard-definition.model';
 import {
@@ -338,8 +338,8 @@ export class DemoHttpBackend implements HttpBackend {
       }
 
       if (method === 'POST' && path === '/workspace/encounter-templates') {
-        const body = req.body as { name: string; sourceTemplateId?: number; formDefinition?: any };
-        let created: any;
+        const body = req.body as { name: string; sourceTemplateId?: number; formDefinition?: WizardFormDefinition };
+        let created!: EncounterTemplate;
         await this.store.mutate((draft) => {
           const target = draft.contexts.find((c) => c.specialtyContextId === contextId) ?? draft.contexts[0];
           const list = ensureTemplates(target, draft);
@@ -368,14 +368,14 @@ export class DemoHttpBackend implements HttpBackend {
       if (tplMatch) {
         const tplId = Number(tplMatch[1]);
         const action = tplMatch[2];
-        let updatedTpl: any;
+        let updatedTpl!: EncounterTemplate;
         await this.store.mutate((draft) => {
           const target = draft.contexts.find((c) => c.specialtyContextId === contextId) ?? draft.contexts[0];
           const list = ensureTemplates(target, draft);
           const tpl = list.find((t) => t.id === tplId);
           if (!tpl) throw new HttpErrorResponse({ status: 404, error: { message: 'Plantilla no encontrada.' } });
           if (!action && method === 'PUT') {
-            const body = req.body as { name: string; formDefinition: any };
+            const body = req.body as { name: string; formDefinition: WizardFormDefinition };
             tpl.name = body.name.trim();
             tpl.formDefinition = structuredClone(body.formDefinition);
             tpl.version++;

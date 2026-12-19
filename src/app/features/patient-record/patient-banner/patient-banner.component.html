@@ -16,10 +16,10 @@
     <div class="patient-core-info">
       <div class="patient-name-row">
         <h1 class="patient-fullname">
-          {{ (patient || activePatientService.activePatient())?.fullName || 'Paciente' }}
+          {{ (patient() || activePatientService.activePatient())?.fullName || 'Paciente' }}
         </h1>
         <span class="hc-number-chip"
-          >HC #{{ (patient || activePatientService.activePatient())?.id }}</span
+          >HC #{{ (patient() || activePatientService.activePatient())?.id }}</span
         >
 
         <!-- Cobertura / Obra Social Badge Prominente -->
@@ -59,7 +59,7 @@
       <span class="demo-bullet" aria-hidden="true">•</span>
       <span class="demo-item preterm-demo-badge" data-testid="preterm-banner-badge">{{ pretermLabel }}</span>
     }
-    @if ((patient || activePatientService.activePatient())?.bloodType; as bg) {
+    @if ((patient() || activePatientService.activePatient())?.bloodType; as bg) {
       @if (bg !== 'Sin registrar') {
         <span class="demo-bullet" aria-hidden="true">•</span>
         <span class="demo-item"><strong>Grupo:</strong> {{ bg }}</span>

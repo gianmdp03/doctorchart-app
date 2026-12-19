@@ -1,6 +1,5 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, ElementRef, Injector, afterNextRender, effect, inject, input, output, signal, viewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -48,7 +47,7 @@ const emptyPublication = (): Publication => ({
 
 @Component({
   selector: 'app-publication-page',
-  imports: [FormsModule, RouterLink, NgTemplateOutlet, NgIcon, TurnosSubnavComponent, TurnosReadinessBannerComponent],
+  imports: [RouterLink, NgTemplateOutlet, NgIcon, TurnosSubnavComponent, TurnosReadinessBannerComponent],
   providers: [
     provideIcons({
       lucideAlertCircle,
@@ -257,6 +256,19 @@ export class PublicationPageComponent {
       const status = (error as { status?: number } | null)?.status;
       this.publicVerification.set(status === 404 ? 'failed' : 'idle');
     }
+  }
+
+  isProfileInvalid(): boolean {
+    if (!this.draft.name.trim() || this.draft.name.length > 160 || this.draft.description.length > 1200) {
+      return true;
+    }
+    return this.draft.clinics.some(
+      entry => entry.enabled && !this.isVirtual(entry.clinicId) && (!entry.address.trim() || entry.address.length > 255),
+    );
+  }
+
+  isQuestionsInvalid(): boolean {
+    return this.draft.questions.some(q => !q.label.trim() || q.label.length > 120);
   }
 
   toggleContext(id: string, enabled: boolean) {

@@ -88,9 +88,8 @@
                     [required]="field.required"
                     [showErrors]="showErrors()"
                     [preserveExisting]="preserveExistingPhones()"
-                    [ngModel]="phoneValue(field)"
-                    [ngModelOptions]="{ standalone: true }"
-                    (ngModelChange)="setValue(field, $event)"
+                    [value]="phoneValue(field)"
+                    (valueChange)="setValue(field, $event)"
                   />
                 } @else {
                   @switch (field.type) {
@@ -101,8 +100,8 @@
                         [attr.aria-required]="field.required || null"
                         [attr.aria-invalid]="!!visibleFieldError(field)"
                         [attr.aria-describedby]="visibleFieldError(field) ? 'error-' + field.key : null"
-                        [ngModel]="currentValues()[field.key] ?? ''"
-                        (ngModelChange)="setValue(field, $event)"
+                        [value]="currentValues()[field.key] ?? ''"
+                        (input)="setValue(field, $any($event.target).value)"
                         [placeholder]="field.placeholder ?? ''"
                       />
                     }
@@ -114,8 +113,8 @@
                         rows="3"
                         [attr.aria-invalid]="!!visibleFieldError(field)"
                         [attr.aria-describedby]="visibleFieldError(field) ? 'error-' + field.key : null"
-                        [ngModel]="currentValues()[field.key] ?? ''"
-                        (ngModelChange)="setValue(field, $event)"
+                        [value]="currentValues()[field.key] ?? ''"
+                        (input)="setValue(field, $any($event.target).value)"
                         [placeholder]="field.placeholder ?? ''"
                       ></textarea>
                     }
@@ -127,8 +126,8 @@
                           [id]="'field-' + field.key"
                         [attr.name]="field.key"
                         [attr.aria-required]="field.required || null"
-                          [ngModel]="numberInput(field)"
-                          (ngModelChange)="setNumberValue(field, $event)"
+                          [value]="numberInput(field)"
+                          (input)="setNumberValue(field, $any($event.target).value)"
                           [attr.aria-invalid]="!!visibleFieldError(field)"
                           [attr.aria-describedby]="(field.unit ? 'unit-' + field.key : '') + (visibleFieldError(field) ? ' error-' + field.key : '') || null"
                           [placeholder]="field.placeholder ?? ''"
@@ -148,8 +147,8 @@
                         [inputId]="'field-' + field.key"
                         [inputLabel]="field.label"
                         [showError]="false"
-                        [ngModel]="$any(currentValues()[field.key] ?? '')"
-                        (ngModelChange)="setValue(field, $event)"
+                        [value]="$any(currentValues()[field.key] ?? '')"
+                        (valueChange)="setValue(field, $event)"
                         [max]="isBirthDateField(field.key) ? todayIso : null"
                       />
                     }
@@ -165,8 +164,8 @@
                           [ariaRequired]="field.required"
                           [invalid]="!!visibleFieldError(field)"
                           [ariaDescribedBy]="visibleFieldError(field) ? 'error-' + field.key : null"
-                          [ngModel]="$any(currentValues()[field.key] ?? null)"
-                          (ngModelChange)="setValue(field, $event)"
+                          [value]="$any(currentValues()[field.key] ?? null)"
+                          (valueChange)="setValue(field, $event)"
                         />
                       } @else {
                         <select
@@ -175,12 +174,12 @@
                           [attr.aria-required]="field.required || null"
                           [attr.aria-invalid]="!!visibleFieldError(field)"
                           [attr.aria-describedby]="visibleFieldError(field) ? 'error-' + field.key : null"
-                          [ngModel]="currentValues()[field.key] ?? null"
-                          (ngModelChange)="setValue(field, $event)"
+                          [value]="currentValues()[field.key] ?? ''"
+                          (change)="setValue(field, $any($event.target).value || null)"
                         >
-                          <option [ngValue]="null">Seleccionar</option>
+                          <option value="" [selected]="currentValues()[field.key] == null || currentValues()[field.key] === ''">Seleccionar</option>
                           @for (option of field.options ?? []; track option.value) {
-                            <option [value]="option.value">{{ option.label }}</option>
+                            <option [value]="option.value" [selected]="currentValues()[field.key] === option.value">{{ option.label }}</option>
                           }
                         </select>
                       }
@@ -192,12 +191,12 @@
                         [attr.aria-required]="field.required || null"
                         [attr.aria-invalid]="!!visibleFieldError(field)"
                         [attr.aria-describedby]="visibleFieldError(field) ? 'error-' + field.key : null"
-                        [ngModel]="currentValues()[field.key] ?? null"
-                        (ngModelChange)="setValue(field, $event)"
+                        [value]="booleanSelectValue(field)"
+                        (change)="setBooleanSelectValue(field, $any($event.target).value)"
                       >
-                        <option [ngValue]="null">Sin respuesta</option>
-                        <option [ngValue]="true">Sí</option>
-                        <option [ngValue]="false">No</option>
+                        <option value="" [selected]="currentValues()[field.key] == null">Sin respuesta</option>
+                        <option value="true" [selected]="currentValues()[field.key] === true">Sí</option>
+                        <option value="false" [selected]="currentValues()[field.key] === false">No</option>
                       </select>
                     }
                   }

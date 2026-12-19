@@ -1,7 +1,7 @@
 import { InteractionStatusService } from '../../core/services/interaction-status.service';
 import {afterNextRender, Component, ElementRef, inject, Injector, signal, viewChild} from '@angular/core';
 import {DOCUMENT} from '@angular/common';
-import {FormsModule} from '@angular/forms';
+import {FormField, email as emailValidator, form, maxLength, minLength, required} from '@angular/forms/signals';
 import {ActivatedRoute,Router,RouterLink} from '@angular/router';
 import {StaffService,staffError} from './staff.service';
 import {StaffPortalService} from './staff-portal.service';
@@ -13,7 +13,7 @@ import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme
 
 @Component({
   selector: 'app-staff-auth',
-  imports: [FormsModule, RouterLink, NgIcon, ThemeToggleComponent],
+  imports: [FormField, RouterLink, NgIcon, ThemeToggleComponent],
   providers: [provideIcons({ lucideArrowRight, lucideCalendarDays, lucideEye, lucideEyeOff, lucideStethoscope })],
   templateUrl: './staff-auth.component.html',
   styleUrl: './staff-auth.component.css',
@@ -30,10 +30,36 @@ export class StaffAuthComponent {
  readonly recoverySteps = ['Correo', 'Código', 'Contraseña'];
  readonly busy = signal(false);
  readonly error = signal('');
- email = '';
- password = '';
- confirmPassword = '';
- code = '';
+ readonly authModel = signal({ email: '', password: '', confirmPassword: '', code: '' });
+ readonly authForm = form(this.authModel, p => {
+   required(p.email, { when: () => !this.fromLink });
+   maxLength(p.email, 254);
+   required(p.code, { when: () => this.mode !== 'login' && !this.fromLink });
+   maxLength(p.code, 43);
+   required(p.password);
+   minLength(p.password, 6);
+   maxLength(p.password, 72);
+ });
+ readonly recoveryEmailForm = form(this.authModel, p => {
+   required(p.email);
+   emailValidator(p.email);
+   maxLength(p.email, 254);
+ });
+ readonly recoveryPasswordForm = form(this.authModel, p => {
+   required(p.password);
+   minLength(p.password, 6);
+   maxLength(p.password, 72);
+   required(p.confirmPassword);
+   maxLength(p.confirmPassword, 72);
+ });
+ get email(): string { return this.authModel().email; }
+ set email(value: string) { this.authModel.update(m => ({ ...m, email: value })); }
+ get password(): string { return this.authModel().password; }
+ set password(value: string) { this.authModel.update(m => ({ ...m, password: value })); }
+ get confirmPassword(): string { return this.authModel().confirmPassword; }
+ set confirmPassword(value: string) { this.authModel.update(m => ({ ...m, confirmPassword: value })); }
+ get code(): string { return this.authModel().code; }
+ set code(value: string) { this.authModel.update(m => ({ ...m, code: value })); }
  private resetToken = '';
  private readonly injector = inject(Injector);
  private readonly recoveryHeading = viewChild<ElementRef<HTMLElement>>('recoveryHeading');

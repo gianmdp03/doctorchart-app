@@ -60,8 +60,8 @@
               type="text"
               class="dc-input"
               maxlength="80"
-              [ngModel]="licenseDraft()"
-              (ngModelChange)="licenseDraft.set($event)"
+              [value]="licenseDraft()"
+              (input)="licenseDraft.set($any($event.target).value)"
               placeholder="Ej.: MN 148.920 · MP 45.310"
             />
             <button

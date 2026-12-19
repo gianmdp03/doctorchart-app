@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormField, form, maxLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -14,7 +14,7 @@ import { cropSquare } from './crop-square';
 
 @Component({
   selector: 'app-customer-account-profile',
-  imports: [FormsModule, RouterLink],
+  imports: [FormField, RouterLink],
   providers: [CustomerAccountApi],
   templateUrl: './profile-page.html',
   styleUrls: ['./account.css', './profile-page.css'],
@@ -43,8 +43,12 @@ export class CustomerProfilePage {
   readonly horizontal = signal(50);
   readonly vertical = signal(50);
   readonly removePhoto = signal(false);
-  fullName = '';
-  phone = '';
+  readonly profileModel = signal({ fullName: '', phone: '' });
+  readonly profileForm = form(this.profileModel, p => {
+    required(p.fullName);
+    maxLength(p.fullName, 160);
+    maxLength(p.phone, 60);
+  });
 
   constructor() {
     this.destroy.onDestroy(() => {
@@ -107,8 +111,7 @@ export class CustomerProfilePage {
     const profile = await this.api.profile();
     if (this.destroy.destroyed || this.context.owner() !== owner) return;
     this.profile.set(profile);
-    this.fullName = profile.fullName;
-    this.phone = profile.phone;
+    this.profileModel.set({ fullName: profile.fullName, phone: profile.phone });
     if (!profile.hasAvatar) { this.replaceImage(''); return; }
     const photo = await this.api.image('account/avatar');
     if (!this.destroy.destroyed && this.context.owner() === owner) this.replaceImage(URL.createObjectURL(photo));
@@ -121,15 +124,15 @@ export class CustomerProfilePage {
   }
 
   async save(): Promise<void> {
-    const name = this.fullName.trim();
+    const { fullName, phone } = this.profileModel();
+    const name = fullName.trim();
     if (!name) { this.error.set('Ingresá tu nombre completo.'); return; }
     await this.run(async () => {
       const owner = this.context.owner();
-      const profile = await this.api.saveProfile(name, this.phone.trim());
+      const profile = await this.api.saveProfile(name, phone.trim());
       if (this.destroy.destroyed || this.context.owner() !== owner) return;
       this.profile.set(profile);
-      this.fullName = profile.fullName;
-      this.phone = profile.phone;
+      this.profileModel.set({ fullName: profile.fullName, phone: profile.phone });
       this.notice.set('Perfil guardado.');
     }, 'No pudimos guardar tu perfil.');
   }

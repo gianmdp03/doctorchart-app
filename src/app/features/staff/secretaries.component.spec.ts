@@ -75,8 +75,8 @@ describe('Simplified secretary creation', () => {
     c.openInvite();
     fixture.detectChanges();
 
-    const email = fixture.nativeElement.querySelector('input[name=email]') as HTMLInputElement;
-    const phone = fixture.nativeElement.querySelector('app-phone-input[name=phone]') as HTMLElement;
+    const email = fixture.nativeElement.querySelector('input[type=email]') as HTMLInputElement;
+    const phone = fixture.nativeElement.querySelector('app-phone-input') as HTMLElement;
     expect(email.required).toBe(true);
     expect(phone).not.toBeNull();
     expect(phone.hasAttribute('required')).toBe(false);

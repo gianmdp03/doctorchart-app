@@ -10,7 +10,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ActivePatientService } from '../../core/services/active-patient.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -23,7 +22,7 @@ import { extractInitials } from '../../core/utils/extract-initials';
 
 @Component({
   selector: 'app-user-profile-page',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink],
   templateUrl: './user-profile-page.component.html',
   styleUrl: './user-profile-page.component.css',
 })

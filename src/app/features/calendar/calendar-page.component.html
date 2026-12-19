@@ -58,8 +58,8 @@
               [emptyOptionLabel]="delegated.doctorAssignments().length === 1 ? null : 'Seleccioná un consultorio'"
               placeholder="Seleccioná un consultorio"
               searchPlaceholder="Buscar consultorio…"
-              [ngModel]="delegated.selectedKey()"
-              (ngModelChange)="changeStaffAssignment($event ?? '')"
+              [value]="delegated.selectedKey()"
+              (valueChange)="changeStaffAssignment($event ?? '')"
               [selectDisabled]="writing()"
             />
           </div>
@@ -75,8 +75,8 @@
             emptyOptionLabel="Todas mis agendas"
             placeholder="Todas mis agendas"
             searchPlaceholder="Buscar consultorio…"
-            [ngModel]="clinicId"
-            (ngModelChange)="changeClinic($event ?? '')"
+            [value]="clinicId"
+            (valueChange)="changeClinic($event ?? '')"
             [selectDisabled]="writing()"
           />
         </div>
@@ -139,7 +139,7 @@
     <div id="calendar-filters" class="calendar-filters">
       <label>
         <span>Modalidad</span>
-        <select aria-label="Filtrar agenda por modalidad" [(ngModel)]="modalityFilter" (ngModelChange)="changeFilters()">
+        <select aria-label="Filtrar agenda por modalidad" [value]="modalityFilter" (change)="modalityFilter = $any($event.target).value; changeFilters()">
           <option value="">Todas</option>
           <option value="IN_PERSON">Presencial</option>
           <option value="TELECONSULTATION">Teleconsulta</option>
@@ -147,7 +147,7 @@
       </label>
       <label>
         <span>Especialidad</span>
-        <select aria-label="Filtrar agenda por especialidad" [(ngModel)]="contextFilter" (ngModelChange)="changeFilters()">
+        <select aria-label="Filtrar agenda por especialidad" [value]="contextFilter" (change)="contextFilter = $any($event.target).value; changeFilters()">
           <option value="">Todas las especialidades</option>
           @for (context of workspace.contexts(); track context.id) {
             <option [value]="'' + context.id">{{ context.specialty.name }}</option>
@@ -156,7 +156,7 @@
       </label>
       <label>
         <span>Estado</span>
-        <select aria-label="Filtrar agenda por estado" [(ngModel)]="statusFilter" (ngModelChange)="changeFilters()">
+        <select aria-label="Filtrar agenda por estado" [value]="statusFilter" (change)="statusFilter = $any($event.target).value; changeFilters()">
           <option value="">Todos los estados</option>
           @for (status of statuses; track status) {
             <option [value]="status">{{ statusLabel(status, modalityFilter || clinic(clinicId)?.modality) }}</option>
@@ -205,8 +205,8 @@
           class="month-overview"
           [inlineMonth]="true"
           inputLabel="Elegir día de la agenda"
-          [ngModel]="visibleDays()[0]?.date ?? selectedDay()"
-          (ngModelChange)="changeDate($event)"
+          [value]="visibleDays()[0]?.date ?? selectedDay()"
+          (valueChange)="changeDate($event)"
           [disabled]="writing()"
         />
         <details class="color-guide" [open]="agendaGuideInitiallyOpen()">
@@ -515,8 +515,9 @@
                 #cancellationReason
                 id="cancel-reason"
                 rows="4"
-                [(ngModel)]="changeReason"
-                [maxlength]="reasonLimit"
+                [value]="changeReason"
+                (input)="changeReason = $any($event.target).value"
+                [attr.maxlength]="reasonLimit"
                 required
                 [disabled]="writing()"
                 aria-describedby="cancel-reason-help"
@@ -557,8 +558,8 @@
                   [options]="moveClinicOptions()"
                   [searchThreshold]="6"
                   searchPlaceholder="Buscar consultorio…"
-                  [(ngModel)]="moveClinic"
-                  (ngModelChange)="loadTargets()"
+                  [value]="moveClinic"
+                  (valueChange)="moveClinic = $event ?? ''; loadTargets()"
                   [selectDisabled]="writing()"
                 />
               </div>
@@ -574,7 +575,8 @@
                   emptyOptionLabel="Seleccioná un horario"
                   placeholder="Seleccioná un horario"
                   searchPlaceholder="Buscar horario…"
-                  [(ngModel)]="moveStart"
+                  [value]="moveStart"
+                  (valueChange)="moveStart = $event ?? ''"
                   [selectDisabled]="targetBusy() || writing()"
                 />
               </div>
@@ -589,8 +591,9 @@
               <textarea
                 id="move-reason"
                 rows="4"
-                [(ngModel)]="changeReason"
-                [maxlength]="reasonLimit"
+                [value]="changeReason"
+                (input)="changeReason = $any($event.target).value"
+                [attr.maxlength]="reasonLimit"
                 required
                 [disabled]="writing()"
                 aria-describedby="move-reason-help"
@@ -694,7 +697,7 @@
           </div>
         }
         @if (editor() === 'create' && slot(); as s) {
-          <form class="manual-form" aria-labelledby="manual-form-heading" ngNativeValidate (ngSubmit)="createForm.valid && create()" #createForm="ngForm">
+          <form class="manual-form" aria-labelledby="manual-form-heading" (submit)="submitCreate($event)">
             <header class="section-heading manual-form-header">
               <h3 id="manual-form-heading">Datos del turno</h3>
             </header>
@@ -734,8 +737,8 @@
                     emptyOptionLabel="Seleccioná otra opción"
                     placeholder="Seleccioná otra opción"
                     searchPlaceholder="Buscar día, horario o consultorio…"
-                    [ngModel]="''"
-                    (ngModelChange)="chooseDraftSlot($event ?? '')"
+                    [value]="''"
+                    (valueChange)="chooseDraftSlot($event ?? '')"
                     [selectDisabled]="loading()"
                   />
                 </div>
@@ -747,11 +750,11 @@
               <div class="contact-fields">
                 <label>
                   <span>Nombre y apellido</span>
-                  <input #contactInput id="booking-contact" name="contactName" [(ngModel)]="contactName" maxlength="160" required autocomplete="name" />
+                  <input #contactInput id="booking-contact" [formField]="createForm.contactName" autocomplete="name" />
                 </label>
                 <div class="picker-field">
                   <label for="booking-phone">Teléfono</label>
-                  <app-phone-input inputId="booking-phone" name="phone" [(ngModel)]="contactPhone" required [showErrors]="createForm.submitted" />
+                  <app-phone-input inputId="booking-phone" [formField]="createForm.contactPhone" [showErrors]="createAttempted()" />
                 </div>
               </div>
               @if (bookingForm(); as form) {
@@ -764,19 +767,19 @@
                 <p role="status">Cargando formulario…</p>
               }
               <label class="checkbox">
-                <input id="booking-different" name="different" type="checkbox" [(ngModel)]="differentPerson" />
+                <input id="booking-different" type="checkbox" [formField]="createForm.differentPerson" />
                 El turno es para otra persona
               </label>
               @if (differentPerson) {
                 <label class="attendee-field">
                   <span>Nombre de quien será atendido</span>
-                  <input id="booking-attendee" name="attendee" [(ngModel)]="attendeeName" maxlength="160" required />
+                  <input id="booking-attendee" [formField]="createForm.attendeeName" />
                 </label>
               }
             </fieldset>
             <footer class="manual-actions">
               <button type="button" [disabled]="writing()" (click)="cancelCreate()">Descartar</button>
-              <button type="submit" id="booking-create" class="dc-button dc-button--primary primary" [disabled]="!validCreate() || createForm.invalid">
+              <button type="submit" id="booking-create" class="dc-button dc-button--primary primary" [disabled]="!validCreate()">
                 {{ writing() ? 'Confirmando…' : 'Confirmar turno' }}
               </button>
             </footer>

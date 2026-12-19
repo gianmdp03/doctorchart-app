@@ -2,12 +2,9 @@ import { UserClockService } from '../../../core/services/user-clock.service';
 import {
   Component,
   computed,
-  EventEmitter,
   inject,
   input,
-  Input,
-  Output,
-  signal,
+  output,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -51,31 +48,25 @@ export class PatientBannerComponent {
   readonly activePatientService = inject(ActivePatientService);
   readonly recordActions = inject(PatientRecordActionsService);
 
-  private readonly patientInput = signal<PatientDetailDTO | null>(null);
-  @Input() set patient(value: PatientDetailDTO | null) {
-    this.patientInput.set(value);
-  }
-  get patient(): PatientDetailDTO | null {
-    return this.patientInput();
-  }
-  @Output() newEncounter = new EventEmitter<void>();
-  @Output() editPatient = new EventEmitter<void>();
-  @Output() viewCurves = new EventEmitter<void>();
+  readonly patient = input<PatientDetailDTO | null>(null);
+  readonly newEncounter = output<void>();
+  readonly editPatient = output<void>();
+  readonly viewCurves = output<void>();
   readonly staffMode = input(false);
   readonly staffCanEdit = input(false);
 
   readonly initials = computed(() => {
-    const p = this.patient || this.activePatientService.activePatient();
+    const p = this.patient() || this.activePatientService.activePatient();
     return extractInitials(p?.fullName, 'DP');
   });
 
   readonly nationalId = computed(() => {
-    const p = this.patient || this.activePatientService.activePatient();
+    const p = this.patient() || this.activePatientService.activePatient();
     return p?.nationalId || '—';
   });
 
   readonly isChild = computed(() => {
-    const p = this.patient || this.activePatientService.activePatient();
+    const p = this.patient() || this.activePatientService.activePatient();
     if (!p?.birthDate) return false;
     const birth = new Date(p.birthDate + 'T00:00:00');
     const today = new Date(this.clock.day() + 'T00:00:00');
@@ -88,7 +79,7 @@ export class PatientBannerComponent {
   });
 
   readonly dynamicAge = computed(() => {
-    const p = this.patient || this.activePatientService.activePatient();
+    const p = this.patient() || this.activePatientService.activePatient();
     if (!p?.birthDate) return 'Edad desconocida';
 
     const birth = new Date(p.birthDate + 'T00:00:00');
@@ -124,7 +115,7 @@ export class PatientBannerComponent {
   });
 
   readonly sexLabel = computed(() => {
-    const p = this.patient || this.activePatientService.activePatient();
+    const p = this.patient() || this.activePatientService.activePatient();
     const g = p?.gender;
     if (g === 'MALE' || g === 'M') return 'Masculino';
     if (g === 'FEMALE' || g === 'F') return 'Femenino';
@@ -132,7 +123,7 @@ export class PatientBannerComponent {
   });
 
   readonly pretermSummary = computed(() => {
-    const p = this.patient || this.activePatientService.activePatient();
+    const p = this.patient() || this.activePatientService.activePatient();
     const peri = p?.personalHistory?.perinatalInfo;
     if (!p?.birthDate || peri?.gestationalAgeWeeks == null) return null;
     const gaWeeks = peri.gestationalAgeWeeks;
@@ -178,7 +169,7 @@ export class PatientBannerComponent {
   });
 
   readonly coverageInfo = computed(() => {
-    const p = this.patient || this.activePatientService.activePatient();
+    const p = this.patient() || this.activePatientService.activePatient();
     const ins = p?.insuranceInfo;
     const provider = ins?.providerName?.trim() || '';
     const plan = ins?.planName?.trim() || '';
@@ -206,7 +197,7 @@ export class PatientBannerComponent {
   }
 
   readonly allergyList = computed<string[]>(() => {
-    const p = this.patient || this.activePatientService.activePatient();
+    const p = this.patient() || this.activePatientService.activePatient();
     const allergies = this.reportedHistory(p, 'ALLERGY');
     if (p?.allergies && p.allergies.length > 0) {
       allergies.push(...p.allergies);
@@ -218,7 +209,7 @@ export class PatientBannerComponent {
   });
 
   readonly chronicConditionList = computed<string[]>(() => {
-    const p = this.patient || this.activePatientService.activePatient();
+    const p = this.patient() || this.activePatientService.activePatient();
     const list = this.reportedHistory(p, 'PROBLEM');
     if (p?.chronicConditions && p.chronicConditions.length > 0) {
       list.push(...p.chronicConditions);
@@ -286,10 +277,12 @@ export class PatientBannerComponent {
 
   goToCurves(): void {
     if (!this.recordActions.has('VIEW_GROWTH') || !this.isChild()) return;
-    if (this.viewCurves.observed) {
+    const listeners = (this.viewCurves as unknown as { listeners?: Array<unknown> | null }).listeners;
+    const currentPatient = this.patient();
+    if (listeners?.some(Boolean)) {
       this.viewCurves.emit();
-    } else if (this.patient) {
-      this.router.navigate(['/patients', this.patient.id], { queryParams: { tab: 'growth' } });
+    } else if (currentPatient) {
+      this.router.navigate(['/patients', currentPatient.id], { queryParams: { tab: 'growth' } });
     }
   }
 }

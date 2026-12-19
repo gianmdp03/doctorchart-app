@@ -10,7 +10,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideAlertCircle,
@@ -38,7 +37,7 @@ const LAST_LOCATION_STORAGE_KEY = 'dc_summary_last_location';
 
 @Component({
   selector: 'app-patient-clinical-summaries',
-  imports: [FormsModule, NgIcon, AnnulmentPromptComponent],
+  imports: [NgIcon, AnnulmentPromptComponent],
   providers: [
     provideIcons({
       lucideFileText,

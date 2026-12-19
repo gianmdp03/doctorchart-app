@@ -9,11 +9,9 @@ import { wizardRecordEntries } from '../../../core/models/wizard-record-display'
 import {
   Component,
   computed,
-  EventEmitter,
-  Input,
-  OnChanges,
-  SimpleChanges,
-  Output,
+  effect,
+  input,
+  output,
   signal,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -29,19 +27,13 @@ import { validIsoDate } from '../../../core/models/form-validation';
   templateUrl: './clinical-timeline.component.html',
   styleUrl: './clinical-timeline.component.css',
 })
-export class ClinicalTimelineComponent implements OnChanges {
-  private readonly encounterRows = signal<ClinicalEncounterList[]>([]);
-  @Input() set encounters(value: ClinicalEncounterList[]) {
-    this.encounterRows.set(value);
-  }
-  get encounters(): ClinicalEncounterList[] {
-    return this.encounterRows();
-  }
-  @Input() isLoading = false;
-  @Input() canPrint = false;
-  @Output() viewDetail = new EventEmitter<number>();
-  @Output() deleteEncounter = new EventEmitter<number>();
-  @Output() printHistory = new EventEmitter<{ fromDate?: string; toDate?: string }>();
+export class ClinicalTimelineComponent {
+  readonly encounters = input<ClinicalEncounterList[]>([]);
+  readonly isLoading = input(false);
+  readonly canPrint = input(false);
+  readonly viewDetail = output<number>();
+  readonly deleteEncounter = output<number>();
+  readonly printHistory = output<{ fromDate?: string; toDate?: string }>();
 
   // Cards start closed; retain explicit expansion while the same records refresh.
   readonly expandedCardIds = signal<Set<number>>(new Set());
@@ -66,7 +58,7 @@ export class ClinicalTimelineComponent implements OnChanges {
   });
 
   readonly filteredEncounters = computed<ClinicalEncounterList[]>(() => {
-    const list = this.encounters || [];
+    const list = this.encounters() || [];
     const from = this.fromDate();
     const to = this.toDate();
     if (this.dateRangeError() || (from && !validIsoDate(from)) || (to && !validIsoDate(to)))
@@ -136,13 +128,13 @@ export class ClinicalTimelineComponent implements OnChanges {
     this.datePreset.set('ALL');
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['encounters']) {
-      const available = new Set(this.encounters.map((row) => row.id));
+  constructor() {
+    effect(() => {
+      const available = new Set(this.encounters().map((row) => row.id));
       this.expandedCardIds.update(
         (current) => new Set([...current].filter((id) => available.has(id))),
       );
-    }
+    });
   }
 
   isCardExpanded(id: number): boolean {

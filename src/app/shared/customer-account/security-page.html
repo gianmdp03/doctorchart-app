@@ -8,20 +8,20 @@
   <div class="security-grid">
   <section class="panel" aria-labelledby="email-title">
     <h2 id="email-title">Cambiar correo electrónico</h2>
-    <form (ngSubmit)="changeEmail()" #emailForm="ngForm">
-      <label>Correo nuevo<input name="email" type="email" [(ngModel)]="email" autocomplete="email" email required maxlength="254"></label>
-      <label>Contraseña actual<input name="currentPassword" type="password" [(ngModel)]="currentPassword" autocomplete="current-password" required maxlength="128"></label>
+    <form (submit)="$event.preventDefault(); changeEmail()" novalidate>
+      <label>Correo nuevo<input type="email" [formField]="emailForm.email" autocomplete="email"></label>
+      <label>Contraseña actual<input type="password" [formField]="emailForm.currentPassword" autocomplete="current-password"></label>
       <p class="field-help">Puede ser necesario confirmar el cambio desde ambas direcciones.</p>
-      <div class="actions form-submit"><button class="button primary" type="submit" [disabled]="busy() || emailForm.invalid">Solicitar cambio de correo</button></div>
+      <div class="actions form-submit"><button class="button primary" type="submit" [disabled]="busy() || emailForm().invalid()">Solicitar cambio de correo</button></div>
     </form>
   </section>
   <section class="panel" aria-labelledby="password-title">
     <h2 id="password-title">Cambiar contraseña</h2>
-    <form (ngSubmit)="changePassword()" #passwordForm="ngForm">
-      <label>Contraseña nueva<input name="password" type="password" [(ngModel)]="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
-      <label>Repetir contraseña<input name="confirmation" type="password" [(ngModel)]="confirmation" autocomplete="new-password" maxlength="128" required></label>
+    <form (submit)="$event.preventDefault(); changePassword()" novalidate>
+      <label>Contraseña nueva<input type="password" [formField]="passwordForm.password" autocomplete="new-password"></label>
+      <label>Repetir contraseña<input type="password" [formField]="passwordForm.confirmation" autocomplete="new-password"></label>
       <p class="field-help">Usá entre 8 y 128 caracteres.</p>
-      <div class="actions form-submit"><button class="button primary" type="submit" [disabled]="busy() || passwordForm.invalid">Actualizar contraseña</button></div>
+      <div class="actions form-submit"><button class="button primary" type="submit" [disabled]="busy() || passwordForm().invalid()">Actualizar contraseña</button></div>
     </form>
   </section>
   </div>

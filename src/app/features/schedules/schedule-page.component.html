@@ -131,8 +131,8 @@
               [options]="switchClinicOptions()"
               [searchThreshold]="6"
               searchPlaceholder="Buscar consultorio…"
-              [ngModel]="selected.id"
-              (ngModelChange)="selectClinic($event ?? '')"
+              [value]="selected.id"
+              (valueChange)="selectClinic($event ?? '')"
               [selectDisabled]="saving()"
             />
           </div>
@@ -247,7 +247,8 @@
                     min="5"
                     max="480"
                     step="1"
-                    [(ngModel)]="blockMinutes"
+                    [value]="blockMinutes"
+                    (input)="onBlockMinutesInput($event)"
                     aria-label="Minutos por turno"
                   />
                   <span class="unit" aria-hidden="true">min</span>
@@ -264,8 +265,8 @@
                   [searchThreshold]="6"
                   placeholder="Elegí una especialidad"
                   searchPlaceholder="Buscar especialidad…"
-                  [ngModel]="specialty()?.id ?? ''"
-                  (ngModelChange)="chooseSpecialty($event ?? '')"
+                  [value]="specialty()?.id ?? ''"
+                  (valueChange)="chooseSpecialty($event ?? '')"
                 />
               </div>
             }
@@ -331,14 +332,14 @@
                       <div class="block-card slot-row">
                         <div class="slot-times">
                           <app-time-picker
-                            [ngModel]="range.start"
-                            (ngModelChange)="range.start = $event; keepDraft()"
+                            [value]="range.start"
+                            (valueChange)="range.start = $event; keepDraft()"
                             [label]="weekdays[day.weekday - 1] + ' inicio ' + (i + 1)"
                           />
                           <span class="time-sep" aria-hidden="true">a</span>
                           <app-time-picker
-                            [ngModel]="range.end"
-                            (ngModelChange)="range.end = $event; keepDraft()"
+                            [value]="range.end"
+                            (valueChange)="range.end = $event; keepDraft()"
                             [label]="weekdays[day.weekday - 1] + ' fin ' + (i + 1)"
                             [allowEndOfDay]="true"
                           />
@@ -350,8 +351,8 @@
                             type="number"
                             min="5"
                             max="480"
-                            [ngModel]="range.slotMinutes"
-                            (ngModelChange)="range.slotMinutes = $event; keepDraft()"
+                            [value]="range.slotMinutes ?? ''"
+                            (input)="range.slotMinutes = parseOptionalNumber($event); keepDraft()"
                           />
                           <span class="unit" aria-hidden="true">min</span>
                         </label>
@@ -557,8 +558,8 @@
           min="0"
           max="525600"
           step="1"
-          [ngModel]="draft.minNoticeMinutes"
-          (ngModelChange)="draft.minNoticeMinutes = $event; keepDraft()"
+          [value]="draft.minNoticeMinutes ?? ''"
+          (input)="draft.minNoticeMinutes = parseNullableNumber($event); keepDraft()"
           placeholder="0 permite disponibilidad inmediata"
         />
         <small class="muted">Tiempo mínimo entre la reserva y la consulta.</small>
@@ -571,8 +572,8 @@
           min="1"
           max="366"
           step="1"
-          [ngModel]="draft.maxAdvanceDays"
-          (ngModelChange)="draft.maxAdvanceDays = $event; keepDraft()"
+          [value]="draft.maxAdvanceDays ?? ''"
+          (input)="draft.maxAdvanceDays = parseNullableNumber($event); keepDraft()"
           placeholder="Ingresá el horizonte"
         />
         <small class="muted">Hasta cuántos días hacia adelante se puede reservar.</small>
@@ -598,8 +599,8 @@
           <label>
             <span>Motivo</span>
             <input
-              [ngModel]="exception.label"
-              (ngModelChange)="exception.label = $event; keepDraft()"
+              [value]="exception.label"
+              (input)="exception.label = $any($event.target).value; keepDraft()"
               maxlength="160"
               placeholder="Ej.: vacaciones…"
             />
@@ -607,8 +608,8 @@
           <div class="picker-field">
             <label [attr.for]="'exception-from-' + e">Fecha inicial</label>
             <app-date-picker
-              [ngModel]="exception.from"
-              (ngModelChange)="exception.from = $event; keepDraft()"
+              [value]="exception.from"
+              (valueChange)="exception.from = $event; keepDraft()"
               [inputId]="'exception-from-' + e"
               [inputLabel]="'Fecha inicial de la excepción ' + (e + 1)"
             />
@@ -616,8 +617,8 @@
           <div class="picker-field">
             <label [attr.for]="'exception-through-' + e">Fecha final (opcional)</label>
             <app-date-picker
-              [ngModel]="exception.through"
-              (ngModelChange)="exception.through = $event; keepDraft()"
+              [value]="exception.through"
+              (valueChange)="exception.through = $event; keepDraft()"
               [inputId]="'exception-through-' + e"
               [inputLabel]="'Fecha final (opcional) de la excepción ' + (e + 1)"
             />
@@ -643,23 +644,23 @@
                     type="number"
                     min="5"
                     max="480"
-                    [ngModel]="range.slotMinutes"
-                    (ngModelChange)="range.slotMinutes = $event; keepDraft()"
+                    [value]="range.slotMinutes ?? ''"
+                    (input)="range.slotMinutes = parseOptionalNumber($event); keepDraft()"
                   />
                 </label>
                 <div class="picker-field">
                   <span aria-hidden="true">Desde</span>
                   <app-time-picker
-                    [ngModel]="range.start"
-                    (ngModelChange)="range.start = $event; keepDraft()"
+                    [value]="range.start"
+                    (valueChange)="range.start = $event; keepDraft()"
                     [label]="'Inicio del bloque de excepción ' + (r + 1) + ' del período ' + (e + 1)"
                   />
                 </div>
                 <div class="picker-field">
                   <span aria-hidden="true">Hasta</span>
                   <app-time-picker
-                    [ngModel]="range.end"
-                    (ngModelChange)="range.end = $event; keepDraft()"
+                    [value]="range.end"
+                    (valueChange)="range.end = $event; keepDraft()"
                     [label]="'Fin del bloque de excepción ' + (r + 1) + ' del período ' + (e + 1)"
                     [allowEndOfDay]="true"
                   />

@@ -1,23 +1,23 @@
 <section
   class="clinical-timeline-container"
   aria-labelledby="timeline-heading"
-  [attr.aria-busy]="isLoading"
+  [attr.aria-busy]="isLoading()"
 >
   <header class="timeline-heading">
     <div>
       <h2 id="timeline-heading">Consultas registradas</h2>
-      @if (!isLoading) {
+      @if (!isLoading()) {
         <p aria-live="polite">
           {{ filteredEncounters().length }}
           {{ filteredEncounters().length === 1 ? 'consulta' : 'consultas' }}
           @if (hasActiveDateFilter()) {
-            de {{ encounters.length }}
+            de {{ encounters().length }}
           }
         </p>
       }
     </div>
     <div class="timeline-heading-actions">
-      @if (filteredEncounters().length > 1 && !isLoading) {
+      @if (filteredEncounters().length > 1 && !isLoading()) {
         <button
           type="button"
           class="dc-button dc-button--quiet"
@@ -26,7 +26,7 @@
           {{ allVisibleExpanded() ? 'Cerrar vistas rápidas' : 'Expandir visibles' }}
         </button>
       }
-      @if (canPrint && !isLoading) {
+      @if (canPrint() && !isLoading()) {
         <button
           type="button"
           class="dc-button print-history-btn"
@@ -39,7 +39,7 @@
     </div>
   </header>
 
-  @if (encounters.length) {
+  @if (encounters().length) {
     <div class="timeline-filters">
       <div class="date-preset-chips" role="group" aria-label="Período de las consultas">
         @for (preset of presets; track preset.id) {
@@ -80,11 +80,11 @@
     </div>
   }
 
-  @if (isLoading) {
+  @if (isLoading()) {
     <p class="timeline-state" role="status">Cargando consultas…</p>
   } @else if (filteredEncounters().length === 0) {
     <div class="timeline-state">
-      @if (encounters.length && hasActiveDateFilter()) {
+      @if (encounters().length && hasActiveDateFilter()) {
         <h3>No hay consultas en ese período</h3>
         <button type="button" class="dc-button dc-button--quiet" (click)="clearDateFilter()">
           Ver todas las consultas

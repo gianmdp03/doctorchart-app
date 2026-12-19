@@ -1,4 +1,3 @@
-import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
 import { PhoneDisplayPipe } from '../../shared/phone-input/phone-display.pipe';
 import { PhoneInputComponent } from '../../shared/phone-input/phone-input.component';
 import {
@@ -15,7 +14,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormField, form, maxLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
@@ -66,7 +65,7 @@ import { GoogleMeetService } from '../../core/services/google-meet.service';
 import { httpErrorMessage } from '../../core/utils/user-error';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import { PublicBookingDetails, PublicBookingForm } from '../appointments/appointments.models';
-import { BookingPortalFieldsComponent, bookingPortalIntake } from './booking-portal-fields.component';
+import { BookingPortalFieldsComponent, bookingPortalIntake, isBookingPortalValid } from './booking-portal-fields.component';
 import {
   Booking,
   BookingEvent,
@@ -111,7 +110,7 @@ export interface ActiveFilterChip {
     AgendaComponent,
     AsyncPipe,
     PhoneDisplayPipe,
-    FormsModule,
+    FormField,
     PhoneInputComponent,
     BookingPortalFieldsComponent,
     RouterLink,
@@ -147,7 +146,6 @@ export class CalendarPageComponent {
   private readonly router = inject(Router, { optional: true });
   private readonly turnosNav = inject(TurnosNavService);
   readonly staff = this.route?.snapshot?.data?.['staffAgenda'] ? inject(StaffAgenda) : null;
-  private staffLoaded = false;
   readonly workspace = inject(WorkspaceStore);
   private readonly api = inject(BookingsService);
   private readonly googleMeet = inject(GoogleMeetService, { optional: true });
@@ -433,10 +431,44 @@ export class CalendarPageComponent {
   modalityFilter: AppointmentModality | '' = '';
   date = this.startOfWeek(this.dateToday());
   clinicId = '';
-  contactName = '';
-  contactPhone: string | null = null;
-  attendeeName = '';
-  differentPerson = false;
+  readonly createAttempted = signal(false);
+  readonly createModel = signal({
+    contactName: '',
+    contactPhone: null as string | null,
+    attendeeName: '',
+    differentPerson: false,
+  });
+  readonly createForm = form(this.createModel, p => {
+    required(p.contactName);
+    maxLength(p.contactName, 160);
+    required(p.contactPhone);
+    required(p.attendeeName, { when: () => this.createModel().differentPerson });
+    maxLength(p.attendeeName, 160);
+  });
+  get contactName(): string {
+    return this.createModel().contactName;
+  }
+  set contactName(value: string) {
+    this.createModel.update(m => ({ ...m, contactName: value }));
+  }
+  get contactPhone(): string | null {
+    return this.createModel().contactPhone;
+  }
+  set contactPhone(value: string | null) {
+    this.createModel.update(m => ({ ...m, contactPhone: value }));
+  }
+  get attendeeName(): string {
+    return this.createModel().attendeeName;
+  }
+  set attendeeName(value: string) {
+    this.createModel.update(m => ({ ...m, attendeeName: value }));
+  }
+  get differentPerson(): boolean {
+    return this.createModel().differentPerson;
+  }
+  set differentPerson(value: boolean) {
+    this.createModel.update(m => ({ ...m, differentPerson: value }));
+  }
   moveDate = this.date;
   moveClinic = '';
   moveStart = '';
@@ -1099,6 +1131,7 @@ export class CalendarPageComponent {
     this.receipt = null;
     this.detailBusy.set(false);
     this.targetBusy.set(false);
+    this.createAttempted.set(false);
     this.contactName = '';
     this.contactPhone = null;
     this.attendeeName = '';
@@ -1205,19 +1238,26 @@ export class CalendarPageComponent {
     }
   }
   validCreate() {
+    const form = this.bookingForm();
     return (
       !this.writing() &&
       this.canBook(this.slot()?.clinic) &&
       !this.conflict() &&
       !!this.slot() &&
-      !!this.bookingForm() &&
+      !!form &&
+      !this.createForm().invalid() &&
       !!this.contactPhone &&
-      /^[0-9]{5,8}$/.test(this.portalDraft.document.trim()) &&
-      !!this.portalDraft.email.trim() &&
+      isBookingPortalValid(form, this.portalDraft) &&
       this.contactName.trim().length > 0 &&
       this.contactName.trim().length <= 160 &&
       (!this.differentPerson || (this.attendeeName.trim().length > 0 && this.attendeeName.trim().length <= 160))
     );
+  }
+  submitCreate(event: Event) {
+    event.preventDefault();
+    this.createAttempted.set(true);
+    if (!this.validCreate()) return;
+    void this.create();
   }
   async create() {
     const slot = this.slot(),

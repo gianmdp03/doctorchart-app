@@ -1,4 +1,3 @@
-import { InteractionStatusService } from '../../../core/services/interaction-status.service';
 import { ClinicalContextService } from '../../../core/services/clinical-context.service';
 import { formatInstant } from '../../../core/date/user-time-zone';
 import {
@@ -37,7 +36,6 @@ export type PrescriptionOrderFormMode = 'MEDICATION' | 'STUDY';
 /** Record-scoped editor, independent of the consultation and growth modules. */
 @Injectable()
 export class PatientPrescriptionEditorStore {
-  private readonly interaction = inject(InteractionStatusService);
   private readonly clinicalScope = inject(ClinicalContextService);
   private readonly workspace = inject(WorkspaceStore);
   readonly staffMode = !!inject(ActivatedRoute, { optional: true })?.snapshot?.data?.['staffMode'];

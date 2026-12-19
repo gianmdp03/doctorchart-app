@@ -34,8 +34,8 @@
         <label class="sr-only" [attr.for]="dateInputId()">Ir a fecha</label>
         <app-date-picker
           [inputId]="dateInputId()" inputLabel="Ir a fecha"
-          [ngModel]="date()"
-          (ngModelChange)="dateChange.emit($event)"
+          [value]="date()"
+          (valueChange)="dateChange.emit($event)"
           [disabled]="writing()"
         />
       </div>

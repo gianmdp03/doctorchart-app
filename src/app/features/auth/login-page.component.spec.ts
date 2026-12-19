@@ -36,7 +36,7 @@ describe('LoginPageComponent', () => {
 
     const fixture = TestBed.createComponent(LoginPageComponent);
     fixture.detectChanges();
-    fixture.componentInstance.loginForm.setValue({ email: 'doc@example.com', password: 'password123' });
+    fixture.componentInstance.loginModel.set({ email: 'doc@example.com', password: 'password123' });
 
     await fixture.componentInstance.onLoginSubmit();
 
@@ -50,7 +50,7 @@ describe('LoginPageComponent', () => {
 
     const fixture = TestBed.createComponent(LoginPageComponent);
     fixture.detectChanges();
-    fixture.componentInstance.loginForm.setValue({ email: 'doc@example.com', password: 'password123' });
+    fixture.componentInstance.loginModel.set({ email: 'doc@example.com', password: 'password123' });
 
     await fixture.componentInstance.onLoginSubmit();
 

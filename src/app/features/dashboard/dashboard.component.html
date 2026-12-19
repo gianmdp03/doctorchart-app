@@ -346,8 +346,8 @@
           aria-labelledby="notes-title"
           class="notes-textarea"
           placeholder="Escribí un recordatorio o un pendiente…"
-          [ngModel]="quickNotes()"
-          (ngModelChange)="onNotesInput($event)"
+          [value]="quickNotes()"
+          (input)="onNotesInput($any($event.target).value)"
           rows="3"
         ></textarea>
         @if (isNotesDirty()) {

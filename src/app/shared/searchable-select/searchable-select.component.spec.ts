@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormField, form } from '@angular/forms/signals';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import {
   SearchableSelectComponent,
@@ -19,35 +19,36 @@ const CITIES: readonly SearchableSelectOption[] = [
 ];
 
 @Component({
-  imports: [ReactiveFormsModule, SearchableSelectComponent],
+  imports: [FormField, SearchableSelectComponent],
   template: `
     <app-searchable-select
       inputId="test-city"
       [options]="options()"
-      [formControl]="control"
+      [formField]="cityForm.city"
       emptyOptionLabel="Todas las localidades"
       searchPlaceholder="Buscar localidad…"
     />
   `,
 })
-class ReactiveHostComponent {
+class SignalFormHostComponent {
   readonly options = signal<readonly SearchableSelectOption[]>(CITIES);
-  readonly control = new FormControl('', { nonNullable: true });
+  readonly model = signal<{ city: string | null }>({ city: '' });
+  readonly cityForm = form(this.model);
 }
 
 @Component({
-  imports: [FormsModule, SearchableSelectComponent],
+  imports: [SearchableSelectComponent],
   template: `
     <app-searchable-select
       [options]="options"
       [emptyValue]="null"
       emptyOptionLabel="Seleccionar"
-      [ngModel]="value()"
-      (ngModelChange)="value.set($event)"
+      [value]="value()"
+      (valueChange)="value.set($event)"
     />
   `,
 })
-class NgModelHostComponent {
+class DirectModelHostComponent {
   readonly options = CITIES;
   readonly value = signal<string | null>(null);
 }
@@ -58,7 +59,7 @@ describe('SearchableSelectComponent', () => {
   beforeEach(async () => {
     Element.prototype.scrollIntoView = vi.fn();
     await TestBed.configureTestingModule({
-      imports: [ReactiveHostComponent, NgModelHostComponent],
+      imports: [SignalFormHostComponent, DirectModelHostComponent],
     }).compileComponents();
     overlayContainer = TestBed.inject(OverlayContainer);
   });
@@ -73,7 +74,7 @@ describe('SearchableSelectComponent', () => {
   });
 
   it('filters options accent-insensitively and ranks prefix matches first', () => {
-    const fixture = TestBed.createComponent(ReactiveHostComponent);
+    const fixture = TestBed.createComponent(SignalFormHostComponent);
     fixture.detectChanges();
 
     const trigger = fixture.nativeElement.querySelector('#test-city') as HTMLButtonElement;
@@ -104,8 +105,8 @@ describe('SearchableSelectComponent', () => {
   });
 
   it('commits only valid options and never free text when closing', () => {
-    const fixture = TestBed.createComponent(ReactiveHostComponent);
-    fixture.componentInstance.control.setValue('Córdoba');
+    const fixture = TestBed.createComponent(SignalFormHostComponent);
+    fixture.componentInstance.model.set({ city: 'Córdoba' });
     fixture.detectChanges();
 
     const trigger = fixture.nativeElement.querySelector('#test-city') as HTMLButtonElement;
@@ -122,16 +123,16 @@ describe('SearchableSelectComponent', () => {
 
     searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
-    expect(fixture.componentInstance.control.value).toBe('Córdoba');
+    expect(fixture.componentInstance.model().city).toBe('Córdoba');
 
     searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
-    expect(fixture.componentInstance.control.value).toBe('Córdoba');
+    expect(fixture.componentInstance.model().city).toBe('Córdoba');
     expect(trigger.textContent).toContain('Córdoba');
   });
 
-  it('selects filtered option via keyboard Enter and updates FormControl', () => {
-    const fixture = TestBed.createComponent(ReactiveHostComponent);
+  it('selects filtered option via keyboard Enter and updates Signal Form', () => {
+    const fixture = TestBed.createComponent(SignalFormHostComponent);
     fixture.detectChanges();
 
     const trigger = fixture.nativeElement.querySelector('#test-city') as HTMLButtonElement;
@@ -147,12 +148,12 @@ describe('SearchableSelectComponent', () => {
     searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.control.value).toBe('Mar del Plata');
+    expect(fixture.componentInstance.model().city).toBe('Mar del Plata');
     expect(trigger.textContent).toContain('Mar del Plata');
   });
 
-  it('supports ngModel with null emptyValue', async () => {
-    const fixture = TestBed.createComponent(NgModelHostComponent);
+  it('supports direct model binding with null emptyValue', async () => {
+    const fixture = TestBed.createComponent(DirectModelHostComponent);
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -180,7 +181,7 @@ describe('SearchableSelectComponent', () => {
   });
 
   it('caps large option lists initially and reveals all on demand', () => {
-    const fixture = TestBed.createComponent(ReactiveHostComponent);
+    const fixture = TestBed.createComponent(SignalFormHostComponent);
     const large: SearchableSelectOption[] = Array.from({ length: 500 }, (_, i) => ({
       value: `city-${i}`,
       label: `Localidad ${i}`,

@@ -1,5 +1,5 @@
-import { Component, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, NG_VALIDATORS, ValidationErrors, Validator } from '@angular/forms';
+import { Component, computed, effect, inject, input, model, output, signal, viewChild } from '@angular/core';
+import { FormValueControl, transformedValue } from '@angular/forms/signals';
 import { MatCalendar, MatDatepickerIntl, MatDatepickerModule } from '@angular/material/datepicker';
 import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } from '@angular/material/core';
 import { ArgentinaDateAdapter, ARGENTINA_DATE_FORMATS } from '../../core/date/argentina-date-adapter';
@@ -25,8 +25,6 @@ type CalendarStartView = 'month' | 'year' | 'multi-year';
   selector: 'app-date-picker',
   imports: [MatDatepickerModule],
   providers: [
-    { provide: NG_VALUE_ACCESSOR, useExisting: DatePickerComponent, multi: true },
-    { provide: NG_VALIDATORS, useExisting: DatePickerComponent, multi: true },
     { provide: DateAdapter, useClass: ArgentinaDateAdapter },
     { provide: MatDatepickerIntl, useValue: datepickerIntl },
     { provide: MAT_DATE_LOCALE, useValue: 'es-AR' },
@@ -35,9 +33,10 @@ type CalendarStartView = 'month' | 'year' | 'multi-year';
   templateUrl: './date-picker.component.html',
   styleUrl: './date-picker.component.css',
 })
-export class DatePickerComponent implements ControlValueAccessor, Validator {
+export class DatePickerComponent implements FormValueControl<string> {
   private readonly adapter = inject<DateAdapter<Date>>(DateAdapter);
-  readonly value = input<string | null | undefined>('');
+  readonly value = model<string>('');
+  readonly disabled = input(false);
   readonly inputId = input<string | null>(null);
   readonly inputLabel = input('Fecha');
   readonly inlineMonth = input(false);
@@ -46,19 +45,20 @@ export class DatePickerComponent implements ControlValueAccessor, Validator {
   readonly autocomplete = input('off');
   readonly invalid = input(false);
   readonly describedBy = input<string | null>(null);
+  readonly touch = output<void>();
   private readonly generatedId = 'dc-date-' + nextDatePickerId++;
   readonly fieldId = computed(() => this.inputId() || this.generatedId);
+  readonly isDisabled = computed(() => this.disabled());
   readonly fieldDescription = computed(() => [
     this.fieldId() + '-format',
     this.describedBy(),
     this.showError() && this.error() && !this.isDisabled() ? this.fieldId() + '-error' : null,
   ].filter(Boolean).join(' '));
-  readonly valueChange = output<string>();
   readonly startView = input<CalendarStartView>('month');
-  readonly max = input<string | null | undefined>(null);
+  readonly max = input<string | undefined, unknown>(undefined, { transform: (v: unknown) => (typeof v === 'string' ? v : undefined) });
+  readonly maxIso = input<string | null | undefined>(null);
   readonly showError = input(true);
   readonly selectedDate = signal<Date | null>(null);
-  readonly isDisabled = signal(false);
   readonly invalidInput = signal(false);
   readonly error = computed(() => {
     if (this.invalidInput()) return 'Ingresá una fecha válida con formato dd/MM/aaaa.';
@@ -77,27 +77,52 @@ export class DatePickerComponent implements ControlValueAccessor, Validator {
     return today;
   });
 
-  private onChange: (value: string) => void = () => undefined;
-  private onTouched: () => void = () => undefined;
-  private onValidatorChange: () => void = () => undefined;
+  private readonly parsed = transformedValue(this.value, {
+    parse: (raw: string) => {
+      const trimmed = raw.trim();
+      if (!trimmed) return { value: '' };
+      const date = this.toDate(trimmed);
+      if (!date) {
+        return {
+          value: trimmed,
+          error: { kind: 'date', message: 'Ingresá una fecha válida con formato dd/MM/aaaa.' },
+        };
+      }
+      const max = this.maxDate();
+      if (max && date > max) {
+        return {
+          value: trimmed,
+          error: { kind: 'date', message: 'La fecha supera el máximo permitido.' },
+        };
+      }
+      return { value: trimmed };
+    },
+    format: (val: string) => val ?? '',
+  });
 
   constructor() {
-    effect(() => this.selectedDate.set(this.toDate(this.value())));
+    effect(() => {
+      const v = this.value();
+      const date = this.toDate(v);
+      this.selectedDate.set(date);
+      this.invalidInput.set(!!v && !date);
+    });
     effect(() => {
       const month = this.month();
       const selected = this.selectedDate();
       if (month && selected) month.activeDate = selected;
     });
-    effect(() => { this.error(); this.onValidatorChange(); });
   }
 
-  writeValue(value: string | null): void { this.selectedDate.set(this.toDate(value)); this.invalidInput.set(!!value && !this.toDate(value)); }
-  registerOnChange(fn: (value: string) => void): void { this.onChange = fn; }
-  registerOnTouched(fn: () => void): void { this.onTouched = fn; }
-  setDisabledState(isDisabled: boolean): void { this.isDisabled.set(isDisabled); }
-
-  validate(): ValidationErrors | null { return this.error() ? { date: true } : null; }
-  registerOnValidatorChange(fn: () => void): void { this.onValidatorChange = fn; }
+  resetDisplay(value: string | null): void {
+    const next = value ?? '';
+    const date = this.toDate(next);
+    this.selectedDate.set(date);
+    this.invalidInput.set(!!next && !date);
+    if (this.value() !== next) {
+      this.value.set(next);
+    }
+  }
 
   onTextInput(raw: string): void { this.selectDate(this.adapter.parse(raw, ARGENTINA_DATE_FORMATS.parse.dateInput), raw); }
 
@@ -106,13 +131,11 @@ export class DatePickerComponent implements ControlValueAccessor, Validator {
     const iso = value ? this.toIsoDate(value) : raw.trim();
     this.invalidInput.set(!value && !!raw.trim());
     this.selectedDate.set(value);
-    this.onChange(iso);
-    this.onValidatorChange();
-    this.valueChange.emit(iso);
+    this.parsed.set(iso);
   }
 
-  markTouched(): void { this.onTouched(); }
-  maxDate(): Date | null { return this.toDate(this.max()); }
+  markTouched(): void { this.touch.emit(); }
+  maxDate(): Date | null { return this.toDate(this.maxIso() ?? this.max()); }
 
   private toDate(value: string | null | undefined): Date | null {
     const match = typeof value === 'string' ? value.match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;

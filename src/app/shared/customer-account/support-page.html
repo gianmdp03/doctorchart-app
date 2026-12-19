@@ -12,9 +12,9 @@
   @switch (mode) {
     @case ('list') {
       <section class="panel"><h2>Mis tickets</h2>
-        <form class="filters" (ngSubmit)="loadList()">
-          <label>Buscar ticket<input name="search" [(ngModel)]="search" type="search" placeholder="Asunto o referencia" maxlength="160"></label>
-          <label>Estado<select name="status" [(ngModel)]="statusFilter"><option value="">Todos</option>
+        <form class="filters" (submit)="$event.preventDefault(); loadList()" novalidate>
+          <label>Buscar ticket<input [formField]="filterForm.search" type="search" placeholder="Asunto o referencia"></label>
+          <label>Estado<select [formField]="filterForm.status"><option value="">Todos</option>
             <option value="open">Abierto</option><option value="in_review">En revisión</option><option value="resolved">Resuelto</option><option value="closed">Cerrado</option>
           </select></label>
           <button class="button" type="submit" [disabled]="busy()">Buscar</button>
@@ -34,9 +34,9 @@
     @case ('new') {
       <section class="panel ticket-form">
         @if (pending()) { <p class="notice" role="status">Hay un envío pendiente en esta pestaña. Podés reintentar el mismo ticket.</p> }
-        <form (ngSubmit)="send()" #ticketForm="ngForm">
-          <label>Asunto<input name="subject" [(ngModel)]="subject" minlength="5" maxlength="160" required [readOnly]="!!pending()"></label>
-          <label>Descripción<textarea name="description" [(ngModel)]="description" rows="6" minlength="20" maxlength="20000" required [readOnly]="!!pending()"></textarea></label>
+        <form (submit)="$event.preventDefault(); send()" novalidate>
+          <label>Asunto<input [formField]="ticketForm.subject"></label>
+          <label>Descripción<textarea [formField]="ticketForm.description" rows="6"></textarea></label>
           <p class="muted">Contanos qué intentaste hacer y qué pasó. Omití contraseñas y datos personales o clínicos.</p>
           <div class="actions attachment-zone"><input #file type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="upload(file)">
             <button class="button" type="button" [disabled]="busy() || !!pending() || attachments().length >= 3" (click)="file.click()">Adjuntar captura</button><small>Hasta 3 capturas</small>
@@ -44,7 +44,7 @@
           @for (attachment of attachments(); track attachment.id) {
             <div class="actions"><span>{{ attachment.name }}</span><button class="button" type="button" [disabled]="busy() || !!pending()" (click)="remove(attachment.id)">Quitar</button></div>
           }
-          <div class="actions form-submit"><button class="button primary" type="submit" [disabled]="busy() || ticketForm.invalid">{{ pending() ? 'Reintentar envío' : 'Enviar ticket' }}</button></div>
+          <div class="actions form-submit"><button class="button primary" type="submit" [disabled]="busy() || ticketForm().invalid()">{{ pending() ? 'Reintentar envío' : 'Enviar ticket' }}</button></div>
         </form>
       </section>
     }

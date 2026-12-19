@@ -41,10 +41,8 @@
           <span>Nombre identificatorio <span aria-hidden="true">*</span></span>
           <input
             type="text"
-            maxlength="120"
             placeholder="Ej: Dra. Paula Gómez / Dra. Julieta Pérez"
-            [ngModel]="name()"
-            (ngModelChange)="name.set($event)"
+            [formField]="signatureForm.name"
           />
         </label>
 
@@ -52,10 +50,8 @@
           <span>Aclaración / sello debajo de la firma (opcional)</span>
           <input
             type="text"
-            maxlength="200"
             placeholder="Ej: Dra. Julieta Pérez — MN 54321"
-            [ngModel]="stampText()"
-            (ngModelChange)="stampText.set($event)"
+            [formField]="signatureForm.stampText"
           />
         </label>
       </div>
@@ -63,8 +59,7 @@
       <label class="sig-checkbox">
         <input
           type="checkbox"
-          [ngModel]="isFavorite()"
-          (ngModelChange)="isFavorite.set($event)"
+          [formField]="signatureForm.isFavorite"
         />
         <span>Usar como firma favorita por defecto al emitir PDFs</span>
       </label>

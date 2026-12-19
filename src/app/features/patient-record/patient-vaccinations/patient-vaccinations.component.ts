@@ -14,7 +14,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { PatientDetailDTO } from '../../../core/models/patient.model';
 import {
   PatientVaccinationDose,
@@ -28,7 +27,7 @@ import { validIsoDate } from '../../../core/models/form-validation';
 import { AnnulmentPromptComponent } from '../annulment-prompt.component';
 @Component({
   selector: 'app-patient-vaccinations',
-  imports: [FormsModule, DatePickerComponent, AnnulmentPromptComponent],
+  imports: [DatePickerComponent, AnnulmentPromptComponent],
   templateUrl: './patient-vaccinations.component.html',
   styleUrl: './patient-vaccinations.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -201,9 +200,9 @@ export class PatientVaccinationsComponent {
       : this.patient().birthDate && appliedAt < this.patient().birthDate ? 'La fecha no puede ser anterior al nacimiento.' : null;
     this.dateErrors.update(errors => ({ ...errors, [dose.id]: error }));
     if (error) return;
-    if (appliedAt === dose.appliedAt) { picker?.writeValue(dose.appliedAt); return; }
+    if (appliedAt === dose.appliedAt) { picker?.resetDisplay(dose.appliedAt); return; }
     // Keep the visible value confirmed by the server while the write is pending.
-    picker?.writeValue(dose.appliedAt);
+    picker?.resetDisplay(dose.appliedAt);
     if (dose.status === 'APLICADA') this.persist(dose, true, appliedAt);
   }
   private persist(dose: PatientVaccinationDose, applied: boolean, appliedAt?: string, reason?: string) {

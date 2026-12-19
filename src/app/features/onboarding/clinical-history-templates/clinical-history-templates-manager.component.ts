@@ -8,7 +8,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import {
   DefaultEncounterTemplateInfo,
@@ -26,7 +25,7 @@ type ManagerViewMode = 'list' | 'create' | 'editor';
 
 @Component({
   selector: 'app-clinical-history-templates-manager',
-  imports: [FormsModule, FormFieldEditorComponent],
+  imports: [FormFieldEditorComponent],
   templateUrl: './clinical-history-templates-manager.component.html',
   styleUrl: './clinical-history-templates-manager.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -17,7 +17,7 @@ describe('Product signup', () => {
   it('submits the shared identity fields and shows sign-in and recovery options', async () => {
     const fixture = TestBed.createComponent(RegisterPageComponent);
     fixture.detectChanges();
-    fixture.componentInstance.form.setValue({
+    fixture.componentInstance.model.set({
       fullName: 'Nombre Prueba', dni: '12345678', email: 'merchant@example.test',
       password: 'test-password', confirmation: 'test-password', acceptTerms: true,
     });
@@ -39,14 +39,14 @@ describe('Product signup', () => {
     auth.signUp.mockResolvedValue({ data: { user: null, session: null }, error: failure });
     const fixture = TestBed.createComponent(RegisterPageComponent);
     fixture.detectChanges();
-    fixture.componentInstance.form.setValue({
+    fixture.componentInstance.model.set({
       fullName: 'Nombre Prueba', dni: '12345678', email: 'merchant@example.test',
       password: 'test-password', confirmation: 'test-password', acceptTerms: true,
     });
     await fixture.componentInstance.submit();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('No pudimos enviar el correo de confirmación');
-    expect(fixture.componentInstance.form.controls.email.value).toBe('merchant@example.test');
+    expect(fixture.componentInstance.form.email().value()).toBe('merchant@example.test');
     expect(fixture.componentInstance.awaitingConfirmation()).toBe(false);
   });
 
@@ -58,7 +58,7 @@ describe('Product signup', () => {
     auth.signUp.mockResolvedValue({ data: { user: null, session: null }, error });
     const fixture = TestBed.createComponent(RegisterPageComponent);
     fixture.detectChanges();
-    fixture.componentInstance.form.setValue({
+    fixture.componentInstance.model.set({
       fullName: 'Nombre Prueba', dni: '12345678', email: 'merchant@example.test',
       password: 'test-password', confirmation: 'test-password', acceptTerms: true,
     });
@@ -66,7 +66,7 @@ describe('Product signup', () => {
     await fixture.componentInstance.submit();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain(expectedMessage);
-    expect(fixture.componentInstance.form.controls.dni.value).toBe('12345678');
+    expect(fixture.componentInstance.form.dni().value()).toBe('12345678');
     expect(fixture.componentInstance.submitting()).toBe(false);
   });
 
@@ -83,7 +83,7 @@ describe('Product signup', () => {
   it('requires accepting Terms and Privacy before calling signUp', async () => {
     const fixture = TestBed.createComponent(RegisterPageComponent);
     fixture.detectChanges();
-    fixture.componentInstance.form.setValue({
+    fixture.componentInstance.model.set({
       fullName: 'Nombre Prueba', dni: '12345678', email: 'merchant@example.test',
       password: 'test-password', confirmation: 'test-password', acceptTerms: false,
     });

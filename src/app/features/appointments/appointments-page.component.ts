@@ -1,7 +1,7 @@
 import { httpErrorMessage } from '../../core/utils/user-error';
 import { PhoneInputComponent } from '../../shared/phone-input/phone-input.component';
 import {afterNextRender,Component,DestroyRef,ElementRef,Injector,PLATFORM_ID,computed,inject,signal,viewChildren} from '@angular/core';
-import {DOCUMENT,isPlatformBrowser} from '@angular/common';import {FormsModule} from '@angular/forms';import {ActivatedRoute,Router,RouterLink,convertToParamMap} from '@angular/router';import {takeUntilDestroyed} from '@angular/core/rxjs-interop';import {firstValueFrom,combineLatest,of} from 'rxjs';
+import {DOCUMENT,isPlatformBrowser} from '@angular/common';import {FormField,email as emailValidator,form,maxLength,pattern,required} from '@angular/forms/signals';import {ActivatedRoute,Router,RouterLink,convertToParamMap} from '@angular/router';import {takeUntilDestroyed} from '@angular/core/rxjs-interop';import {firstValueFrom,combineLatest,of} from 'rxjs';
 import { PublicBookingShellComponent } from './public-booking-shell.component';
 import {userTimeZone} from '../../core/date/user-time-zone';
 import {modalityLabel, type AppointmentModality} from '../clinics/clinics.models';
@@ -13,7 +13,7 @@ import {SearchableSelectComponent, SearchableSelectOption} from '../../shared/se
 import {AppointmentsService,PublicSpecialty} from './appointments.service';import {PublicDoctor,PublicClinic,PublicBookingDraft,PublicConfirmation} from './appointments.models';import {civilDate,localTime,displayDay,slotOffsetLabel,addDays} from '../calendar/bookings.models';import {solveProof} from './proof-of-work';
 function isFutureSlot(start:string,now:number){return Date.parse(start)>now;}
 
-@Component({selector:'app-appointments-page',imports:[FormsModule,PhoneInputComponent,RouterLink,DatePickerComponent,PublicBookingShellComponent,SearchableSelectComponent],templateUrl:'./appointments-page.component.html',styleUrls:['./appointments-page.component.css', './patient-entry.css']})
+@Component({selector:'app-appointments-page',imports:[FormField,PhoneInputComponent,RouterLink,DatePickerComponent,PublicBookingShellComponent,SearchableSelectComponent],templateUrl:'./appointments-page.component.html',styleUrls:['./appointments-page.component.css', './patient-entry.css']})
 export class AppointmentsPageComponent{
  private readonly api=inject(AppointmentsService);private readonly route=inject(ActivatedRoute);private readonly destroy=inject(DestroyRef);private readonly pickers=viewChildren(DatePickerComponent);
  private readonly host=inject<ElementRef<HTMLElement>>(ElementRef);
@@ -23,7 +23,14 @@ export class AppointmentsPageComponent{
  private readonly browser=isPlatformBrowser(inject(PLATFORM_ID));
  readonly confirmationEnabled=FEATURE_FLAGS.NOTIFICATIONS_ENABLED;
  protected readonly apiUrl = environment.apiUrl;
- lookupDni = '';
+ readonly lookupModel = signal({ dni: '' });
+ readonly lookupForm = form(this.lookupModel, p => {
+  required(p.dni);
+  pattern(p.dni, /^[0-9]{5,8}$/);
+  maxLength(p.dni, 8);
+ });
+ get lookupDni(): string { return this.lookupModel().dni; }
+ set lookupDni(value: string) { this.lookupModel.set({ dni: value }); }
  openMyBookings() {
   if (!/^[0-9]{5,8}$/.test(this.lookupDni)) return;
   const info = {bookingDni:this.lookupDni};
@@ -74,7 +81,54 @@ export class AppointmentsPageComponent{
  private catalogGeneration=0;
  filters={province:'',city:'',specialty:'',modality:'' as AppointmentModality|''};
  page=0;hasMore=false;date=civilDate(new Date().toISOString(),this.country.timezone);
- contactName='';contactPhone:string|null=null;attendeeName='';different=false;document='';email='';answers:Record<string,string>={};consent=false;
+ readonly bookingAttempted = signal(false);
+ readonly bookingModel = signal({
+  contactName: '',
+  contactPhone: null as string | null,
+  attendeeName: '',
+  different: false,
+  document: '',
+  email: '',
+  consent: false,
+ });
+ readonly bookingForm = form(this.bookingModel, p => {
+  required(p.contactName);
+  maxLength(p.contactName, 160);
+  required(p.document);
+  pattern(p.document, /^[0-9]{5,8}$/);
+  maxLength(p.document, 8);
+  required(p.contactPhone);
+  required(p.email);
+  emailValidator(p.email);
+  maxLength(p.email, 254);
+  required(p.attendeeName, { when: ({ valueOf }) => valueOf(p.different) });
+  maxLength(p.attendeeName, 160);
+  required(p.consent);
+ });
+ get contactName(): string { return this.bookingModel().contactName; }
+ set contactName(v: string) { this.bookingModel.update(m => ({ ...m, contactName: v })); }
+ get contactPhone(): string | null { return this.bookingModel().contactPhone; }
+ set contactPhone(v: string | null) { this.bookingModel.update(m => ({ ...m, contactPhone: v })); }
+ get attendeeName(): string { return this.bookingModel().attendeeName; }
+ set attendeeName(v: string) { this.bookingModel.update(m => ({ ...m, attendeeName: v })); }
+ get different(): boolean { return this.bookingModel().different; }
+ set different(v: boolean) { this.bookingModel.update(m => ({ ...m, different: v })); }
+ get document(): string { return this.bookingModel().document; }
+ set document(v: string) { this.bookingModel.update(m => ({ ...m, document: v })); }
+ get email(): string { return this.bookingModel().email; }
+ set email(v: string) { this.bookingModel.update(m => ({ ...m, email: v })); }
+ get consent(): boolean { return this.bookingModel().consent; }
+ set consent(v: boolean) { this.bookingModel.update(m => ({ ...m, consent: v })); }
+ answers:Record<string,string>={};
+ areAnswersValid(): boolean {
+  return (this.profile()?.form.questions ?? []).every(q => !q.required || !!(this.answers[q.key]?.trim()));
+ }
+ onBookingSubmit(): void {
+  this.bookingAttempted.set(true);
+  if (this.bookingForm().valid() && this.areAnswersValid()) {
+   void this.submit();
+  }
+ }
  constructor(){
   if(this.browser){
    const refresh=()=>this.updateClock();
@@ -92,7 +146,7 @@ export class AppointmentsPageComponent{
   this.clearSearch();
   if(this.id())void this.loadProfile();else if(this.browser)void this.loadSpecialties();
  });this.destroy.onDestroy(()=>{this.generation++;this.slotsGeneration++;this.searchGeneration++;this.catalogGeneration++;this.controller?.abort();});}
- private reset(){this.generation++;this.slotsGeneration++;this.searchGeneration++;this.sending.set(false);this.status.set('');this.controller?.abort();this.profile.set(null);this.specialtyContextId.set('');this.confirmation.set(null);this.meetCopied.set(false);if(this.meetCopyTimer){clearTimeout(this.meetCopyTimer);this.meetCopyTimer=null;}this.returnedDays.set([]);this.selectedStart.set('');this.formOpen.set(false);this.error.set('');this.formError.set('');this.conflict.set(false);this.attempt=null;this.contactName='';this.contactPhone=null;this.attendeeName='';this.different=false;this.document='';this.email='';this.answers={};this.consent=false;}
+ private reset(){this.generation++;this.slotsGeneration++;this.searchGeneration++;this.sending.set(false);this.status.set('');this.controller?.abort();this.profile.set(null);this.specialtyContextId.set('');this.confirmation.set(null);this.meetCopied.set(false);if(this.meetCopyTimer){clearTimeout(this.meetCopyTimer);this.meetCopyTimer=null;}this.returnedDays.set([]);this.selectedStart.set('');this.formOpen.set(false);this.bookingAttempted.set(false);this.error.set('');this.formError.set('');this.conflict.set(false);this.attempt=null;this.bookingForm().reset({contactName:'',contactPhone:null,attendeeName:'',different:false,document:'',email:'',consent:false});this.answers={};}
  showDistinctClinicName(c: PublicConfirmation): boolean {
   const name = c.clinicName?.trim().toLowerCase() ?? '';
   return !!name && !(c.modality === 'TELECONSULTATION' && name === 'teleconsulta');

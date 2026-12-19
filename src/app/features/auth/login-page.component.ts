@@ -3,14 +3,14 @@ import { GOOGLE_AUTH_ENABLED } from '../../auth-policy';
 import { isPlatformBrowser } from '@angular/common';
 import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
 import { afterNextRender, Component, ElementRef, Injector, inject, PLATFORM_ID, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormField, email, form, minLength, required, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, ThemeToggleComponent, RouterLink],
+  imports: [FormField, ThemeToggleComponent, RouterLink],
   templateUrl: './login-page.component.html',
   styleUrl: './login-page.component.css',
 })
@@ -19,7 +19,6 @@ export class LoginPageComponent {
   readonly staffEnabled = FEATURE_FLAGS.STAFF_ENABLED;
   readonly publicAppointmentsEnabled = FEATURE_FLAGS.PUBLIC_APPOINTMENTS_ENABLED;
 
-  private readonly fb = inject(FormBuilder);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly authService = inject(AuthService);
@@ -31,9 +30,12 @@ export class LoginPageComponent {
   readonly successMessage = signal<string | null>(null);
   readonly showPassword = signal<boolean>(false);
 
-  readonly loginForm = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]],
+  readonly loginModel = signal({ email: '', password: '' });
+  readonly loginForm = form(this.loginModel, p => {
+    required(p.email);
+    email(p.email);
+    required(p.password);
+    minLength(p.password, 6);
   });
 
   togglePasswordVisibility(): void {
@@ -41,59 +43,58 @@ export class LoginPageComponent {
   }
 
   readonly loginAttempted = signal(false);
-  isLoginInvalid(controlName: string): boolean {
-    const control = this.loginForm.get(controlName);
-    return !!(control && control.invalid && this.loginAttempted());
+  isLoginInvalid(controlName: 'email' | 'password'): boolean {
+    return this.loginForm[controlName]().invalid() && this.loginAttempted();
   }
 
   async onLoginSubmit(): Promise<void> {
     if (this.isSubmitting()) return;
     this.loginAttempted.set(true);
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      this.errorMessage.set('Revisá los campos marcados para iniciar sesión.');
-      const id = this.loginForm.controls.email.invalid ? 'login-email' : 'login-password';
-      afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('#' + id)?.focus(), { injector: this.injector });
-      return;
-    }
+    const submitted = await submit(this.loginForm, async () => {
+      this.isSubmitting.set(true);
+      this.errorMessage.set(null);
+      this.successMessage.set(null);
 
-    this.isSubmitting.set(true);
-    this.errorMessage.set(null);
-    this.successMessage.set(null);
+      const { email: emailValue, password } = this.loginModel();
 
-    const { email, password } = this.loginForm.getRawValue();
+      let authenticated = false;
+      try {
+        const response = await this.authService.signInWithPassword({
+          email: emailValue.trim(),
+          password,
+        });
 
-    let authenticated = false;
-    try {
-      const response = await this.authService.signInWithPassword({
-        email: (email ?? '').trim(),
-        password: password ?? '',
-      });
+        if (response.error) {
+          this.errorMessage.set(signInErrorMessage(response.error));
+          this.isSubmitting.set(false);
+          return;
+        }
 
-      if (response.error) {
-        this.errorMessage.set(signInErrorMessage(response.error));
+        authenticated = true;
+
+        if (isPlatformBrowser(this.platformId)) {
+          window.dispatchEvent(
+            new CustomEvent('auth-success', { detail: { user: response.data.user } })
+          );
+        }
+
+        const targetUrl = this.loginDestination();
+        if (await this.router.navigateByUrl(targetUrl, { onSameUrlNavigation: 'reload' })) {
+          this.successMessage.set('¡Inicio de sesión exitoso!');
+        }
+      } catch (err: unknown) {
+        this.errorMessage.set(authenticated
+          ? 'Tu sesión se inició. Recargá esta página para continuar.'
+          : signInErrorMessage(err));
+      } finally {
         this.isSubmitting.set(false);
-        return;
       }
+    });
 
-      authenticated = true;
-
-      if (isPlatformBrowser(this.platformId)) {
-        window.dispatchEvent(
-          new CustomEvent('auth-success', { detail: { user: response.data.user } })
-        );
-      }
-
-      const targetUrl = this.loginDestination();
-      if (await this.router.navigateByUrl(targetUrl, { onSameUrlNavigation: 'reload' })) {
-        this.successMessage.set('¡Inicio de sesión exitoso!');
-      }
-    } catch (err: unknown) {
-      this.errorMessage.set(authenticated
-        ? 'Tu sesión se inició. Recargá esta página para continuar.'
-        : signInErrorMessage(err));
-    } finally {
-      this.isSubmitting.set(false);
+    if (!submitted && this.loginForm().invalid()) {
+      this.errorMessage.set('Revisá los campos marcados para iniciar sesión.');
+      const id = this.loginForm.email().invalid() ? 'login-email' : 'login-password';
+      afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('#' + id)?.focus(), { injector: this.injector });
     }
   }
 

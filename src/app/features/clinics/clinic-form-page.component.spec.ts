@@ -66,8 +66,8 @@ describe('ClinicFormPageComponent', () => {
     expiring.entitlements.validUntil = new Date(Date.now() + 1000).toISOString();
     const capsSpy = vi.spyOn(mockBackend, 'getCapabilities').mockReturnValueOnce(of(expiring));
     await component.retryCapabilities();
-    component.form.patchValue({ name: 'Consultorio en borrador', address: 'Calle 200' });
-    const before = component.form.getRawValue();
+    component.formModel.update(m => ({ ...m, name: 'Consultorio en borrador', address: 'Calle 200' }));
+    const before = { ...component.formModel() };
     const specialties = [...component.selectedSpecialtyIds()];
     const renewal = new Subject<typeof expiring>();
     capsSpy.mockReturnValueOnce(renewal);
@@ -80,12 +80,12 @@ describe('ClinicFormPageComponent', () => {
     renewal.next(renewed);renewal.complete();
     await Promise.resolve();
     expect(component.isReadOnly()).toBe(false);
-    expect(component.form.getRawValue()).toEqual(before);
+    expect(component.formModel()).toEqual(before);
     expect(component.selectedSpecialtyIds()).toEqual(specialties);
     await vi.advanceTimersByTimeAsync(1005);
     expect(capsSpy).toHaveBeenCalledTimes(calls + 2);
     expect(component.isReadOnly()).toBe(false);
-    expect(component.form.getRawValue()).toEqual(before);
+    expect(component.formModel()).toEqual(before);
   });
 
   it('keeps form editable during transient renewal failures and blocks immediately on explicit denial', async () => {
@@ -94,33 +94,34 @@ describe('ClinicFormPageComponent', () => {
     expiring.entitlements.validUntil = new Date(Date.now() + 1000).toISOString();
     const capsSpy = vi.spyOn(mockBackend, 'getCapabilities').mockReturnValueOnce(of(expiring));
     await component.retryCapabilities();
-    component.form.patchValue({ name: 'Borrador conservado' });
-    const before = component.form.getRawValue();
+    component.formModel.update(m => ({ ...m, name: 'Borrador conservado' }));
+    const before = { ...component.formModel() };
     capsSpy.mockReturnValueOnce(throwError(() => MOCK_CLINIC_ERRORS.entitlementsUnavailable()));
     const createSpy = vi.spyOn(mockBackend, 'createClinic');
     await vi.advanceTimersByTimeAsync(1005);
     expect(capsSpy).toHaveBeenCalledTimes(2);
     expect(component.isReadOnly()).toBe(false);
-    expect(component.form.getRawValue()).toEqual(before);
+    expect(component.formModel()).toEqual(before);
     // Explicit 403 denial must lock the form immediately while preserving inputs.
     capsSpy.mockReturnValueOnce(throwError(() => MOCK_CLINIC_ERRORS.managementDisabled()));
     await vi.advanceTimersByTimeAsync(1005);
     expect(component.isReadOnly()).toBe(true);
-    expect(component.form.getRawValue()).toEqual(before);
+    expect(component.formModel()).toEqual(before);
     await component.submit();
     expect(createSpy).not.toHaveBeenCalled();
   });
 
   it('validates required fields and IANA timezone in create mode before calling backend', async () => {
     const createSpy = vi.spyOn(mockBackend, 'createClinic');
-    component.form.patchValue({
+    component.formModel.update(m => ({
+      ...m,
       name: '   ',
       country: 'Argentina',
       province: 'CABA',
       city: 'Buenos Aires',
       address: 'Av. Cabildo 100',
       timezone: 'GMT-3',
-    });
+    }));
 
     await component.submit();
     fixture.detectChanges();
@@ -141,7 +142,7 @@ describe('ClinicFormPageComponent', () => {
     const router = TestBed.inject(Router);
     const navSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
-    component.form.setValue({
+    component.formModel.set({
       name: '  Consultorio Caballito ',
       country: ' Argentina ',
       province: ' Ciudad Autónoma de Buenos Aires ',
@@ -173,7 +174,7 @@ describe('ClinicFormPageComponent', () => {
       ),
     );
 
-    component.form.setValue({
+    component.formModel.set({
       name: 'Consultorio Norte',
       country: 'Argentina',
       province: 'Buenos Aires',
@@ -185,7 +186,7 @@ describe('ClinicFormPageComponent', () => {
     await component.submit();
     fixture.detectChanges();
 
-    expect(component.form.controls.name.value).toBe('Consultorio Norte');
+    expect(component.form.name().value()).toBe('Consultorio Norte');
     expect(component.isFieldInvalid('timezone')).toBe(true);
     expect(component.isFieldInvalid('address')).toBe(true);
     expect(fixture.nativeElement.querySelector('#clinic-address-error')?.textContent).toContain(
@@ -196,7 +197,7 @@ describe('ClinicFormPageComponent', () => {
   it('sends syntactically reasonable timezones unmodified to Go and displays INVALID_TIMEZONE while preserving all form inputs on backend rejection', async () => {
     const createSpy = vi.spyOn(mockBackend, 'createClinic');
 
-    component.form.setValue({
+    component.formModel.set({
       name: 'Consultorio Palermo',
       country: 'Argentina',
       province: 'CABA',
@@ -225,7 +226,7 @@ describe('ClinicFormPageComponent', () => {
     expect(fixture.nativeElement.querySelector('#clinic-timezone-error')?.textContent).toContain(
       'horario local del consultorio',
     );
-    expect(component.form.getRawValue()).toEqual({
+    expect(component.formModel()).toEqual({
       name: 'Consultorio Palermo',
       country: 'Argentina',
       province: 'CABA',
@@ -272,16 +273,17 @@ describe('ClinicFormPageComponent', () => {
       .toPromise();
 
     // User edits name locally while still holding version '1'
-    component.form.patchValue({
+    component.formModel.update(m => ({
+      ...m,
       name: 'Consultorio Belgrano Editado por Médico',
-    });
+    }));
 
     await component.submit();
     fixture.detectChanges();
 
     expect(component.versionConflict()).toBe(true);
     // User input MUST be preserved!
-    expect(component.form.controls.name.value).toBe('Consultorio Belgrano Editado por Médico');
+    expect(component.form.name().value()).toBe('Consultorio Belgrano Editado por Médico');
     expect(
       fixture.nativeElement.querySelector('[data-testid="version-conflict-banner"]'),
     ).toBeTruthy();
@@ -292,7 +294,7 @@ describe('ClinicFormPageComponent', () => {
 
     expect(component.versionConflict()).toBe(false);
     expect(component.clinic()?.version).toBe('2');
-    expect(component.form.controls.name.value).toBe('Consultorio Belgrano Editado por Médico');
+    expect(component.form.name().value()).toBe('Consultorio Belgrano Editado por Médico');
 
     // Saving now succeeds and advances version to '3'
     await component.submit();
@@ -338,7 +340,7 @@ describe('ClinicFormPageComponent', () => {
       deferredPatch101$.asObservable(),
     );
 
-    component.form.patchValue({ name: 'Anexo San Isidro Modificado Tardío' });
+    component.formModel.update(m => ({ ...m, name: 'Anexo San Isidro Modificado Tardío' }));
     const submit101Promise = component.submit();
 
     // Switch to clinic 102 while PATCH 101 is still in flight
@@ -346,7 +348,7 @@ describe('ClinicFormPageComponent', () => {
     fixture.detectChanges();
     expect(component.clinicId()).toBe('102');
     expect(component.clinic()?.id).toBe('102');
-    expect(component.form.controls.name.value).toBe('Centro Médico Recoleta');
+    expect(component.form.name().value()).toBe('Centro Médico Recoleta');
     expect(component.isSubmitting()).toBe(false);
 
     // Late resolution of clinic 101 PATCH must be ignored completely
@@ -362,7 +364,7 @@ describe('ClinicFormPageComponent', () => {
     expect(component.clinicId()).toBe('102');
     expect(component.clinic()?.id).toBe('102');
     expect(component.clinic()?.name).toBe('Centro Médico Recoleta');
-    expect(component.form.controls.name.value).toBe('Centro Médico Recoleta');
+    expect(component.form.name().value()).toBe('Centro Médico Recoleta');
     expect(component.submitFeedback()).toBeNull();
   });
 
@@ -381,7 +383,7 @@ describe('ClinicFormPageComponent', () => {
       throwError(() => MOCK_CLINIC_ERRORS.entitlementsUnavailable()),
     );
 
-    component.form.patchValue({ name: 'Consultorio Belgrano Intento 503' });
+    component.formModel.update(m => ({ ...m, name: 'Consultorio Belgrano Intento 503' }));
     await component.submit();
     fixture.detectChanges();
 
@@ -389,7 +391,7 @@ describe('ClinicFormPageComponent', () => {
     expect(component.capabilities()?.actions.edit).toBe(false);
     expect(component.isAllowedByCapabilities()).toBe(false);
     expect(component.isReadOnly()).toBe(true);
-    expect(component.form.controls.name.value).toBe('Consultorio Belgrano Intento 503');
+    expect(component.form.name().value()).toBe('Consultorio Belgrano Intento 503');
     expect(
       fixture.nativeElement.querySelector('[data-testid="form-retry-capabilities-btn"]'),
     ).toBeTruthy();
@@ -429,11 +431,12 @@ describe('ClinicFormPageComponent', () => {
     expect(retryBtn).toBeTruthy();
 
     // User enters data into the form controls (or already had unsaved edits)
-    component.form.patchValue({
+    component.formModel.update(m => ({
+      ...m,
       name: 'Consultorio Núñez Borrador Preservado',
       city: 'Buenos Aires',
       address: 'Av. Cabildo 3800',
-    });
+    }));
 
     // Backend recovers to VERIFIED
     mockBackend.setScenario('VERIFIED');
@@ -443,7 +446,7 @@ describe('ClinicFormPageComponent', () => {
 
     expect(component.capabilities()?.entitlements.status).toBe('VERIFIED');
     expect(component.isReadOnly()).toBe(false);
-    expect(component.form.controls.name.value).toBe('Consultorio Núñez Borrador Preservado');
-    expect(component.form.controls.address.value).toBe('Av. Cabildo 3800');
+    expect(component.form.name().value()).toBe('Consultorio Núñez Borrador Preservado');
+    expect(component.form.address().value()).toBe('Av. Cabildo 3800');
   });
 });

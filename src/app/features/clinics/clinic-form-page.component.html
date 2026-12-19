@@ -225,8 +225,7 @@
   @if (!loadError() || !isEditMode() || clinic()) {
     <form
       class="form-card"
-      [formGroup]="form"
-      (ngSubmit)="submit()"
+      (submit)="$event.preventDefault(); submit()"
       novalidate
       data-testid="clinic-form"
     >
@@ -238,9 +237,7 @@
           <input
             id="clinic-name"
             type="text"
-            formControlName="name" aria-required="true"
-            [readonly]="isReadOnly()"
-            [attr.maxlength]="limits.name"
+            [formField]="form.name" aria-required="true"
             [class.field-invalid]="isFieldInvalid('name')"
             [attr.aria-invalid]="isFieldInvalid('name') ? 'true' : null"
             [attr.aria-describedby]="isFieldInvalid('name') ? 'clinic-name-hint clinic-name-error' : 'clinic-name-hint'"
@@ -262,21 +259,19 @@
           @if (locationCountries.length > 1 && locationCountry() && !isReadOnly()) {
             <app-searchable-select
               inputId="clinic-country"
-              formControlName="country"
+              [value]="formModel().country"
+              (valueChange)="changeLocationCountry($event)"
               [options]="countryOptions"
               [ariaRequired]="true"
               [invalid]="isFieldInvalid('country')"
               [ariaDescribedBy]="isFieldInvalid('country') ? 'clinic-country-error' : null"
               searchPlaceholder="Buscar país…"
-              (valueChange)="changeLocationCountry()"
             />
           } @else {
           <input
             id="clinic-country"
             type="text"
-            formControlName="country" aria-required="true"
-            [readonly]="isReadOnly() || !!locationCountry()"
-            [attr.maxlength]="limits.country"
+            [formField]="form.country" aria-required="true"
             [class.field-invalid]="isFieldInvalid('country')"
             [attr.aria-invalid]="isFieldInvalid('country') ? 'true' : null"
             [attr.aria-describedby]="isFieldInvalid('country') ? 'clinic-country-error' : null"
@@ -295,7 +290,8 @@
           @if (locationCountry()) {
             <app-searchable-select
               inputId="clinic-province"
-              formControlName="province"
+              [value]="formModel().province"
+              (valueChange)="clearLocality($event)"
               [options]="provinceOptions()"
               emptyOptionLabel="Seleccioná una provincia"
               placeholder="Seleccioná una provincia"
@@ -304,15 +300,12 @@
               [ariaRequired]="true"
               [invalid]="isFieldInvalid('province')"
               [ariaDescribedBy]="isFieldInvalid('province') ? 'clinic-province-error' : null"
-              (valueChange)="clearLocality()"
             />
           } @else {
           <input
             id="clinic-province"
             type="text"
-            formControlName="province" aria-required="true"
-            [readonly]="isReadOnly()"
-            [attr.maxlength]="limits.province"
+            [formField]="form.province" aria-required="true"
             [class.field-invalid]="isFieldInvalid('province')"
             [attr.aria-invalid]="isFieldInvalid('province') ? 'true' : null"
             [attr.aria-describedby]="isFieldInvalid('province') ? 'clinic-province-error' : null"
@@ -331,12 +324,13 @@
           @if (locationCountry()) {
             <app-searchable-select
               inputId="clinic-city"
-              formControlName="city"
+              [value]="formModel().city"
+              (valueChange)="formModel.update(m => ({ ...m, city: $event ?? '' }))"
               [options]="cityOptions()"
-              [emptyOptionLabel]="form.controls.province.value ? 'Seleccioná una localidad' : 'Elegí primero una provincia'"
-              [placeholder]="form.controls.province.value ? 'Seleccioná una localidad' : 'Elegí primero una provincia'"
+              [emptyOptionLabel]="formModel().province ? 'Seleccioná una localidad' : 'Elegí primero una provincia'"
+              [placeholder]="formModel().province ? 'Seleccioná una localidad' : 'Elegí primero una provincia'"
               searchPlaceholder="Buscar localidad…"
-              [selectDisabled]="isReadOnly() || !form.controls.province.value"
+              [selectDisabled]="isReadOnly() || !formModel().province"
               [ariaRequired]="true"
               [invalid]="isFieldInvalid('city')"
               [ariaDescribedBy]="isFieldInvalid('city') ? 'clinic-city-error' : null"
@@ -345,9 +339,7 @@
           <input
             id="clinic-city"
             type="text"
-            formControlName="city" aria-required="true"
-            [readonly]="isReadOnly()"
-            [attr.maxlength]="limits.city"
+            [formField]="form.city" aria-required="true"
             [class.field-invalid]="isFieldInvalid('city')"
             [attr.aria-invalid]="isFieldInvalid('city') ? 'true' : null"
             [attr.aria-describedby]="isFieldInvalid('city') ? 'clinic-city-error' : null"
@@ -365,7 +357,8 @@
             <label for="clinic-timezone">Horario local</label>
             <app-searchable-select
               inputId="clinic-timezone"
-              formControlName="timezone"
+              [value]="formModel().timezone"
+              (valueChange)="formModel.update(m => ({ ...m, timezone: $event ?? '' }))"
               [options]="timezoneOptions()"
               searchPlaceholder="Buscar zona horaria…"
               [selectDisabled]="isReadOnly()"
@@ -386,9 +379,7 @@
           <input
             id="clinic-address"
             type="text"
-            formControlName="address" aria-required="true"
-            [readonly]="isReadOnly()"
-            [attr.maxlength]="limits.address"
+            [formField]="form.address" aria-required="true"
             [class.field-invalid]="isFieldInvalid('address')"
             [attr.aria-invalid]="isFieldInvalid('address') ? 'true' : null"
             [attr.aria-describedby]="isFieldInvalid('address') ? 'clinic-address-hint clinic-address-error' : 'clinic-address-hint'"

@@ -4,12 +4,14 @@ import {
   ElementRef,
   computed,
   effect,
+  inject,
   input,
+  model,
   output,
   signal,
   viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { FormField, FormValueControl } from '@angular/forms/signals';
 import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 
 export interface SearchableSelectOption {
@@ -49,21 +51,19 @@ const PANEL_POSITIONS: ConnectedPosition[] = [
 @Component({
   selector: 'app-searchable-select',
   imports: [OverlayModule],
-  providers: [
-    { provide: NG_VALUE_ACCESSOR, useExisting: SearchableSelectComponent, multi: true },
-  ],
   templateUrl: './searchable-select.component.html',
   styleUrl: './searchable-select.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[class.is-invalid]': 'invalid()',
+    '[class.is-invalid]': 'isInvalid()',
     '[class.is-disabled]': 'isDisabled()',
     '[class.is-open]': 'isOpen()',
   },
 })
-export class SearchableSelectComponent implements ControlValueAccessor {
+export class SearchableSelectComponent implements FormValueControl<string | null> {
+  private readonly formField = inject(FormField, { self: true, optional: true });
   readonly options = input.required<readonly SearchableSelectOption[]>();
-  readonly value = input<string | null | undefined>(undefined);
+  readonly value = model<string | null>('');
   readonly placeholder = input('Seleccioná una opción');
   readonly emptyOptionLabel = input<string | null>(null);
   readonly emptyValue = input<string | null>('');
@@ -74,12 +74,16 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   readonly ariaLabelledBy = input<string | null>(null);
   readonly ariaDescribedBy = input<string | null>(null);
   readonly ariaRequired = input(false);
+  readonly required = input(false);
   readonly invalid = input(false);
+  readonly touched = input(false);
+  readonly dirty = input(false);
+  readonly disabled = input(false);
   readonly selectDisabled = input(false);
   readonly searchable = input(true);
   readonly searchThreshold = input(0);
 
-  readonly valueChange = output<string | null>();
+  readonly touch = output<void>();
   readonly opened = output<void>();
 
   private readonly triggerButton = viewChild<ElementRef<HTMLButtonElement>>('triggerButton');
@@ -91,9 +95,11 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   readonly listboxId = computed(() => this.fieldId() + '-listbox');
   readonly panelPositions = PANEL_POSITIONS;
 
-  private readonly cvaDisabled = signal(false);
-  readonly isDisabled = computed(() => this.selectDisabled() || this.cvaDisabled());
-  readonly currentValue = signal<string | null>('');
+  readonly isDisabled = computed(() => this.selectDisabled() || this.disabled());
+  readonly isRequired = computed(() => this.ariaRequired() || this.required());
+  readonly isInvalid = computed(() =>
+    this.formField ? this.invalid() && (this.touched() || this.dirty()) : this.invalid(),
+  );
   readonly isOpen = signal(false);
   readonly query = signal('');
   readonly activeIndex = signal(-1);
@@ -105,7 +111,7 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   );
 
   readonly selectedLabel = computed(() => {
-    const val = this.currentValue();
+    const val = this.value();
     if (val !== null && val !== '') {
       const match = this.options().find(option => option.value === val);
       if (match) return match.label;
@@ -118,7 +124,7 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   });
 
   readonly isPlaceholderShown = computed(() => {
-    const val = this.currentValue();
+    const val = this.value();
     if (val === null || val === '') return true;
     return !this.options().some(option => option.value === val);
   });
@@ -223,41 +229,12 @@ export class SearchableSelectComponent implements ControlValueAccessor {
       : null;
   });
 
-  private onChange: (value: string | null) => void = () => undefined;
-  private onTouched: () => void = () => undefined;
-
   constructor() {
-    effect(() => {
-      const external = this.value();
-      if (external !== undefined) {
-        this.currentValue.set(external);
-      }
-    });
-
     effect(() => {
       if (this.isDisabled() && this.isOpen()) {
         this.isOpen.set(false);
       }
     });
-  }
-
-  writeValue(value: string | null): void {
-    this.currentValue.set(value ?? '');
-  }
-
-  registerOnChange(fn: (value: string | null) => void): void {
-    this.onChange = fn;
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState(isDisabled: boolean): void {
-    this.cvaDisabled.set(isDisabled);
-    if (isDisabled) {
-      this.isOpen.set(false);
-    }
   }
 
   toggle(): void {
@@ -283,7 +260,7 @@ export class SearchableSelectComponent implements ControlValueAccessor {
     if (initialQuery) {
       this.activeIndex.set(items.findIndex(item => !item.disabled));
     } else {
-      const current = this.currentValue();
+      const current = this.value();
       const selectedIdx = items.findIndex(item => item.value === current && !item.disabled);
       this.activeIndex.set(selectedIdx >= 0 ? selectedIdx : items.findIndex(item => !item.disabled));
     }
@@ -310,7 +287,7 @@ export class SearchableSelectComponent implements ControlValueAccessor {
     this.query.set('');
     this.showAllItems.set(false);
     this.activeIndex.set(-1);
-    this.onTouched();
+    this.touch.emit();
     if (restoreFocus) {
       setTimeout(() => this.triggerButton()?.nativeElement.focus({ preventScroll: true }), 0);
     }
@@ -335,15 +312,12 @@ export class SearchableSelectComponent implements ControlValueAccessor {
 
   selectItem(item: RenderItem): void {
     if (item.disabled) return;
-    this.currentValue.set(item.value);
-    this.onChange(item.value);
-    this.onTouched();
-    this.valueChange.emit(item.value);
+    this.value.set(item.value);
     this.close(true);
   }
 
   isSelected(item: RenderItem): boolean {
-    const val = this.currentValue();
+    const val = this.value();
     if (item.isEmptyOption) {
       return val === item.value || (item.value === '' && val === null);
     }

@@ -1,6 +1,5 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { AnnulmentPromptComponent } from '../annulment-prompt.component';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -21,7 +20,7 @@ import {
 } from '../../../shared/searchable-select/searchable-select.component';
 @Component({
   selector: 'app-patient-prescriptions',
-  imports: [FormsModule, RouterLink, NgIcon, AnnulmentPromptComponent, SearchableSelectComponent],
+  imports: [RouterLink, NgIcon, AnnulmentPromptComponent, SearchableSelectComponent],
   providers: [
     provideIcons({
       lucidePill,

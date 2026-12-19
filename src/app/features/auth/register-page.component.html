@@ -47,35 +47,35 @@
             <h1 id="register-title">Creá tu cuenta</h1>
             <p>Te vamos a enviar un enlace para confirmar tu correo.</p>
           </div>
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <form (submit)="$event.preventDefault(); submit()" novalidate>
             <div class="field-row identity-row">
               <div class="field">
                 <label for="signup-name">Nombre completo</label>
-                <input id="signup-name" formControlName="fullName" autocomplete="name" required minlength="3" name="fullName" [attr.aria-invalid]="!!fieldError('fullName')" [attr.aria-describedby]="fieldError('fullName') ? 'signup-name-error' : null" />
+                <input id="signup-name" [formField]="form.fullName" autocomplete="name" [attr.aria-invalid]="!!fieldError('fullName')" [attr.aria-describedby]="fieldError('fullName') ? 'signup-name-error' : null" />
                 @if (fieldError('fullName'); as message) { <small class="field-error" id="signup-name-error">{{ message }}</small> }
               </div>
               <div class="field">
                 <label for="signup-dni">DNI</label>
-                <input id="signup-dni" formControlName="dni" inputmode="numeric" autocomplete="off" required name="dni" [attr.aria-invalid]="!!fieldError('dni')" [attr.aria-describedby]="'signup-dni-help' + (fieldError('dni') ? ' signup-dni-error' : '')" />
+                <input id="signup-dni" [formField]="form.dni" inputmode="numeric" autocomplete="off" [attr.aria-invalid]="!!fieldError('dni')" [attr.aria-describedby]="'signup-dni-help' + (fieldError('dni') ? ' signup-dni-error' : '')" />
                 @if (fieldError('dni'); as message) { <small class="field-error" id="signup-dni-error">{{ message }}</small> }
                 <small id="signup-dni-help">Ingresá entre 7 y 9 dígitos, sin puntos ni espacios.</small>
               </div>
             </div>
             <div class="field">
               <label for="signup-email">Correo electrónico</label>
-              <input id="signup-email" type="email" spellcheck="false" formControlName="email" autocomplete="email" required name="email" [attr.aria-invalid]="!!fieldError('email')" [attr.aria-describedby]="fieldError('email') ? 'signup-email-error' : null" />
+              <input id="signup-email" type="email" spellcheck="false" [formField]="form.email" autocomplete="email" [attr.aria-invalid]="!!fieldError('email')" [attr.aria-describedby]="fieldError('email') ? 'signup-email-error' : null" />
               @if (fieldError('email'); as message) { <small class="field-error" id="signup-email-error">{{ message }}</small> }
             </div>
             <div class="field-row">
               <div class="field">
                 <label for="signup-pass">Contraseña</label>
-                <input id="signup-pass" type="password" formControlName="password" autocomplete="new-password" required minlength="6" name="password" [attr.aria-invalid]="!!fieldError('password')" [attr.aria-describedby]="'signup-pass-help' + (fieldError('password') ? ' signup-pass-error' : '')" />
+                <input id="signup-pass" type="password" [formField]="form.password" autocomplete="new-password" [attr.aria-invalid]="!!fieldError('password')" [attr.aria-describedby]="'signup-pass-help' + (fieldError('password') ? ' signup-pass-error' : '')" />
                 @if (fieldError('password'); as message) { <small class="field-error" id="signup-pass-error">{{ message }}</small> }
                 <small id="signup-pass-help">Usá al menos 6 caracteres.</small>
               </div>
               <div class="field">
                 <label for="signup-confirm">Repetí la contraseña</label>
-                <input id="signup-confirm" type="password" formControlName="confirmation" autocomplete="new-password" required name="confirmation" [attr.aria-invalid]="!!fieldError('confirmation')" [attr.aria-describedby]="fieldError('confirmation') ? 'signup-confirm-error' : null" />
+                <input id="signup-confirm" type="password" [formField]="form.confirmation" autocomplete="new-password" [attr.aria-invalid]="!!fieldError('confirmation')" [attr.aria-describedby]="fieldError('confirmation') ? 'signup-confirm-error' : null" />
                 @if (fieldError('confirmation'); as message) { <small class="field-error" id="signup-confirm-error">{{ message }}</small> }
               </div>
             </div>
@@ -84,7 +84,7 @@
                 <input
                   id="signup-terms"
                   type="checkbox"
-                  formControlName="acceptTerms"
+                  [formField]="form.acceptTerms"
                   [attr.aria-invalid]="fieldError('acceptTerms') ? 'true' : 'false'"
                   [attr.aria-describedby]="fieldError('acceptTerms') ? 'signup-terms-error' : null"
                 />

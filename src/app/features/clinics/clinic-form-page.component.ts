@@ -14,12 +14,14 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-   ValidationErrors,
-  ValidatorFn,
-} from '@angular/forms';
+  FormField,
+  disabled,
+  form,
+  maxLength,
+  readonly as formReadonly,
+  submit,
+  validate,
+} from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
@@ -90,23 +92,18 @@ import {
   SearchableSelectOption,
 } from '../../shared/searchable-select/searchable-select.component';
 
-function clinicTextValidator(field: Exclude<ClinicEditableField, 'timezone'>): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const code = validateClinicTextField(field, String(control.value ?? ''));
-    return code ? { clinicFieldCode: code } : null;
-  };
-}
-
-function clinicTimezoneValidator(): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const code = validateIanaTimezone(String(control.value ?? ''));
-    return code ? { clinicFieldCode: code } : null;
-  };
+interface ClinicFormModel {
+  name: string;
+  country: string;
+  province: string;
+  city: string;
+  address: string;
+  timezone: string;
 }
 
 @Component({
   selector: 'app-clinic-form-page',
-  imports: [ReactiveFormsModule, RouterLink, NgIconComponent, TurnosSubnavComponent, SearchableSelectComponent],
+  imports: [FormField, RouterLink, NgIconComponent, TurnosSubnavComponent, SearchableSelectComponent],
   providers: [
     provideIcons({
       lucideBuilding2,
@@ -139,7 +136,6 @@ export class ClinicFormPageComponent implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly interaction = inject(InteractionStatusService);
-  private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute, { optional: true });
   private readonly router = inject(Router);
   private readonly clinicsService = inject(ClinicsService);
@@ -220,13 +216,45 @@ export class ClinicFormPageComponent implements OnInit {
   readonly versionConflict = signal(false);
   readonly serverFieldErrors = signal<Partial<Record<ClinicEditableField, string>>>({});
 
-  readonly form = this.fb.nonNullable.group({
-    name: ['', [clinicTextValidator('name')]],
-    country: [DEFAULT_CLINIC_COUNTRY, [clinicTextValidator('country')]],
-    province: ['', [clinicTextValidator('province')]],
-    city: ['', [clinicTextValidator('city')]],
-    address: ['', [clinicTextValidator('address')]],
-    timezone: [DEFAULT_CLINIC_TIMEZONE, [clinicTimezoneValidator()]],
+  readonly formModel = signal<ClinicFormModel>({
+    name: '',
+    country: DEFAULT_CLINIC_COUNTRY,
+    province: '',
+    city: '',
+    address: '',
+    timezone: DEFAULT_CLINIC_TIMEZONE,
+  });
+
+  readonly form = form(this.formModel, p => {
+    const textFields: readonly Exclude<ClinicEditableField, 'timezone'>[] = [
+      'name',
+      'country',
+      'province',
+      'city',
+      'address',
+    ];
+    for (const field of textFields) {
+      if (field !== 'name') {
+        disabled(p[field], { when: () => this.isVirtual() });
+      }
+      if (field === 'country') {
+        formReadonly(p.country, {
+          when: () => this.isReadOnly() || (this.locationCountries.length <= 1 && !!this.locationCountry()),
+        });
+      } else {
+        formReadonly(p[field], { when: () => this.isReadOnly() });
+      }
+      maxLength(p[field], this.limits[field]);
+      validate(p[field], ({ value }) => {
+        const code = validateClinicTextField(field, String(value() ?? ''));
+        return code ? { kind: 'clinicFieldCode', message: code } : null;
+      });
+    }
+    formReadonly(p.timezone, { when: () => this.isReadOnly() });
+    validate(p.timezone, ({ value }) => {
+      const code = validateIanaTimezone(String(value() ?? ''));
+      return code ? { kind: 'clinicFieldCode', message: code } : null;
+    });
   });
 
   private readonly virtualDraft = signal(false);
@@ -236,20 +264,20 @@ export class ClinicFormPageComponent implements OnInit {
   readonly isArchived = computed(() => this.clinic()?.status === 'ARCHIVED');
 
   hasListedTimezone(): boolean {
-    return this.commonTimezones.some(zone => zone.value === this.form.controls.timezone.value);
+    return this.commonTimezones.some(zone => zone.value === this.formModel().timezone);
   }
 
-  locationCountry() { return bookingCountry(this.form.controls.country.value); }
+  locationCountry() { return bookingCountry(this.formModel().country); }
 
   localities() {
     const country = this.locationCountry();
-    return country ? localitiesFor(country, this.form.controls.province.value) : [];
+    return country ? localitiesFor(country, this.formModel().province) : [];
   }
 
   provinceOptions(): readonly SearchableSelectOption[] {
     const country = this.locationCountry();
     if (!country) return [];
-    const current = this.form.controls.province.value;
+    const current = this.formModel().province;
     const hasLocalities = this.localities().length > 0;
     const key = `${country.code}|${hasLocalities ? '' : current}`;
     if (key !== this.provinceCacheKey) {
@@ -269,8 +297,8 @@ export class ClinicFormPageComponent implements OnInit {
   cityOptions(): readonly SearchableSelectOption[] {
     const country = this.locationCountry();
     if (!country) return [];
-    const province = this.form.controls.province.value;
-    const current = this.form.controls.city.value;
+    const province = this.formModel().province;
+    const current = this.formModel().city;
     const locs = localitiesFor(country, province);
     const extra = current && !locs.includes(current) ? current : '';
     const key = `${country.code}|${province}|${extra}`;
@@ -286,7 +314,7 @@ export class ClinicFormPageComponent implements OnInit {
   }
 
   timezoneOptions(): readonly SearchableSelectOption[] {
-    const current = this.form.controls.timezone.value;
+    const current = this.formModel().timezone;
     const listed = this.hasListedTimezone();
     const key = listed ? '__listed__' : current;
     if (key !== this.timezoneCacheKey) {
@@ -304,19 +332,51 @@ export class ClinicFormPageComponent implements OnInit {
     return this.timezoneCacheOptions;
   }
 
-  changeLocationCountry(): void {
-    const country = this.locationCountry();
+  changeLocationCountry(value?: string | null): void {
+    const nextCountry = value ?? this.formModel().country;
+    const country = bookingCountry(nextCountry);
     if (!country) return;
-    this.form.patchValue({ province: '', city: '', timezone: country.timezone });
+    this.formModel.update(m => ({ ...m, country: nextCountry, province: '', city: '', timezone: country.timezone }));
   }
 
-  clearLocality(): void { this.form.controls.city.setValue(''); }
+  clearLocality(value?: string | null): void {
+    this.formModel.update(m => ({ ...m, province: value ?? m.province, city: '' }));
+  }
+
+  private serverErrorSnapshot: ClinicFormModel | null = null;
 
   constructor() {
     effect(() => {
       if (!this.embedded()) return;
       const id = this.clinicIdInput();
       untracked(() => this.initializeMode(id));
+    });
+    effect(() => {
+      const curr = this.formModel();
+      const snap = this.serverErrorSnapshot;
+      if (snap) {
+        const currentErrors = untracked(() => this.serverFieldErrors());
+        let changed = false;
+        const next = { ...currentErrors };
+        for (const key of ['name', 'country', 'province', 'city', 'address', 'timezone'] as const) {
+          if (curr[key] !== snap[key] && next[key]) {
+            delete next[key];
+            changed = true;
+          }
+        }
+        if (changed) {
+          this.serverFieldErrors.set(next);
+          if (Object.keys(next).length === 0) {
+            this.serverErrorSnapshot = null;
+          }
+        }
+      }
+    });
+    effect(() => {
+      const dirty = this.form().dirty();
+      if (this.embedded()) {
+        this.dirtyChange.emit(dirty);
+      }
     });
     if (typeof window !== 'undefined') {
       window.addEventListener('online', this.onCapabilitiesResume);
@@ -379,33 +439,6 @@ export class ClinicFormPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const fields: ClinicEditableField[] = [
-      'name',
-      'country',
-      'province',
-      'city',
-      'address',
-      'timezone',
-    ];
-    for (const key of fields) {
-      this.form.controls[key].valueChanges
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          const currentErrors = this.serverFieldErrors();
-          if (currentErrors[key]) {
-            const next = { ...currentErrors };
-            delete next[key];
-            this.serverFieldErrors.set(next);
-          }
-        });
-    }
-
-    this.form.statusChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        if (this.embedded()) this.dirtyChange.emit(this.form.dirty);
-      });
-
     if (!this.embedded() && this.route) {
       this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
         this.initializeMode(params.get('id'));
@@ -430,7 +463,7 @@ export class ClinicFormPageComponent implements OnInit {
       this.clinicId.set(null);
       this.clinic.set(null);
       this.virtualDraft.set(!this.embedded() && this.route?.snapshot?.queryParamMap?.get('modality') === 'teleconsultation');
-      this.form.reset({
+      this.form().reset({
         name: this.isVirtual() ? 'Teleconsulta' : '',
         country: DEFAULT_CLINIC_COUNTRY,
         province: '',
@@ -438,7 +471,6 @@ export class ClinicFormPageComponent implements OnInit {
         address: '',
         timezone: DEFAULT_CLINIC_TIMEZONE,
       });
-      this.setLocationControls(this.isVirtual());
       void this.loadCapabilitiesOnly();
     }
   }
@@ -741,29 +773,17 @@ export class ClinicFormPageComponent implements OnInit {
     }
   }
 
-  private setLocationControls(virtual: boolean): void {
-    for (const key of ['country', 'province', 'city', 'address'] as const) {
-      const control = this.form.controls[key];
-      if (virtual) control.disable({ emitEvent: false });
-      else control.enable({ emitEvent: false });
-    }
-  }
-
   private applyServerClinicToForm(serverClinic: Clinic): void {
     this.clinic.set(structuredClone(serverClinic));
-    this.setLocationControls(serverClinic.modality === 'TELECONSULTATION');
     this.selectedSpecialtyIds.set(serverClinic.specialtyContextIds ?? this.defaultSpecialtyIds());
-    this.form.reset(
-      {
-        name: serverClinic.name,
-        country: serverClinic.country,
-        province: serverClinic.province,
-        city: serverClinic.city,
-        address: serverClinic.address,
-        timezone: serverClinic.timezone,
-      },
-      { emitEvent: false },
-    );
+    this.form().reset({
+      name: serverClinic.name,
+      country: serverClinic.country,
+      province: serverClinic.province,
+      city: serverClinic.city,
+      address: serverClinic.address,
+      timezone: serverClinic.timezone,
+    });
     this.submissionAttempted.set(false);
     this.serverFieldErrors.set({});
   }
@@ -772,8 +792,8 @@ export class ClinicFormPageComponent implements OnInit {
     if (this.serverFieldErrors()[field]) {
       return true;
     }
-    const control = this.form.controls[field];
-    return control.invalid && (control.touched || control.dirty || this.submissionAttempted());
+    const control = this.form[field]();
+    return control.invalid() && (control.touched() || control.dirty() || this.submissionAttempted());
   }
 
   getFieldError(field: ClinicEditableField): string | null {
@@ -781,12 +801,12 @@ export class ClinicFormPageComponent implements OnInit {
     if (serverMsg) {
       return serverMsg;
     }
-    const control = this.form.controls[field];
-    if (!control.invalid || !(control.touched || control.dirty || this.submissionAttempted())) {
+    const control = this.form[field]();
+    if (!control.invalid() || !(control.touched() || control.dirty() || this.submissionAttempted())) {
       return null;
     }
-    const code = control.errors?.['clinicFieldCode'] ?? 'INVALID';
-    return fieldErrorMessage(field, String(code));
+    const code = control.errors().find(err => err.kind === 'clinicFieldCode')?.message ?? 'INVALID';
+    return fieldErrorMessage(field, code);
   }
 
   canTransition(targetStatus: ClinicStatus): boolean {
@@ -814,113 +834,114 @@ export class ClinicFormPageComponent implements OnInit {
       return;
     }
 
-    this.form.markAllAsTouched();
-    if (this.form.invalid) {
-      afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(
-        'input[aria-invalid="true"]:not(:disabled):not([readonly]), select[aria-invalid="true"]:not(:disabled)',
-      )?.focus(), { injector: this.injector });
-      return;
-    }
+    const submitted = await submit(this.form, async () => {
+      const opGen = this.contextGeneration;
+      const opOwner = this.currentOwnerId();
+      const opEditMode = this.isEditMode();
+      const current = this.clinic();
+      if (opEditMode && (!current || current.id !== this.clinicId())) {
+        return;
+      }
+      const opClinicId = opEditMode ? current!.id : null;
+      const opMutationId = ++this.mutationOperationId;
 
-    const opGen = this.contextGeneration;
-    const opOwner = this.currentOwnerId();
-    const opEditMode = this.isEditMode();
-    const current = this.clinic();
-    if (opEditMode && (!current || current.id !== this.clinicId())) {
-      return;
-    }
-    const opClinicId = opEditMode ? current!.id : null;
-    const opMutationId = ++this.mutationOperationId;
+      const isMutationCurrent = (): boolean =>
+        this.isContextCurrent(opGen, opOwner, opEditMode, opClinicId) &&
+        this.mutationOperationId === opMutationId &&
+        (!opEditMode || this.clinic()?.id === opClinicId);
 
-    const isMutationCurrent = (): boolean =>
-      this.isContextCurrent(opGen, opOwner, opEditMode, opClinicId) &&
-      this.mutationOperationId === opMutationId &&
-      (!opEditMode || this.clinic()?.id === opClinicId);
+      const raw = this.formModel();
+      const virtual = this.isVirtual();
+      const shared = { name: raw.name.trim(), timezone: raw.timezone.trim() };
+      const location = {
+        country: raw.country.trim(), province: raw.province.trim(),
+        city: raw.city.trim(), address: raw.address.trim(),
+      };
+      const specialtyContextIds = this.selectedSpecialtyIds();
+      if (!virtual && (!this.specialtyOptions().length || !specialtyContextIds.length)) {
+        this.submitError.set('Elegí al menos una especialidad para este consultorio.');
+        return;
+      }
+      this.isSubmitting.set(true);
 
-    const raw = this.form.getRawValue();
-    const virtual = this.isVirtual();
-    const shared = { name: raw.name.trim(), timezone: raw.timezone.trim() };
-    const location = {
-      country: raw.country.trim(), province: raw.province.trim(),
-      city: raw.city.trim(), address: raw.address.trim(),
-    };
-    const specialtyContextIds = this.selectedSpecialtyIds();
-    if (!virtual && (!this.specialtyOptions().length || !specialtyContextIds.length)) {
-      this.submitError.set('Elegí al menos una especialidad para este consultorio.');
-      return;
-    }
-    this.isSubmitting.set(true);
+      try {
+        if (!opEditMode) {
+          const created = await firstValueFrom(
+            this.clinicsService.createClinic(virtual
+              ? { ...shared, modality: 'TELECONSULTATION' }
+              : { ...shared, ...location, specialtyContextIds }),
 
-    try {
-      if (!opEditMode) {
-        const created = await firstValueFrom(
-          this.clinicsService.createClinic(virtual
-            ? { ...shared, modality: 'TELECONSULTATION' }
-            : { ...shared, ...location, specialtyContextIds }),
+          );
+          if (!isMutationCurrent()) {
+            return;
+          }
+          this.clinic.set(created);
+          this.form().reset(this.formModel());
+          if (this.embedded()) this.dirtyChange.emit(false);
+          this.interaction.notifySuccess(virtual ? 'La agenda de teleconsultas se creó correctamente.' : 'El consultorio se creó correctamente.');
+          if (this.embedded()) {
+            this.saved.emit(created);
+          } else {
+            void this.router.navigate(virtual ? ['/clinics', created.id, 'schedule'] : ['/clinics']);
+          }
+          return;
+        }
 
+        const patchPayload: UpdateClinicRequest = {
+          expectedVersion: current!.version,
+          ...shared,
+          ...(virtual ? {} : { ...location, specialtyContextIds }),
+        };
+
+        const updated = await firstValueFrom(
+          this.clinicsService.updateClinic(opClinicId!, patchPayload),
         );
+        if (!isMutationCurrent() || updated.id !== opClinicId) {
+          return;
+        }
+        this.applyServerClinicToForm(updated);
+        if (this.embedded()) this.dirtyChange.emit(false);
+        this.interaction.notifySuccess('Los datos del consultorio se guardaron correctamente.');
+        await this.refreshCapabilitiesSilently(opGen, opOwner, opEditMode, opClinicId);
+        if (this.embedded()) {
+          this.saved.emit(updated);
+        }
+      } catch (error) {
         if (!isMutationCurrent()) {
           return;
         }
-        this.clinic.set(created);
-        this.form.markAsPristine();
-        if (this.embedded()) this.dirtyChange.emit(false);
-        this.interaction.notifySuccess(virtual ? 'La agenda de teleconsultas se creó correctamente.' : 'El consultorio se creó correctamente.');
-        if (this.embedded()) {
-          this.saved.emit(created);
-        } else {
-          void this.router.navigate(virtual ? ['/clinics', created.id, 'schedule'] : ['/clinics']);
+        const parsed = parseClinicHttpError(
+          error,
+          'No pudimos guardar el consultorio. Tus cambios en pantalla se conservaron.',
+        );
+        this.submitError.set(parsed.userMessage);
+        if (Object.keys(parsed.fieldErrors).length > 0) {
+          this.serverErrorSnapshot = { ...this.formModel() };
+          this.serverFieldErrors.set(parsed.fieldErrors);
         }
-        return;
-      }
-
-      const patchPayload: UpdateClinicRequest = {
-        expectedVersion: current!.version,
-        ...shared,
-        ...(virtual ? {} : { ...location, specialtyContextIds }),
-      };
-
-      const updated = await firstValueFrom(
-        this.clinicsService.updateClinic(opClinicId!, patchPayload),
-      );
-      if (!isMutationCurrent() || updated.id !== opClinicId) {
-        return;
-      }
-      this.applyServerClinicToForm(updated);
-      if (this.embedded()) this.dirtyChange.emit(false);
-      this.interaction.notifySuccess('Los datos del consultorio se guardaron correctamente.');
-      await this.refreshCapabilitiesSilently(opGen, opOwner, opEditMode, opClinicId);
-      if (this.embedded()) {
-        this.saved.emit(updated);
-      }
-    } catch (error) {
-      if (!isMutationCurrent()) {
-        return;
-      }
-      const parsed = parseClinicHttpError(
-        error,
-        'No pudimos guardar el consultorio. Tus cambios en pantalla se conservaron.',
-      );
-      this.submitError.set(parsed.userMessage);
-      if (Object.keys(parsed.fieldErrors).length > 0) {
-        this.serverFieldErrors.set(parsed.fieldErrors);
-      }
-      if (parsed.isVersionConflict) {
-        this.versionConflict.set(true);
-      }
-      if (parsed.shouldRefreshCapabilities) {
-        if (!parsed.isVersionConflict) {
-          this.setCapabilities(invalidateCapabilitiesForError(this.capabilities(), parsed));
+        if (parsed.isVersionConflict) {
+          this.versionConflict.set(true);
         }
-        await this.refreshCapabilitiesSilently(opGen, opOwner, opEditMode, opClinicId);
+        if (parsed.shouldRefreshCapabilities) {
+          if (!parsed.isVersionConflict) {
+            this.setCapabilities(invalidateCapabilitiesForError(this.capabilities(), parsed));
+          }
+          await this.refreshCapabilitiesSilently(opGen, opOwner, opEditMode, opClinicId);
+        }
+        if (parsed.isStateConflict && opClinicId) {
+          await this.refreshClinicMetadataPreserveInputs(opClinicId, opGen, opOwner);
+        }
+      } finally {
+        if (isMutationCurrent()) {
+          this.isSubmitting.set(false);
+        }
       }
-      if (parsed.isStateConflict && opClinicId) {
-        await this.refreshClinicMetadataPreserveInputs(opClinicId, opGen, opOwner);
-      }
-    } finally {
-      if (isMutationCurrent()) {
-        this.isSubmitting.set(false);
-      }
+    });
+
+    if (!submitted && this.form().invalid()) {
+      afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(
+        'input[aria-invalid="true"]:not(:disabled):not([readonly]), select[aria-invalid="true"]:not(:disabled)',
+      )?.focus(), { injector: this.injector });
     }
   }
 

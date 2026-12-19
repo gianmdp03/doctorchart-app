@@ -13,7 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
+import { FormField, email as emailRule, form, maxLength, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { CdkMenuModule } from '@angular/cdk/menu';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
@@ -81,7 +81,7 @@ type SidePanelMode = 'invite' | 'edit' | 'renew' | 'revoke' | 'invitation' | nul
 @Component({
   selector: 'app-secretaries',
   imports: [
-    FormsModule,
+    FormField,
     PhoneDisplayPipe,
     AsyncPipe,
     PhoneInputComponent,
@@ -201,9 +201,41 @@ export class SecretariesComponent {
   readonly agendaMutationOptions = STAFF_PERMISSIONS.filter(p => AGENDA_MUTATION_PERMISSIONS.includes(p.id));
   readonly clinicalPermissionOptions = STAFF_PERMISSIONS.filter(p => p.group === 'clinical');
 
-  name = '';
-  email = '';
-  phone: string | null = null;
+  readonly formAttempted = signal(false);
+  readonly staffFormModel = signal({
+    name: '',
+    email: '',
+    phone: null as string | null,
+  });
+  readonly staffForm = form(this.staffFormModel, p => {
+    required(p.name);
+    maxLength(p.name, 160);
+    required(p.email, { when: () => !this.selected() });
+    emailRule(p.email);
+    maxLength(p.email, 254);
+  });
+
+  get name(): string {
+    return this.staffFormModel().name;
+  }
+  set name(value: string) {
+    this.staffFormModel.update(m => ({ ...m, name: value }));
+  }
+
+  get email(): string {
+    return this.staffFormModel().email;
+  }
+  set email(value: string) {
+    this.staffFormModel.update(m => ({ ...m, email: value }));
+  }
+
+  get phone(): string | null {
+    return this.staffFormModel().phone;
+  }
+  set phone(value: string | null) {
+    this.staffFormModel.update(m => ({ ...m, phone: value }));
+  }
+
   clinicIds: string[] = [];
   specialtyContextIds: number[] = [];
   permissions: StaffPermission[] = ['view', 'create', 'cancel', 'reschedule', 'status'];
@@ -399,6 +431,7 @@ export class SecretariesComponent {
 
   edit(a: StaffAccess) {
     if (this.busy()) return;
+    this.formAttempted.set(false);
     this.selected.set(a);
     this.name = a.name;
     this.email = a.email;
@@ -440,6 +473,7 @@ export class SecretariesComponent {
 
   clear() {
     if (this.busy()) return;
+    this.formAttempted.set(false);
     this.selected.set(null);
     this.name = '';
     this.email = '';
@@ -580,6 +614,13 @@ export class SecretariesComponent {
     } catch {
       this.error.set('Seleccioná el enlace y copialo para compartirlo.');
     }
+  }
+
+  submitStaffForm(event: Event): void {
+    event.preventDefault();
+    this.formAttempted.set(true);
+    if (this.staffForm().invalid() || !this.canSubmitForm()) return;
+    void this.save();
   }
 
   async save(): Promise<void> {

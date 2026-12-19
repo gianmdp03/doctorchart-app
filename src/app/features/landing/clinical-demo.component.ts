@@ -7,7 +7,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideClipboardList,
@@ -25,7 +24,7 @@ export class ClinicalDemoState {
 
 @Component({
   selector: 'app-clinical-demo',
-  imports: [FormsModule, NgIcon],
+  imports: [NgIcon],
   providers: [provideIcons({ lucideClipboardList, lucideFileText, lucideFolderOpen, lucideCheck })],
   templateUrl: './clinical-demo.component.html',
   styleUrl: './clinical-demo.component.css',

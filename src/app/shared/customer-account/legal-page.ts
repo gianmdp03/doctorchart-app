@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, ElementRef, PLATFORM_ID, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormField, email, form, maxLength, minLength, pattern, required, submit } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { CUSTOMER_ACCOUNT } from './account-context';
@@ -33,7 +33,7 @@ interface WithdrawalReceipt {
 
 @Component({
   selector: 'app-customer-legal-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [FormField, RouterLink],
   styleUrls: ['./account.css', './legal-page.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -446,19 +446,19 @@ interface WithdrawalReceipt {
               </div>
             </section>
           } @else {
-            <form class="panel" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+            <form class="panel" (submit)="$event.preventDefault(); onSubmit()" novalidate>
               <fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px;">
                 <legend style="font-size:.95rem;font-weight:650;">¿Qué gestión necesitás realizar?</legend>
                 <div class="legal-choice-grid">
                   <label class="legal-choice">
-                    <input type="radio" formControlName="requestType" value="withdrawal" />
+                    <input type="radio" [formField]="form.requestType" value="withdrawal" />
                     <div>
                       <strong>Botón de arrepentimiento</strong>
                       <span>Contraté hace 10 días corridos o menos y quiero revocar la compra.</span>
                     </div>
                   </label>
                   <label class="legal-choice">
-                    <input type="radio" formControlName="requestType" value="cancellation" />
+                    <input type="radio" [formField]="form.requestType" value="cancellation" />
                     <div>
                       <strong>Botón de baja</strong>
                       <span>Quiero dar de baja una suscripción, renovación automática o cuenta.</span>
@@ -472,7 +472,7 @@ interface WithdrawalReceipt {
                 <input
                   id="lw-name"
                   type="text"
-                  formControlName="fullName"
+                  [formField]="form.fullName"
                   autocomplete="name"
                   placeholder="Tu nombre completo"
                   [attr.aria-invalid]="fieldInvalid('fullName') ? 'true' : 'false'"
@@ -490,8 +490,7 @@ interface WithdrawalReceipt {
                     id="lw-dni"
                     type="text"
                     inputmode="numeric"
-                    maxlength="9"
-                    formControlName="dni"
+                    [formField]="form.dni"
                     placeholder="Ej. 30123456"
                     [attr.aria-invalid]="fieldInvalid('dni') ? 'true' : 'false'"
                     [attr.aria-describedby]="fieldInvalid('dni') ? 'lw-dni-error' : null"
@@ -506,7 +505,7 @@ interface WithdrawalReceipt {
                   <input
                     id="lw-email"
                     type="email"
-                    formControlName="email"
+                    [formField]="form.email"
                     autocomplete="email"
                     placeholder="correo@ejemplo.com"
                     [attr.aria-invalid]="fieldInvalid('email') ? 'true' : 'false'"
@@ -521,7 +520,7 @@ interface WithdrawalReceipt {
               <div class="legal-grid-2">
                 <label for="lw-product">
                   Servicio o cuenta
-                  <select id="lw-product" formControlName="product" aria-invalid="false">
+                  <select id="lw-product" [formField]="form.product" aria-invalid="false">
                     <option value="pointly">Pointly</option>
                     <option value="doctorchart">DoctorChart</option>
                     <option value="account">Cuenta completa Bycode</option>
@@ -533,7 +532,7 @@ interface WithdrawalReceipt {
                   <input
                     id="lw-ref"
                     type="text"
-                    formControlName="paymentReference"
+                    [formField]="form.paymentReference"
                     placeholder="Ej. 20/11/2026 o ID"
                     aria-invalid="false"
                   />
@@ -542,7 +541,7 @@ interface WithdrawalReceipt {
 
               <label for="lw-notes">
                 Detalle adicional (opcional)
-                <textarea id="lw-notes" formControlName="notes" rows="3" aria-invalid="false"></textarea>
+                <textarea id="lw-notes" [formField]="form.notes" rows="3" aria-invalid="false"></textarea>
               </label>
 
               @if (submitError()) {
@@ -563,7 +562,6 @@ interface WithdrawalReceipt {
 })
 export class CustomerLegalPage {
   private readonly route = inject(ActivatedRoute);
-  private readonly fb = inject(FormBuilder);
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly host = inject(ElementRef, { optional: true });
@@ -581,112 +579,125 @@ export class CustomerLegalPage {
   protected readonly submitting = signal(false);
   protected readonly submitError = signal<string | null>(null);
 
-  protected readonly form = this.fb.group({
-    requestType: ['withdrawal' as 'withdrawal' | 'cancellation', [Validators.required]],
-    fullName: ['', [Validators.required, Validators.minLength(3)]],
-    dni: ['', [Validators.required, Validators.pattern('^[0-9]{7,9}$')]],
-    email: ['', [Validators.required, Validators.email]],
-    product: [this.product as 'pointly' | 'doctorchart' | 'account', [Validators.required]],
-    paymentReference: [''],
-    notes: [''],
+  protected readonly model = signal({
+    requestType: 'withdrawal' as 'withdrawal' | 'cancellation',
+    fullName: '',
+    dni: '',
+    email: '',
+    product: this.product as 'pointly' | 'doctorchart' | 'account',
+    paymentReference: '',
+    notes: '',
   });
 
-  fieldInvalid(fieldName: string): boolean {
-    const control = this.form.get(fieldName);
-    return !!(control && control.invalid && (control.dirty || control.touched));
+  protected readonly form = form(this.model, p => {
+    required(p.requestType);
+    required(p.fullName);
+    minLength(p.fullName, 3);
+    required(p.dni);
+    maxLength(p.dni, 9);
+    pattern(p.dni, /^[0-9]{7,9}$/);
+    required(p.email);
+    email(p.email);
+    required(p.product);
+  });
+
+  fieldInvalid(fieldName: 'fullName' | 'dni' | 'email'): boolean {
+    const field = this.form[fieldName]();
+    return field.invalid() && (field.dirty() || field.touched());
   }
 
   async onSubmit(): Promise<void> {
     if (this.submitting()) return;
     this.submitError.set(null);
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      const root = this.host?.nativeElement as HTMLElement | undefined;
-      (root?.querySelector('[aria-invalid="true"], .ng-invalid') as HTMLElement | null)?.focus();
-      return;
-    }
-    const raw = this.form.getRawValue();
-    const requestType = raw.requestType === 'cancellation' ? 'cancellation' : 'withdrawal';
-    const requestTypeLabel =
-      requestType === 'withdrawal'
-        ? 'Arrepentimiento de compra (Ley 24.240)'
-        : 'Baja de servicio / cuenta';
-    const labels: Record<string, string> = {
-      pointly: 'Pointly',
-      doctorchart: 'DoctorChart',
-      account: 'Cuenta completa Bycode',
-    };
-    const selectedProduct = (raw.product ?? this.product) as 'pointly' | 'doctorchart' | 'account';
-    const productLabel = labels[selectedProduct] ?? this.productName;
-    const fullName = (raw.fullName ?? '').trim();
-    const dni = (raw.dni ?? '').trim();
-    const email = (raw.email ?? '').trim();
-    const paymentReference = (raw.paymentReference ?? '').trim();
-    const notes = (raw.notes ?? '').trim();
+    const submitted = await submit(this.form, async () => {
+      const raw = this.model();
+      const requestType = raw.requestType === 'cancellation' ? 'cancellation' : 'withdrawal';
+      const requestTypeLabel =
+        requestType === 'withdrawal'
+          ? 'Arrepentimiento de compra (Ley 24.240)'
+          : 'Baja de servicio / cuenta';
+      const labels: Record<string, string> = {
+        pointly: 'Pointly',
+        doctorchart: 'DoctorChart',
+        account: 'Cuenta completa Bycode',
+      };
+      const selectedProduct = (raw.product ?? this.product) as 'pointly' | 'doctorchart' | 'account';
+      const productLabel = labels[selectedProduct] ?? this.productName;
+      const fullName = raw.fullName.trim();
+      const dni = raw.dni.trim();
+      const emailValue = raw.email.trim();
+      const paymentReference = raw.paymentReference.trim();
+      const notes = raw.notes.trim();
 
-    this.submitting.set(true);
-    try {
-      const apiBase = (this.context?.api ?? 'https://api.bycode.com.ar/api/billing/').replace(/\/+$/, '');
-      const created = await firstValueFrom(
-        this.http.post<WithdrawalApiResponse>(`${apiBase}/legal/withdrawal-requests`, {
-          requestType,
-          originApp: this.product,
-          product: selectedProduct,
+      this.submitting.set(true);
+      try {
+        const apiBase = (this.context?.api ?? 'https://api.bycode.com.ar/api/billing/').replace(/\/+$/, '');
+        const created = await firstValueFrom(
+          this.http.post<WithdrawalApiResponse>(`${apiBase}/legal/withdrawal-requests`, {
+            requestType,
+            originApp: this.product,
+            product: selectedProduct,
+            fullName,
+            dni,
+            email: emailValue,
+            paymentReference,
+            notes,
+          }),
+        );
+        const createdAtDate = created.createdAt ? new Date(created.createdAt) : new Date();
+        const createdAtText = createdAtDate.toLocaleString('es-AR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        const summaryText = [
+          `Solicitud ${this.productName} (${created.code})`,
+          `Tipo: ${requestTypeLabel}`,
+          `Titular: ${fullName} (DNI ${dni})`,
+          `Correo: ${emailValue}`,
+          `Servicio: ${productLabel}`,
+          paymentReference ? `Referencia de pago: ${paymentReference}` : null,
+          notes ? `Detalle: ${notes}` : null,
+          `Fecha: ${createdAtText}`,
+        ]
+          .filter((line): line is string => !!line)
+          .join('\n');
+
+        const hasEmail = this.legal.legalEmail.trim().length > 0 && !this.legal.legalEmail.startsWith('[');
+        this.copied.set(false);
+        this.receipt.set({
+          code: created.code,
+          requestTypeLabel,
           fullName,
           dni,
-          email,
+          email: emailValue,
+          productLabel,
           paymentReference,
-          notes,
-        }),
-      );
-      const createdAtDate = created.createdAt ? new Date(created.createdAt) : new Date();
-      const createdAtText = createdAtDate.toLocaleString('es-AR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-      const summaryText = [
-        `Solicitud ${this.productName} (${created.code})`,
-        `Tipo: ${requestTypeLabel}`,
-        `Titular: ${fullName} (DNI ${dni})`,
-        `Correo: ${email}`,
-        `Servicio: ${productLabel}`,
-        paymentReference ? `Referencia de pago: ${paymentReference}` : null,
-        notes ? `Detalle: ${notes}` : null,
-        `Fecha: ${createdAtText}`,
-      ]
-        .filter((line): line is string => !!line)
-        .join('\n');
+          mailSent: created.mailSent,
+          createdAtText,
+          whatsappHref: `${this.legal.whatsappUrl}?text=${encodeURIComponent(summaryText)}`,
+          mailtoHref: hasEmail
+            ? `mailto:${this.legal.legalEmail}?subject=${encodeURIComponent(`${requestTypeLabel} - ${created.code}`)}&body=${encodeURIComponent(summaryText)}`
+            : null,
+          summaryText,
+        });
+      } catch (err: unknown) {
+        const httpErr = err as HttpErrorResponse | undefined;
+        const serverMsg = (httpErr?.error as { message?: string } | undefined)?.message;
+        this.submitError.set(
+          serverMsg ||
+            'No pudimos registrar la solicitud en este momento. Reintentá en unos segundos o escribinos por WhatsApp.',
+        );
+      } finally {
+        this.submitting.set(false);
+      }
+    });
 
-      const hasEmail = this.legal.legalEmail.trim().length > 0 && !this.legal.legalEmail.startsWith('[');
-      this.copied.set(false);
-      this.receipt.set({
-        code: created.code,
-        requestTypeLabel,
-        fullName,
-        dni,
-        email,
-        productLabel,
-        paymentReference,
-        mailSent: created.mailSent,
-        createdAtText,
-        whatsappHref: `${this.legal.whatsappUrl}?text=${encodeURIComponent(summaryText)}`,
-        mailtoHref: hasEmail
-          ? `mailto:${this.legal.legalEmail}?subject=${encodeURIComponent(`${requestTypeLabel} - ${created.code}`)}&body=${encodeURIComponent(summaryText)}`
-          : null,
-        summaryText,
-      });
-    } catch (err: unknown) {
-      const httpErr = err as HttpErrorResponse | undefined;
-      const serverMsg = (httpErr?.error as { message?: string } | undefined)?.message;
-      this.submitError.set(
-        serverMsg ||
-          'No pudimos registrar la solicitud en este momento. Reintentá en unos segundos o escribinos por WhatsApp.',
-      );
-    } finally {
-      this.submitting.set(false);
+    if (!submitted && this.form().invalid()) {
+      const root = this.host?.nativeElement as HTMLElement | undefined;
+      (root?.querySelector('[aria-invalid="true"], .ng-invalid') as HTMLElement | null)?.focus();
     }
   }
 
@@ -709,7 +720,7 @@ export class CustomerLegalPage {
   resetForm(): void {
     this.receipt.set(null);
     this.copied.set(false);
-    this.form.reset({
+    this.form().reset({
       requestType: 'withdrawal',
       fullName: '',
       dni: '',

@@ -1,6 +1,6 @@
 import { CdkMenuModule } from '@angular/cdk/menu';
 import { Component, inject, input, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormField, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { lucideKeyRound, lucideLogOut, lucideUserRound } from '@ng-icons/lucide';
@@ -9,7 +9,7 @@ import { StaffPortalService } from './staff-portal.service';
 
 @Component({
   selector: 'app-staff-account',
-  imports: [CdkMenuModule, FormsModule, NgIconComponent],
+  imports: [CdkMenuModule, FormField, NgIconComponent],
   providers: [provideIcons({lucideKeyRound, lucideLogOut, lucideUserRound})],
   templateUrl: './staff-account.component.html',
   styleUrl: './staff-account.component.css',
@@ -24,22 +24,32 @@ export class StaffAccountComponent {
   readonly passwordError = signal('');
   readonly notice = signal('');
   readonly logoutError = signal('');
-  currentPassword = '';
-  newPassword = '';
+  readonly passwordModel = signal({ currentPassword: '', newPassword: '' });
+  readonly passwordForm = form(this.passwordModel, p => {
+    required(p.currentPassword);
+    required(p.newPassword);
+    minLength(p.newPassword, 6);
+    maxLength(p.newPassword, 72);
+  });
+
+  get currentPassword(): string { return this.passwordModel().currentPassword; }
+  set currentPassword(value: string) { this.passwordModel.update(m => ({ ...m, currentPassword: value })); }
+  get newPassword(): string { return this.passwordModel().newPassword; }
+  set newPassword(value: string) { this.passwordModel.update(m => ({ ...m, newPassword: value })); }
 
   resetPassword(): void {
-    this.currentPassword = '';
-    this.newPassword = '';
+    this.passwordForm().reset({ currentPassword: '', newPassword: '' });
     this.passwordError.set('');
   }
 
   async updatePassword(dialog: HTMLDialogElement): Promise<void> {
-    if (this.busy() || this.locked()) return;
+    if (this.busy() || this.locked() || this.passwordForm().invalid()) return;
     this.busy.set(true);
     this.passwordError.set('');
     this.notice.set('');
     try {
-      await this.api.changePassword(this.currentPassword, this.newPassword);
+      const { currentPassword, newPassword } = this.passwordModel();
+      await this.api.changePassword(currentPassword, newPassword);
       this.notice.set('Contraseña actualizada.');
       dialog.close();
     } catch (error) {

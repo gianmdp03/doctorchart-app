@@ -1,5 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideShieldAlert,
@@ -15,7 +14,7 @@ import {
 
 @Component({
   selector: 'app-clinical-history-fields',
-  imports: [FormsModule, NgIcon],
+  imports: [NgIcon],
   providers: [provideIcons({ lucideShieldAlert, lucideHeartPulse, lucidePill, lucideLockKeyhole })],
   templateUrl: './clinical-history-fields.component.html',
   styleUrl: './clinical-history-fields.component.css',
@@ -37,6 +36,10 @@ export class ClinicalHistoryFieldsComponent {
     { value: 'NONE', label: 'No refiere' },
     { value: 'PRESENT', label: 'Sí, registrar' },
   ];
+  readonly touchedDetails = signal<Record<string, boolean>>({});
+  markDetailsTouched(key: string): void {
+    this.touchedDetails.update(state => ({ ...state, [key]: true }));
+  }
   choose(status: string, details: string, value: string): void {
     if (this.readonly()) return;
     this.valuesChange.emit({

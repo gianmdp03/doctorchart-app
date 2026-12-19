@@ -1,7 +1,6 @@
 import { InteractionStatusService } from '../../core/services/interaction-status.service';
 import { Component, computed, effect, inject, OnDestroy, OnInit, signal, untracked, viewChildren } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AdminSpecialtyService } from '../../core/services/admin-specialty.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -16,7 +15,7 @@ const defaultDefinition = (): WizardDefinition => createDefaultWizardDefinition(
 const clone = <T>(value: T): T => structuredClone(value);
 
 @Component({
-  selector: 'app-admin-specialties', imports: [DatePipe, FormsModule, FormFieldEditorComponent],
+  selector: 'app-admin-specialties', imports: [DatePipe, FormFieldEditorComponent],
   templateUrl: './admin-specialties.component.html', styleUrl: './admin-specialties.component.css',
 })
 export class AdminSpecialtiesComponent implements OnInit, OnDestroy {

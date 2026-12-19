@@ -160,8 +160,8 @@
               <label class="perinatal-check">
                 <input
                   type="checkbox"
-                  [ngModel]="includePerinatal()"
-                  (ngModelChange)="includePerinatal.set($event)"
+                  [checked]="includePerinatal()"
+                  (change)="includePerinatal.set($any($event.target).checked)"
                   [disabled]="store.isSaving()"
                 />
                 <span>Incluir antecedentes perinatológicos en el PDF</span>
@@ -188,7 +188,7 @@
         </div>
       }
 
-      <form (ngSubmit)="save()" class="summary-form" novalidate>
+      <form (submit)="$event.preventDefault(); save()" class="summary-form" novalidate>
         <div class="meta-grid">
           <div class="form-group">
             <label for="cs-label" class="form-label">
@@ -200,8 +200,8 @@
               type="text"
               maxlength="120"
               class="form-input"
-              [ngModel]="label()"
-              (ngModelChange)="label.set($event)"
+              [value]="label()"
+              (input)="label.set($any($event.target).value)"
               [disabled]="store.isSaving()"
               placeholder="Ej: Obra social / Internación domiciliaria, Escolar..."
             />
@@ -217,8 +217,8 @@
               type="text"
               maxlength="160"
               class="form-input"
-              [ngModel]="documentTitle()"
-              (ngModelChange)="documentTitle.set($event)"
+              [value]="documentTitle()"
+              (input)="documentTitle.set($any($event.target).value)"
               [disabled]="store.isSaving()"
               placeholder="Resumen de Historia Clínica"
             />
@@ -232,8 +232,8 @@
               type="text"
               maxlength="120"
               class="form-input"
-              [ngModel]="location()"
-              (ngModelChange)="location.set($event)"
+              [value]="location()"
+              (input)="location.set($any($event.target).value)"
               [disabled]="store.isSaving()"
               placeholder="Ej: Olavarría"
             />
@@ -248,8 +248,8 @@
             rows="4"
             maxlength="20000"
             class="form-textarea"
-            [ngModel]="diagnosisText()"
-            (ngModelChange)="diagnosisText.set($event)"
+            [value]="diagnosisText()"
+            (input)="diagnosisText.set($any($event.target).value)"
             [disabled]="store.isSaving()"
             placeholder="Podés usar guiones (-) al inicio de cada línea para listar viñetas.&#10;- Ej: Cuadriparesia espástica&#10;- Traqueostomizado"
           ></textarea>
@@ -263,8 +263,8 @@
             rows="8"
             maxlength="40000"
             class="form-textarea"
-            [ngModel]="presentIllnessText()"
-            (ngModelChange)="presentIllnessText.set($event)"
+            [value]="presentIllnessText()"
+            (input)="presentIllnessText.set($any($event.target).value)"
             [disabled]="store.isSaving()"
             placeholder="Resumí la evolución clínica, internaciones previas, estudios complementarios relevantes y el motivo del pedido o derivación."
           ></textarea>
@@ -278,8 +278,8 @@
             rows="4"
             maxlength="20000"
             class="form-textarea"
-            [ngModel]="treatmentText()"
-            (ngModelChange)="treatmentText.set($event)"
+            [value]="treatmentText()"
+            (input)="treatmentText.set($any($event.target).value)"
             [disabled]="store.isSaving()"
             placeholder="- Baclofeno 15 mg cada 8 hs&#10;- Omeprazol 40 mg/día"
           ></textarea>
@@ -294,8 +294,8 @@
               type="text"
               maxlength="1000"
               class="form-input"
-              [ngModel]="editReason()"
-              (ngModelChange)="editReason.set($event)"
+              [value]="editReason()"
+              (input)="editReason.set($any($event.target).value)"
               [disabled]="store.isSaving()"
               placeholder="Ej: Ajuste de medicación habitual"
             />

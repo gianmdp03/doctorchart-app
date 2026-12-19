@@ -7,7 +7,6 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideStethoscope } from '@ng-icons/lucide';
@@ -32,7 +31,7 @@ export interface ConsultationExplorerItem {
 
 @Component({
   selector: 'app-consultas',
-  imports: [FormsModule, NgIcon],
+  imports: [NgIcon],
   providers: [provideIcons({ lucideSearch, lucideStethoscope })],
   templateUrl: './consultas.component.html',
   styleUrl: './consultas.component.css',

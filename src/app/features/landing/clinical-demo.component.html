@@ -55,7 +55,7 @@
         </div>
       }
       @case (1) {
-        <form class="demo-view" (ngSubmit)="save()">
+        <form class="demo-view" (submit)="$event.preventDefault(); save()">
           <div class="demo-section-heading">
             <h3>Registrar consulta</h3>
             <span>18/11/2026</span>
@@ -64,16 +64,16 @@
           <input
             [id]="instanceId() + '-reason'"
             name="reason"
-            [ngModel]="draft.reason()"
-            (ngModelChange)="draft.reason.set($event); saved.set(false)"
+            [value]="draft.reason()"
+            (input)="draft.reason.set($any($event.target).value); saved.set(false)"
             maxlength="180"
           />
           <label [for]="instanceId() + '-evolution'">Evolución</label>
           <textarea
             [id]="instanceId() + '-evolution'"
             name="evolution"
-            [ngModel]="draft.evolution()"
-            (ngModelChange)="draft.evolution.set($event); saved.set(false)"
+            [value]="draft.evolution()"
+            (input)="draft.evolution.set($any($event.target).value); saved.set(false)"
             rows="2"
             maxlength="500"
           ></textarea>

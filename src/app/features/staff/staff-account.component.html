@@ -48,30 +48,24 @@
   (cancel)="busy() ? $event.preventDefault() : undefined"
   (close)="resetPassword(); accountTrigger.focus()"
 >
-  <form ngNativeValidate (ngSubmit)="passwordForm.valid && updatePassword(passwordDialog)" #passwordForm="ngForm">
+  <form (submit)="$event.preventDefault(); passwordForm().valid() && updatePassword(passwordDialog)">
     <h2 id="staff-password-title">Cambiar contraseña</h2>
     <fieldset [disabled]="busy() || locked()">
       <label for="staff-current-password">Contraseña actual</label>
       <input
         id="staff-current-password"
         type="password"
-        name="currentPassword"
-        [(ngModel)]="currentPassword"
+        [formField]="passwordForm.currentPassword"
         autocomplete="current-password"
-        required
         autofocus
       />
       <label for="staff-new-password">Contraseña nueva</label>
       <input
         id="staff-new-password"
         type="password"
-        name="newPassword"
-        [(ngModel)]="newPassword"
+        [formField]="passwordForm.newPassword"
         autocomplete="new-password"
-        minlength="6"
-        maxlength="72"
         aria-describedby="staff-password-help"
-        required
       />
       <p id="staff-password-help">Usá al menos 6 caracteres.</p>
     </fieldset>

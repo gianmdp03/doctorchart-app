@@ -108,7 +108,7 @@
             @for (entry of activeClinics(); track entry.clinicId) {
               @if (clinic(entry.clinicId); as item) {
                 <label class="choice">
-                  <input type="checkbox" [(ngModel)]="entry.enabled" (ngModelChange)="notifyDirty()" />
+                  <input type="checkbox" [checked]="entry.enabled" (change)="entry.enabled = $any($event.target).checked; notifyDirty()" />
                   <ng-icon [name]="isVirtual(item.id) ? 'lucideVideo' : 'lucideBuilding2'" aria-hidden="true" />
                   <span>
                     <strong>{{ clinicName(item.id) }}</strong>
@@ -131,8 +131,8 @@
                 <label class="choice">
                   <input
                     type="checkbox"
-                    [ngModel]="draft.specialtyContextIds?.includes('' + context.id) ?? false"
-                    (ngModelChange)="toggleContext('' + context.id, $event)"
+                    [checked]="draft.specialtyContextIds?.includes('' + context.id) ?? false"
+                    (change)="toggleContext('' + context.id, $any($event.target).checked)"
                   />
                   <span>{{ context.specialty.name }}</span>
                 </label>
@@ -152,20 +152,20 @@
           <div class="embedded-profile-grid">
             <label class="field">
               <span>Nombre visible</span>
-              <input id="embedded-publication-name" name="embeddedName" [(ngModel)]="draft.name" (ngModelChange)="notifyDirty()" required maxlength="160" placeholder="Ej.: Dra. María González…" />
+              <input id="embedded-publication-name" name="embeddedName" [value]="draft.name" (input)="draft.name = $any($event.target).value; notifyDirty()" required maxlength="160" placeholder="Ej.: Dra. María González…" />
             </label>
             @for (entry of draft.clinics; track entry.clinicId) {
               @if (entry.enabled && !isVirtual(entry.clinicId)) {
                 <label class="field">
                   <span>Dirección pública · {{ clinicName(entry.clinicId) }}</span>
-                  <input [name]="'embedded-address-' + entry.clinicId" [(ngModel)]="entry.address" (ngModelChange)="notifyDirty()" required maxlength="255" placeholder="Ej.: Av. Santa Fe 2450, Piso 4…" />
+                  <input [name]="'embedded-address-' + entry.clinicId" [value]="entry.address" (input)="entry.address = $any($event.target).value; notifyDirty()" required maxlength="255" placeholder="Ej.: Av. Santa Fe 2450, Piso 4…" />
                 </label>
               }
             }
           </div>
           <label class="field">
             <span>Presentación breve (opcional)</span>
-            <textarea id="embedded-publication-description" name="embeddedDescription" [(ngModel)]="draft.description" (ngModelChange)="notifyDirty()" maxlength="1200" rows="2" placeholder="Ej.: Atención clínica general y controles preventivos…"></textarea>
+            <textarea id="embedded-publication-description" name="embeddedDescription" [value]="draft.description" (input)="draft.description = $any($event.target).value; notifyDirty()" maxlength="1200" rows="2" placeholder="Ej.: Atención clínica general y controles preventivos…"></textarea>
           </label>
         </fieldset>
       </section>
@@ -195,11 +195,11 @@
               <div class="question">
                 <label class="field">
                   <span>Pregunta {{ i + 1 }}</span>
-                  <input [id]="'embedded-publication-question-' + i" [name]="'emb-' + question.key" [(ngModel)]="question.label" (ngModelChange)="notifyDirty()" required maxlength="120" placeholder="Ej.: Obra social o prepaga…" />
+                  <input [id]="'embedded-publication-question-' + i" [name]="'emb-' + question.key" [value]="question.label" (input)="question.label = $any($event.target).value; notifyDirty()" required maxlength="120" placeholder="Ej.: Obra social o prepaga…" />
                 </label>
                 <div class="question-controls">
                   <label class="choice">
-                    <input type="checkbox" [name]="'emb-' + question.key + '-required'" [(ngModel)]="question.required" (ngModelChange)="notifyDirty()" />
+                    <input type="checkbox" [name]="'emb-' + question.key + '-required'" [checked]="question.required" (change)="question.required = $any($event.target).checked; notifyDirty()" />
                     <span>Respuesta obligatoria</span>
                   </label>
                   <button type="button" class="dc-button dc-button--quiet remove-question-btn" (click)="removeQuestion(i)">
@@ -495,7 +495,7 @@
               @for (entry of activeClinics(); track entry.clinicId) {
                 @if (clinic(entry.clinicId); as item) {
                   <label class="choice">
-                    <input type="checkbox" [(ngModel)]="entry.enabled" />
+                    <input type="checkbox" [checked]="entry.enabled" (change)="entry.enabled = $any($event.target).checked" />
                     <ng-icon [name]="isVirtual(item.id) ? 'lucideVideo' : 'lucideBuilding2'" aria-hidden="true" />
                     <span>
                       <strong>{{ clinicName(item.id) }}</strong>
@@ -521,8 +521,8 @@
                   <label class="choice">
                     <input
                       type="checkbox"
-                      [ngModel]="draft.specialtyContextIds?.includes('' + context.id) ?? false"
-                      (ngModelChange)="toggleContext('' + context.id, $event)"
+                      [checked]="draft.specialtyContextIds?.includes('' + context.id) ?? false"
+                      (change)="toggleContext('' + context.id, $any($event.target).checked)"
                     />
                     <span>{{ context.specialty.name }}</span>
                   </label>
@@ -543,22 +543,22 @@
           </div>
         </section>
       } @else if (stage() === 'profile') {
-        <form class="publication-panel editor" (ngSubmit)="published() ? save(true) : setStage('review')" #profileForm="ngForm">
+        <form class="publication-panel editor" (submit)="$event.preventDefault(); !isProfileInvalid() && (published() ? save(true) : setStage('review'))" novalidate>
           <h2 #editorTitle tabindex="-1">Editar página pública</h2>
           <fieldset [disabled]="saving()">
             <label class="field">
               <span>Nombre que verán tus pacientes</span>
-              <input id="publication-name" name="name" [(ngModel)]="draft.name" required maxlength="160" />
+              <input id="publication-name" name="name" [value]="draft.name" (input)="draft.name = $any($event.target).value" required maxlength="160" />
             </label>
             <label class="field">
               <span>Presentación breve (opcional)</span>
-              <textarea id="publication-description" name="description" [(ngModel)]="draft.description" maxlength="1200" rows="3"></textarea>
+              <textarea id="publication-description" name="description" [value]="draft.description" (input)="draft.description = $any($event.target).value" maxlength="1200" rows="3"></textarea>
             </label>
             @for (entry of draft.clinics; track entry.clinicId) {
               @if (entry.enabled && !isVirtual(entry.clinicId)) {
                 <label class="field">
                   <span>Dirección pública de {{ clinicName(entry.clinicId) }}</span>
-                  <input [name]="'address-' + entry.clinicId" [(ngModel)]="entry.address" required maxlength="255" />
+                  <input [name]="'address-' + entry.clinicId" [value]="entry.address" (input)="entry.address = $any($event.target).value" required maxlength="255" />
                 </label>
               }
             }
@@ -567,16 +567,16 @@
             <button type="button" class="dc-button dc-button--secondary" (click)="cancelEdit()" [disabled]="saving()">Cancelar</button>
             @if (published()) {
               <button type="button" class="dc-button dc-button--secondary" (click)="setStage('review')" [disabled]="saving()">Revisar resumen</button>
-              <button type="submit" class="dc-button dc-button--primary" [disabled]="profileForm.invalid || saving() || conflict()">
+              <button type="submit" class="dc-button dc-button--primary" [disabled]="isProfileInvalid() || saving() || conflict()">
                 {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
               </button>
             } @else {
-              <button type="submit" class="dc-button dc-button--primary" [disabled]="profileForm.invalid">Revisar</button>
+              <button type="submit" class="dc-button dc-button--primary" [disabled]="isProfileInvalid()">Revisar</button>
             }
           </div>
         </form>
       } @else if (stage() === 'questions') {
-        <form class="publication-panel editor" (ngSubmit)="published() ? save(true) : setStage('review')" #questionsForm="ngForm">
+        <form class="publication-panel editor" (submit)="$event.preventDefault(); !isQuestionsInvalid() && (published() ? save(true) : setStage('review'))" novalidate>
           <h2 #editorTitle tabindex="-1">Preguntas al paciente</h2>
           <ng-container [ngTemplateOutlet]="standardFields" />
           <fieldset [disabled]="saving()">
@@ -586,11 +586,11 @@
               <div class="question">
                 <label class="field">
                   <span>Pregunta {{ i + 1 }}</span>
-                  <input [id]="'publication-question-' + i" [name]="question.key" [(ngModel)]="question.label" required maxlength="120" placeholder="Ej.: Obra social o prepaga…" />
+                  <input [id]="'publication-question-' + i" [name]="question.key" [value]="question.label" (input)="question.label = $any($event.target).value" required maxlength="120" placeholder="Ej.: Obra social o prepaga…" />
                 </label>
                 <div class="question-controls">
                   <label class="choice">
-                    <input type="checkbox" [name]="question.key + '-required'" [(ngModel)]="question.required" />
+                    <input type="checkbox" [name]="question.key + '-required'" [checked]="question.required" (change)="question.required = $any($event.target).checked" />
                     <span>Respuesta obligatoria</span>
                   </label>
                   <button type="button" class="dc-button dc-button--quiet remove-question-btn" (click)="draft.questions.splice(i, 1)">
@@ -609,11 +609,11 @@
             <button type="button" class="dc-button dc-button--secondary" (click)="cancelEdit()" [disabled]="saving()">Cancelar</button>
             @if (published()) {
               <button type="button" class="dc-button dc-button--secondary" (click)="setStage('review')" [disabled]="saving()">Revisar resumen</button>
-              <button type="submit" class="dc-button dc-button--primary" [disabled]="questionsForm.invalid || saving() || conflict()">
+              <button type="submit" class="dc-button dc-button--primary" [disabled]="isQuestionsInvalid() || saving() || conflict()">
                 {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
               </button>
             } @else {
-              <button type="submit" class="dc-button dc-button--primary" [disabled]="questionsForm.invalid">Revisar</button>
+              <button type="submit" class="dc-button dc-button--primary" [disabled]="isQuestionsInvalid()">Revisar</button>
             }
           </div>
         </form>

@@ -71,20 +71,20 @@ describe('PatientBannerComponent', () => {
 
     fixture = TestBed.createComponent(PatientBannerComponent);
     component = fixture.componentInstance;
-    component.patient = mockPatient;
+    fixture.componentRef.setInput('patient', mockPatient);
     fixture.detectChanges();
   });
 
   it('shows allergies and health problems entered in pediatric intake under the patient name', () => {
     const category = createClinicalHistoryCategory();
-    component.patient = {
+    fixture.componentRef.setInput('patient', {
       ...mockPatient,
       formDefinitionSnapshot: { categories: [category] },
       formValues: {
         sys_allergyStatus: 'PRESENT', sys_allergies: 'Chocolate\nPicadura de abeja',
         sys_conditionStatus: 'PRESENT', sys_conditions: 'Afección de ejemplo',
       },
-    };
+    });
     fixture.detectChanges();
     const alerts = fixture.nativeElement.querySelector('.banner-safety-block').textContent;
     expect(alerts).toContain('Chocolate');
@@ -137,7 +137,7 @@ describe('PatientBannerComponent', () => {
       },
       () => {
         growthEnabled.set(true);
-        component.patient = { ...mockPatient, birthDate: '1980-05-10' };
+        fixture.componentRef.setInput('patient', { ...mockPatient, birthDate: '1980-05-10' });
       },
     ]) {
       change();
@@ -145,7 +145,7 @@ describe('PatientBannerComponent', () => {
       component.goToCurves();
       expect(routerSpy.navigate).not.toHaveBeenCalled();
     }
-    component.patient = mockPatient;
+    fixture.componentRef.setInput('patient', mockPatient);
     fixture.detectChanges();
     component.goToCurves();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/patients', mockPatient.id], { queryParams: { tab: 'growth' } });
@@ -169,10 +169,10 @@ describe('PatientBannerComponent', () => {
   });
 
   it('shows affiliate number even when provider is omitted or Particular', () => {
-    component.patient = {
+    fixture.componentRef.setInput('patient', {
       ...mockPatient,
       insuranceInfo: { providerName: null, affiliateNumber: ' 00998877 ' },
-    };
+    });
     fixture.detectChanges();
     const cov = component.coverageInfo();
     expect(cov.isParticular).toBe(true);
@@ -187,17 +187,18 @@ describe('PatientBannerComponent', () => {
 
   it('should emit viewCurves event', () => {
     const curvesSpy = vi.spyOn(component.viewCurves, 'emit');
-    component.viewCurves.subscribe();
+    component.viewCurves.subscribe(() => undefined);
 
     component.goToCurves();
     expect(curvesSpy).toHaveBeenCalled();
   });
 
   it('opens the patient growth tab when viewCurves has no listeners', () => {
-    const unobservedComponent = TestBed.createComponent(PatientBannerComponent).componentInstance;
-    unobservedComponent.patient = mockPatient;
+    const unobservedFixture = TestBed.createComponent(PatientBannerComponent);
+    unobservedFixture.componentRef.setInput('patient', mockPatient);
+    unobservedFixture.detectChanges();
 
-    unobservedComponent.goToCurves();
+    unobservedFixture.componentInstance.goToCurves();
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/patients', mockPatient.id], { queryParams: { tab: 'growth' } });
   });
 
@@ -216,7 +217,7 @@ describe('PatientBannerComponent', () => {
       },
     };
     activePatientServiceMock.activePatient.set(pretermPatient);
-    component.patient = pretermPatient;
+    fixture.componentRef.setInput('patient', pretermPatient);
     fixture.detectChanges();
 
     const badge = fixture.nativeElement.querySelector('[data-testid="preterm-banner-badge"]');

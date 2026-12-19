@@ -61,8 +61,8 @@ describe('DatePickerComponent', () => {
     expect(fixture.nativeElement.querySelector('[role="alert"]').id).toBe(input.id + '-error');
   });
 
-  it('should parse ISO date on writeValue and format for Angular Material', () => {
-    component.writeValue('2020-05-15');
+  it('should parse ISO date on value update and format for Angular Material', () => {
+    component.value.set('2020-05-15');
     fixture.detectChanges();
     expect(component.selectedDate()).toBeTruthy();
     expect(component.selectedDate()?.getFullYear()).toBe(2020);
@@ -72,14 +72,14 @@ describe('DatePickerComponent', () => {
 
   it('should emit ISO string when a date is selected', () => {
     let emitted = '';
-    component.valueChange.subscribe((val) => (emitted = val));
+    component.value.subscribe((val: string) => (emitted = val));
     component.selectDate(new Date(2021, 2, 10)); // 10 Mar 2021
     expect(emitted).toBe('2021-03-10');
   });
 
   it('uses the application Argentine adapter for typed dates without exchanging day and month', () => {
     const emitted: string[] = [];
-    component.valueChange.subscribe(value => emitted.push(value));
+    component.value.subscribe((value: string) => emitted.push(value));
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
     for (const [typed, expected] of [['29/02/2020', '2020-02-29'], ['01/02/2020', '2020-02-01'], ['31/12/2020', '2020-12-31']]) {
       input.value = typed;
@@ -92,7 +92,7 @@ describe('DatePickerComponent', () => {
 
   it('does not convert an impossible typed date into a different birthday', () => {
     let emitted = 'unchanged';
-    component.valueChange.subscribe(value => emitted = value);
+    component.value.subscribe((value: string) => emitted = value);
     const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
     input.value = '01/02/2020';
     input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -101,7 +101,7 @@ describe('DatePickerComponent', () => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
     expect(emitted).toBe('31/02/2020');
-    expect(component.validate()).toEqual({ date: true });
+    expect(component.error()).toContain('fecha válida');
     expect(fixture.nativeElement.querySelector('.field-error').textContent).toContain('fecha válida');
     expect(component.selectedDate()).toBeNull();
   });

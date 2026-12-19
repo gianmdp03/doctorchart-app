@@ -15,7 +15,6 @@ import { ThemeToggleComponent } from './shared/components/theme-toggle/theme-tog
 // instead of leaving unclaimed public DOM alongside the private workspace.
 @Component({ selector: 'app-root', host: { ngSkipHydration: 'true' }, imports: [RouterLink, RouterOutlet, ScrollToTopComponent, PrivateShellComponent, InteractionStatusComponent, ThemeToggleComponent], templateUrl: './app.html', styleUrl: './app.css' })
 export class App {
-  private readonly theme = inject(ThemeService);
   readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly injector = inject(EnvironmentInjector);
@@ -39,6 +38,7 @@ export class App {
  });
  readonly isPublicPage = computed(() => this.isPublicAppointmentsPage() || ['/', '/professionals', '/login', '/register', '/register/confirmed', '/pricing', '/terms', '/privacy', '/withdrawal', '/404'].includes(this.pageUrl().split(/[?#]/)[0]) || this.router.routerState.snapshot.root.firstChild?.routeConfig?.path === '**');
   constructor() {
+    inject(ThemeService);
     const host = inject<ElementRef<HTMLElement>>(ElementRef);
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),

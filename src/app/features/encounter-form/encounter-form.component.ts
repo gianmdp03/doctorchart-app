@@ -14,7 +14,6 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ClinicalEncounterService } from '../../core/services/clinical-encounter.service';
 import { EncounterTemplateService } from '../../core/services/encounter-template.service';
@@ -51,7 +50,7 @@ let nextEncounterFormId = 0;
 
 @Component({
   selector: 'app-encounter-form',
-  imports: [FormsModule, DynamicFormRendererComponent, ClinicalHistoryReferenceComponent],
+  imports: [DynamicFormRendererComponent, ClinicalHistoryReferenceComponent],
   templateUrl: './encounter-form.component.html',
   styleUrl: './encounter-form.component.css',
 })

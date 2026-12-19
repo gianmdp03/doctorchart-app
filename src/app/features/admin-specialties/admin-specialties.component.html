@@ -54,11 +54,11 @@
               <button type="button" [disabled]="busy()" (click)="refreshCatalog()">Recuperar revisión actual</button></section>
           }
           <fieldset class="metadata" [disabled]="readonly() || (!creating() && !wizard())">
-            <label>Nombre <input maxlength="120" [ngModel]="name()" (ngModelChange)="updateName($event)" />@if (metadataAttempted() && nameError(); as error) { <span class="field-error" role="alert">{{ error }}</span> }</label>
-            <label>Código <input maxlength="80" [ngModel]="code()" (ngModelChange)="updateCode($event)" [readonly]="!creating()" />
+            <label>Nombre <input maxlength="120" [value]="name()" (input)="updateName($any($event.target).value)" />@if (metadataAttempted() && nameError(); as error) { <span class="field-error" role="alert">{{ error }}</span> }</label>
+            <label>Código <input maxlength="80" [value]="code()" (input)="updateCode($any($event.target).value)" [readonly]="!creating()" />
               @if (metadataAttempted() && codeError(); as error) { <span class="field-error" role="alert">{{ error }}</span> }
               <span class="hint">{{ creating() ? 'Sugerido a partir del nombre; podés editarlo.' : 'El código identifica esta especialidad y no cambia.' }}</span></label>
-            <label class="wide">Descripción <textarea rows="2" [ngModel]="description()" (ngModelChange)="description.set($event)"></textarea></label>
+            <label class="wide">Descripción <textarea rows="2" [value]="description()" (input)="description.set($any($event.target).value)"></textarea></label>
           </fieldset>
           @if (!creating()) {
             <div class="actions metadata-actions">
@@ -73,7 +73,7 @@
           } @else {
             <fieldset class="capabilities" [disabled]="readonly()"><legend>Funciones disponibles</legend>
               @for (capability of capabilities; track capability.key) {
-                <label><input type="checkbox" [ngModel]="current.modulesConfig[capability.key]" (ngModelChange)="setCapability(capability.key, $event)" />{{ capability.label }}</label>
+                <label><input type="checkbox" [checked]="current.modulesConfig[capability.key]" (change)="setCapability(capability.key, $any($event.target).checked)" />{{ capability.label }}</label>
               }
             </fieldset>
             @for (generation of [editorGeneration()]; track generation) {
@@ -121,7 +121,7 @@
                         @if (decision.revokedAt) {
                           <p>Revocada por {{ decision.revokedBy }} el {{ decision.revokedAt | date:'dd/MM/yyyy HH:mm' }}. {{ decision.revocationReason }}</p>
                         } @else if (revoking() === decision.id) {
-                          <label>Motivo de revocación <textarea maxlength="500" [ngModel]="revocationReason()" (ngModelChange)="revocationReason.set($event)"></textarea></label>
+                          <label>Motivo de revocación <textarea maxlength="500" [value]="revocationReason()" (input)="revocationReason.set($any($event.target).value)"></textarea></label>
                           <button type="button" [disabled]="!canEditExisting() || !revocationReason().trim()" (click)="revokeWizard()">Confirmar revocación</button>
                           <button type="button" [disabled]="busy()" (click)="revoking.set(null); revocationReason.set('')">Cancelar</button>
                         } @else if (!accessDenied()) {

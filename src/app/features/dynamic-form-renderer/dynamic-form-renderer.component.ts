@@ -17,7 +17,6 @@ import {
   untracked,
   viewChildren,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { PhoneInputComponent } from '../../shared/phone-input/phone-input.component';
 import { DatePickerComponent } from '../../shared/date-picker/date-picker.component';
 import { SearchableSelectComponent } from '../../shared/searchable-select/searchable-select.component';
@@ -56,7 +55,7 @@ export const inputValues = (
 
 @Component({
   selector: 'app-dynamic-form-renderer',
-  imports: [FormsModule,PhoneDisplayPipe,AsyncPipe, NgTemplateOutlet, DatePickerComponent, ClinicalHistoryFieldsComponent, PhoneInputComponent, SearchableSelectComponent],
+  imports: [PhoneDisplayPipe,AsyncPipe, NgTemplateOutlet, DatePickerComponent, ClinicalHistoryFieldsComponent, PhoneInputComponent, SearchableSelectComponent],
   templateUrl: './dynamic-form-renderer.component.html',
   styleUrl: './dynamic-form-renderer.component.css',
 })
@@ -85,6 +84,13 @@ export class DynamicFormRendererComponent {
   phoneValue(field: WizardFieldDefinition): string | null {
     const value = this.currentValues()[field.key];
     return typeof value === 'string' ? value : null;
+  }
+  booleanSelectValue(field: WizardFieldDefinition): string {
+    const value = this.currentValues()[field.key];
+    return value === true ? 'true' : value === false ? 'false' : '';
+  }
+  setBooleanSelectValue(field: WizardFieldDefinition, raw: string): void {
+    this.setValue(field, raw === 'true' ? true : raw === 'false' ? false : null);
   }
   readonly encounter = input(false);
   readonly headingLevel = input<2 | 3>(3);

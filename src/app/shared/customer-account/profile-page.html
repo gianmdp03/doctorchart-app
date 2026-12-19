@@ -73,15 +73,15 @@
     <div class="profile-grid">
     <section class="panel" aria-labelledby="personal-title">
       <h2 id="personal-title">Datos personales</h2>
-      <form (ngSubmit)="save()" #profileForm="ngForm">
-        <label>Nombre completo<input name="fullName" maxlength="160" [(ngModel)]="fullName" autocomplete="name" required></label>
-        <label><span>Teléfono <small>Opcional</small></span><input name="phone" type="tel" maxlength="60" [(ngModel)]="phone" autocomplete="tel"></label>
+      <form (submit)="$event.preventDefault(); save()" novalidate>
+        <label>Nombre completo<input [formField]="profileForm.fullName" autocomplete="name"></label>
+        <label><span>Teléfono <small>Opcional</small></span><input type="tel" [formField]="profileForm.phone" autocomplete="tel"></label>
         <dl class="profile-facts">
           <div><dt>Correo electrónico</dt><dd>{{ account.email }}</dd></div>
           <div><dt>DNI</dt><dd>{{ account.dni || 'No informado' }}</dd></div>
         </dl>
         <p class="muted">Podés cambiar el correo en Seguridad. Si necesitás corregir el DNI, contactá a soporte.</p>
-        <div class="actions"><button type="submit" class="button primary" [disabled]="busy() || profileForm.invalid">Guardar cambios</button></div>
+        <div class="actions"><button type="submit" class="button primary" [disabled]="busy() || profileForm().invalid()">Guardar cambios</button></div>
       </form>
     </section>
     <section class="panel photo-panel" aria-labelledby="photo-title" [class.editing-photo]="photo()">

@@ -38,7 +38,7 @@
         </div>
       }
 
-      <form (ngSubmit)="submitCreate()" class="whatsapp-form" novalidate>
+      <form (submit)="$event.preventDefault(); submitCreate()" class="whatsapp-form" novalidate>
         <div class="datetime-row">
           <div class="form-group">
             <label for="wa-consulted-date" class="form-label">
@@ -59,9 +59,8 @@
               Hora de la consulta <span class="required-star" aria-hidden="true">*</span>
             </span>
             <app-time-picker
-              [ngModel]="store.draftTime()"
-              (ngModelChange)="onTimeChange($event)"
-              name="consultedTime"
+              [value]="store.draftTime()"
+              (valueChange)="onTimeChange($event)"
               label="Hora de la consulta"
               [disabled]="store.isSaving()"
             />
@@ -100,8 +99,8 @@
             required
             maxlength="20000"
             class="form-textarea"
-            [ngModel]="store.draftContent()"
-            (ngModelChange)="onContentChange($event)"
+            [value]="store.draftContent()"
+            (input)="onContentChange($any($event.target).value)"
             [disabled]="store.isSaving()"
             placeholder="Registrá el motivo de consulta, síntomas referidos, recomendaciones, indicaciones o tratamientos brindados por WhatsApp."
           ></textarea>
@@ -190,7 +189,7 @@
         @for (item of store.consultations(); track item.id) {
           <article class="consultation-card">
             @if (store.editingId() === item.id) {
-              <form (ngSubmit)="submitEdit(item)" class="whatsapp-form" novalidate>
+              <form (submit)="$event.preventDefault(); submitEdit(item)" class="whatsapp-form" novalidate>
                 <div class="form-card-header">
                   <h4>Corregir consulta por WhatsApp</h4>
                   <button
@@ -231,9 +230,8 @@
                       Hora de la consulta <span class="required-star" aria-hidden="true">*</span>
                     </span>
                     <app-time-picker
-                      [ngModel]="editTime()"
-                      (ngModelChange)="onEditTimeChange($event)"
-                      [name]="'editTime-' + item.id"
+                      [value]="editTime()"
+                      (valueChange)="onEditTimeChange($event)"
                       label="Hora de la consulta"
                       [disabled]="store.isUpdating()"
                     />
@@ -258,8 +256,8 @@
                     required
                     maxlength="20000"
                     class="form-textarea"
-                    [ngModel]="editContent()"
-                    (ngModelChange)="editContent.set($event)"
+                    [value]="editContent()"
+                    (input)="editContent.set($any($event.target).value)"
                     [disabled]="store.isUpdating()"
                   ></textarea>
                   @if (editContent() && editContentError(); as ecError) {
@@ -277,8 +275,8 @@
                     type="text"
                     maxlength="1000"
                     class="form-input"
-                    [ngModel]="editReason()"
-                    (ngModelChange)="editReason.set($event)"
+                    [value]="editReason()"
+                    (input)="editReason.set($any($event.target).value)"
                     [disabled]="store.isUpdating()"
                     placeholder="Ej: Precisión en la dosis indicada"
                   />

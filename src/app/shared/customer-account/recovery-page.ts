@@ -1,13 +1,13 @@
 import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, PLATFORM_ID, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormField, email, form, maxLength, minLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { CUSTOMER_ACCOUNT } from './account-context';
 
 @Component({
   selector: 'app-customer-account-recovery',
-  imports: [FormsModule, RouterLink],
+  imports: [FormField, RouterLink],
   templateUrl: './recovery-page.html',
   styleUrls: ['./account.css', './recovery-page.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,9 +21,20 @@ export class CustomerRecoveryPage {
   readonly done = signal(false);
   readonly busy = signal(false);
   readonly error = signal('');
-  email = '';
-  password = '';
-  confirmation = '';
+  readonly requestModel = signal({ email: '' });
+  readonly requestForm = form(this.requestModel, p => {
+    required(p.email);
+    email(p.email);
+    maxLength(p.email, 254);
+  });
+  readonly resetModel = signal({ password: '', confirmation: '' });
+  readonly resetForm = form(this.resetModel, p => {
+    required(p.password);
+    minLength(p.password, 8);
+    maxLength(p.password, 128);
+    required(p.confirmation);
+    maxLength(p.confirmation, 128);
+  });
 
   constructor() {
     if (this.mode !== 'request' && isPlatformBrowser(inject(PLATFORM_ID))) void this.consume();
@@ -58,11 +69,12 @@ export class CustomerRecoveryPage {
   }
 
   async request(): Promise<void> {
-    if (this.busy() || this.done() || !this.email.trim()) return;
+    const targetEmail = this.requestModel().email.trim();
+    if (this.busy() || this.done() || !targetEmail) return;
     this.busy.set(true);
     this.error.set('');
     try {
-      const result = await this.context.isolatedAuth().auth.resetPasswordForEmail(this.email.trim(), {
+      const result = await this.context.isolatedAuth().auth.resetPasswordForEmail(targetEmail, {
         redirectTo: new URL('/reset-password', window.location.origin).href,
       });
       if (result.error) throw result.error;
@@ -74,17 +86,18 @@ export class CustomerRecoveryPage {
   async reset(): Promise<void> {
     const client = this.client;
     if (this.busy() || this.done() || !client) return;
-    if (this.password !== this.confirmation || this.password.length < 8 || this.password.length > 128) {
+    const { password, confirmation } = this.resetModel();
+    if (password !== confirmation || password.length < 8 || password.length > 128) {
       this.error.set('Ingresá la misma contraseña en los dos campos. Debe tener entre 8 y 128 caracteres.');
       return;
     }
     this.busy.set(true);
     this.error.set('');
     try {
-      const result = await client.auth.updateUser({ password: this.password });
+      const result = await client.auth.updateUser({ password });
       if (result.error) throw result.error;
       this.client = undefined;
-      this.password = this.confirmation = '';
+      this.resetModel.set({ password: '', confirmation: '' });
       this.done.set(true);
       this.ready.set(false);
       await client.auth.signOut({ scope: 'local' });

@@ -113,8 +113,8 @@
                   type="text"
                   class="rx-input"
                   placeholder="Ej: Amoxicilina 500 mg, Ibuprofeno 600 mg, Losartán 50 mg..."
-                  [ngModel]="editor.rxMedicationName()"
-                  (ngModelChange)="editor.rxMedicationName.set($event)"
+                  [value]="editor.rxMedicationName()"
+                  (input)="editor.rxMedicationName.set($any($event.target).value)"
                   (keydown.enter)="editor.addMedicationToDraft()"
                 />
                 @if (editor.medicationAttempted() && editor.medicationErrors().name; as error) { <span class="field-error" id="rx-med-name-error" role="alert">{{ error }}</span> }
@@ -129,8 +129,8 @@
                   type="text"
                   class="rx-input"
                   placeholder="Ej: 1 comprimido, 5 ml, 20 gotas..."
-                  [ngModel]="editor.rxDosage()"
-                  (ngModelChange)="editor.rxDosage.set($event)"
+                  [value]="editor.rxDosage()"
+                  (input)="editor.rxDosage.set($any($event.target).value)"
                   (keydown.enter)="editor.addMedicationToDraft()"
                 />
                 @if (editor.medicationAttempted() && editor.medicationErrors().dosage; as error) { <span class="field-error" id="rx-med-dosage-error" role="alert">{{ error }}</span> }
@@ -144,8 +144,8 @@
                   searchPlaceholder="Buscar frecuencia…"
                   [invalid]="editor.medicationAttempted() && !!editor.medicationErrors().frequency"
                   [ariaDescribedBy]="editor.medicationAttempted() && !!editor.medicationErrors().frequency ? 'rx-med-freq-error' : null"
-                  [ngModel]="editor.rxFrequency()"
-                  (ngModelChange)="editor.rxFrequency.set($event ?? '')"
+                  [value]="editor.rxFrequency()"
+                  (valueChange)="editor.rxFrequency.set($event ?? '')"
                 />
                 @if (editor.medicationAttempted() && editor.medicationErrors().frequency; as error) { <span class="field-error" id="rx-med-freq-error" role="alert">{{ error }}</span> }
               </div>
@@ -158,8 +158,8 @@
                   searchPlaceholder="Buscar vía…"
                   [invalid]="editor.medicationAttempted() && !!editor.medicationErrors().route"
                   [ariaDescribedBy]="editor.medicationAttempted() && !!editor.medicationErrors().route ? 'rx-med-route-error' : null"
-                  [ngModel]="editor.rxAdministrationRoute()"
-                  (ngModelChange)="editor.rxAdministrationRoute.set($event ?? '')"
+                  [value]="editor.rxAdministrationRoute()"
+                  (valueChange)="editor.rxAdministrationRoute.set($event ?? '')"
                 />
                 @if (editor.medicationAttempted() && editor.medicationErrors().route; as error) { <span class="field-error" id="rx-med-route-error" role="alert">{{ error }}</span> }
               </div>
@@ -174,8 +174,8 @@
                   inputmode="numeric"
                   class="rx-input"
                   placeholder="Ej: 7, 10, 30..."
-                  [ngModel]="editor.rxDurationDays()"
-                  (ngModelChange)="editor.setDuration($event)"
+                  [value]="editor.rxDurationDays()"
+                  (input)="editor.setDuration($any($event.target).value)"
                 />
                 @if (editor.medicationAttempted() && editor.medicationErrors().duration; as error) { <span class="field-error" id="rx-med-days-error" role="alert">{{ error }}</span> }
               </div>
@@ -189,8 +189,8 @@
                   type="text"
                   class="rx-input"
                   placeholder="Ej: Tomar después de las comidas, no suspender antes de finalizar..."
-                  [ngModel]="editor.rxMedInstructions()"
-                  (ngModelChange)="editor.rxMedInstructions.set($event)"
+                  [value]="editor.rxMedInstructions()"
+                  (input)="editor.rxMedInstructions.set($any($event.target).value)"
                   (keydown.enter)="editor.addMedicationToDraft()"
                 />
                 @if (editor.medicationAttempted() && editor.medicationErrors().instructions; as error) { <span class="field-error" id="rx-med-notes-error" role="alert">{{ error }}</span> }
@@ -288,8 +288,8 @@
                   type="text"
                   class="rx-input"
                   placeholder="Ej: Tomografía Axial Computada de Cerebro, Resonancia Magnética, Ecografía..."
-                  [ngModel]="editor.rxStudyName()"
-                  (ngModelChange)="editor.rxStudyName.set($event)"
+                  [value]="editor.rxStudyName()"
+                  (input)="editor.rxStudyName.set($any($event.target).value)"
                   (keydown.enter)="editor.addStudyToDraft()"
                 />
                 @if (editor.studyAttempted() && editor.studyErrors().name; as error) { <span class="field-error" id="rx-study-name-error" role="alert">{{ error }}</span> }
@@ -306,8 +306,8 @@
                   type="text"
                   class="rx-input"
                   placeholder="Ej: Sin contraste, Con contraste endovenoso, Ayuno de 8 horas..."
-                  [ngModel]="editor.rxStudySpecification()"
-                  (ngModelChange)="editor.rxStudySpecification.set($event)"
+                  [value]="editor.rxStudySpecification()"
+                  (input)="editor.rxStudySpecification.set($any($event.target).value)"
                   (keydown.enter)="editor.addStudyToDraft()"
                 />
                 @if (editor.studyAttempted() && editor.studyErrors().specification; as error) { <span class="field-error" id="rx-study-spec-error" role="alert">{{ error }}</span> }
@@ -368,8 +368,8 @@
               type="text"
               class="rx-input"
               placeholder="Ej: Cefalea en estudio, Control clínico, Cuadro respiratorio agudo..."
-              [ngModel]="editor.rxDiagnosis()"
-              (ngModelChange)="editor.rxDiagnosis.set($event)"
+              [value]="editor.rxDiagnosis()"
+              (input)="editor.rxDiagnosis.set($any($event.target).value)"
             />
             @if (editor.documentAttempted() && editor.diagnosisError(); as error) { <span class="field-error" id="rx-diagnosis-error" role="alert">{{ error }}</span> }
           </div>
@@ -385,8 +385,8 @@
               type="text"
               class="rx-input"
               placeholder="Ej: Concurrir con estudios anteriores, reposo por 48 hs..."
-              [ngModel]="editor.rxGeneralInstructions()"
-              (ngModelChange)="editor.rxGeneralInstructions.set($event)"
+              [value]="editor.rxGeneralInstructions()"
+              (input)="editor.rxGeneralInstructions.set($any($event.target).value)"
             />
             @if (editor.documentAttempted() && editor.generalInstructionsError(); as error) { <span class="field-error" id="rx-general-notes-error" role="alert">{{ error }}</span> }
           </div>

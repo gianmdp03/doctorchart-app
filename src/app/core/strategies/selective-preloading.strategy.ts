@@ -9,7 +9,7 @@ import { Observable, of } from 'rxjs';
 export class SelectivePreloadingStrategy implements PreloadingStrategy {
   private readonly auth = inject(AuthService);
 
-  preload(route: Route, load: () => Observable<any>): Observable<any> {
+  preload(route: Route, load: () => Observable<unknown>): Observable<unknown> {
     if (route.data?.['preload'] && this.auth.isLoggedIn() && !this.auth.isSuperAdmin() && this.auth.hasDoctorchartPlan()) {
       return load();
     } else {

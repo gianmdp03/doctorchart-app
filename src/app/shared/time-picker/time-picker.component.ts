@@ -1,5 +1,5 @@
-import { Component, input, signal } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { Component, effect, input, model, output, signal } from '@angular/core';
+import { FormValueControl } from '@angular/forms/signals';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { A11yModule } from '@angular/cdk/a11y';
 
@@ -8,12 +8,11 @@ let nextTimePickerId = 0;
 @Component({
   selector: 'app-time-picker',
   imports: [OverlayModule, A11yModule],
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: TimePickerComponent, multi: true }],
   template: `
     <div class="time-field" cdkOverlayOrigin #origin="cdkOverlayOrigin">
       <input type="text" autocomplete="off" [name]="pickerId" inputmode="numeric" placeholder="HH:mm" maxlength="5"
         [attr.aria-label]="label()" [attr.aria-describedby]="pickerId + '-format'" [value]="value()" [disabled]="disabled()"
-        (input)="typeTime($any($event.target).value)" (blur)="touch()" (keydown.arrowdown)="$event.preventDefault(); open()" />
+        (input)="typeTime($any($event.target).value)" (blur)="markTouched()" (keydown.arrowdown)="$event.preventDefault(); open()" />
       <button type="button" [disabled]="disabled()" [attr.aria-label]="'Elegir hora: ' + label()"
         aria-haspopup="dialog" [attr.aria-expanded]="opened()" (click)="open()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -55,32 +54,36 @@ let nextTimePickerId = 0;
   `,
   styleUrl: './time-picker.component.css',
 })
-export class TimePickerComponent implements ControlValueAccessor {
+export class TimePickerComponent implements FormValueControl<string> {
   readonly label = input('Hora');
   readonly allowEndOfDay = input(false);
-  readonly value = signal('');
-  readonly disabled = signal(false);
+  readonly value = model<string>('');
+  readonly disabled = input(false);
+  readonly touch = output<void>();
   readonly opened = signal(false);
   readonly hour = signal('09');
   readonly minute = signal('00');
   readonly hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
   readonly minutes = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
   readonly pickerId = 'dc-time-' + nextTimePickerId++;
-  private change: (value: string) => void = () => {};
-  private touched: () => void = () => {};
-  writeValue(value: string | null): void { this.value.set(value ?? ''); }
-  registerOnChange(fn: (value: string) => void): void { this.change = fn; }
-  registerOnTouched(fn: () => void): void { this.touched = fn; }
-  setDisabledState(disabled: boolean): void { this.disabled.set(disabled); if (disabled) this.opened.set(false); }
-  typeTime(value: string): void { this.value.set(value); this.change(value); }
-  touch(): void { this.touched(); }
+
+  constructor() {
+    effect(() => {
+      if (this.disabled() && this.opened()) {
+        this.opened.set(false);
+      }
+    });
+  }
+
+  typeTime(value: string): void { this.value.set(value); }
+  markTouched(): void { this.touch.emit(); }
   open(): void {
     if (this.disabled()) return;
-    const valid = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(this.value());
+    const valid = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(this.value() ?? '');
     this.hour.set(valid?.[1] ?? '09'); this.minute.set(valid?.[2] ?? '00');
     this.opened.set(true);
   }
-  close(): void { this.opened.set(false); this.touch(); }
+  close(): void { this.opened.set(false); this.markTouched(); }
   commit(value: string): void { this.typeTime(value); this.close(); }
   onKey(event: KeyboardEvent): void { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); this.close(); } }
 }

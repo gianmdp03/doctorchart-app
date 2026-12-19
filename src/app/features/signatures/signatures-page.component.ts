@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormField, form, maxLength, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePenTool, lucidePlus, lucideStar, lucideTrash2, lucideEdit3 } from '@ng-icons/lucide';
@@ -10,7 +10,7 @@ import { SignaturePadComponent } from '../../shared/signature-pad/signature-pad.
 
 @Component({
   selector: 'app-signatures-page',
-  imports: [FormsModule, RouterLink, NgIcon, SignaturePadComponent],
+  imports: [FormField, RouterLink, NgIcon, SignaturePadComponent],
   providers: [provideIcons({ lucidePenTool, lucidePlus, lucideStar, lucideTrash2, lucideEdit3 })],
   templateUrl: './signatures-page.component.html',
   styleUrl: './signatures-page.component.css',
@@ -41,9 +41,15 @@ export class SignaturesPageComponent implements OnInit {
   readonly busy = signal(false);
   readonly formError = signal<string | null>(null);
 
-  readonly name = signal('');
-  readonly stampText = signal('');
-  readonly isFavorite = signal(false);
+  readonly signatureModel = signal({ name: '', stampText: '', isFavorite: false });
+  readonly signatureForm = form(this.signatureModel, p => {
+    required(p.name);
+    maxLength(p.name, 120);
+    maxLength(p.stampText, 200);
+  });
+  readonly name = computed(() => this.signatureModel().name);
+  readonly stampText = computed(() => this.signatureModel().stampText);
+  readonly isFavorite = computed(() => this.signatureModel().isFavorite);
   readonly hasPadInk = signal(false);
   readonly redrawing = signal(false);
 
@@ -68,9 +74,11 @@ export class SignaturesPageComponent implements OnInit {
 
   startCreate(): void {
     this.editingId.set(null);
-    this.name.set('');
-    this.stampText.set('');
-    this.isFavorite.set(this.signaturesService.signatures().length === 0);
+    this.signatureForm().reset({
+      name: '',
+      stampText: '',
+      isFavorite: this.signaturesService.signatures().length === 0,
+    });
     this.hasPadInk.set(false);
     this.redrawing.set(true);
     this.formError.set(null);
@@ -79,9 +87,11 @@ export class SignaturesPageComponent implements OnInit {
 
   startEdit(sig: DoctorSignature): void {
     this.editingId.set(sig.id);
-    this.name.set(sig.name);
-    this.stampText.set(sig.stampText);
-    this.isFavorite.set(sig.isFavorite);
+    this.signatureForm().reset({
+      name: sig.name,
+      stampText: sig.stampText,
+      isFavorite: sig.isFavorite,
+    });
     this.hasPadInk.set(false);
     this.redrawing.set(false);
     this.formError.set(null);

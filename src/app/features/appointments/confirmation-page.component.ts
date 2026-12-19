@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, Injector, PLATFORM_ID, afterNextRender, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { FormField, disabled as formDisabled, form, maxLength, pattern, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom } from 'rxjs';
 import { DatePickerComponent } from '../../shared/date-picker/date-picker.component';
@@ -18,7 +18,7 @@ const slotWeekday = new Intl.DateTimeFormat('es-AR', {weekday:'long', timeZone:'
 
 @Component({
   selector: 'app-confirmation-page',
-  imports: [FormsModule, RouterLink, DatePickerComponent, NgTemplateOutlet, PublicBookingShellComponent],
+  imports: [FormField, RouterLink, DatePickerComponent, NgTemplateOutlet, PublicBookingShellComponent],
   templateUrl: './confirmation-page.component.html',
   styleUrls: ['./confirmation-page.component.css', './patient-entry.css'],
 })
@@ -69,12 +69,20 @@ export class ConfirmationPageComponent {
   readonly civilDate = civilDate;
   readonly localTime = localTime;
   readonly slotOffsetLabel = slotOffsetLabel;
+  readonly identityModel = signal({ document: '' });
+  readonly identityForm = form(this.identityModel, p => {
+    required(p.document);
+    pattern(p.document, /^[0-9]{5,8}$/);
+    maxLength(p.document, 8);
+    formDisabled(p.document, { when: () => this.busy() });
+  });
   date = '';
   start = '';
   changeReason = '';
   code = '';
   private requestId = '';
-  document = '';
+  get document(): string { return this.identityModel().document; }
+  set document(value: string) { this.identityModel.set({ document: value }); }
   maskedEmail = '';
   private reference = '';
   private focusedReference = '';

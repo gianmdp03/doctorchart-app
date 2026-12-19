@@ -68,8 +68,8 @@
           >Nueva categoría
           <input
             maxlength="150"
-            [ngModel]="newCategoryTitle()"
-            (ngModelChange)="newCategoryTitle.set($event)"
+            [value]="newCategoryTitle()"
+            (input)="newCategoryTitle.set($any($event.target).value)"
             [disabled]="readonly()"
             (keydown.enter)="addCategory()"
             placeholder="Nombre de la categoría"
@@ -260,8 +260,8 @@
             >Etiqueta
             <input
               maxlength="150"
-              [ngModel]="field.label"
-              (ngModelChange)="updateDraft({ label: $event })"
+              [value]="field.label"
+              (input)="updateDraft({ label: $any($event.target).value })"
             />
             @if (fieldAttempted() && draftError('label'); as error) {
               <span class="field-error" role="alert">{{ error }}</span>
@@ -269,9 +269,9 @@
           </label>
           <label class="control"
             >Tipo
-            <select [ngModel]="field.type" (ngModelChange)="setType($event)">
+            <select [value]="field.type" (change)="setType($any($event.target).value)">
               @for (type of fieldTypes; track type.value) {
-                <option [value]="type.value">{{ type.label }}</option>
+                <option [value]="type.value" [selected]="field.type === type.value">{{ type.label }}</option>
               }
             </select></label
           >
@@ -279,8 +279,8 @@
             >Texto de ayuda
             <input
               maxlength="300"
-              [ngModel]="field.placeholder ?? ''"
-              (ngModelChange)="updateDraft({ placeholder: $event })"
+              [value]="field.placeholder ?? ''"
+              (input)="updateDraft({ placeholder: $any($event.target).value })"
             />
             @if (fieldAttempted() && draftError('placeholder'); as error) {
               <span class="field-error" role="alert">{{ error }}</span>
@@ -297,8 +297,8 @@
           <label class="checkbox-control"
             ><input
               type="checkbox"
-              [ngModel]="field.required"
-              (ngModelChange)="updateDraft({ required: $event })"
+              [checked]="field.required"
+              (change)="updateDraft({ required: $any($event.target).checked })"
             />Respuesta obligatoria</label
           >
         }
@@ -307,8 +307,8 @@
             >Unidad
             <input
               maxlength="30"
-              [ngModel]="field.unit ?? ''"
-              (ngModelChange)="updateDraft({ unit: $event })"
+              [value]="field.unit ?? ''"
+              (input)="updateDraft({ unit: $any($event.target).value })"
             />
             @if (fieldAttempted() && draftError('unit'); as error) {
               <span class="field-error" role="alert">{{ error }}</span>
@@ -323,8 +323,8 @@
                 }}<input
                   type="text"
                   inputmode="decimal"
-                  [ngModel]="numericInputs()[property] ?? $any(field)[property] ?? ''"
-                  (ngModelChange)="setNumberProperty($any(property), $event)"
+                  [value]="numericInputs()[property] ?? $any(field)[property] ?? ''"
+                  (input)="setNumberProperty($any(property), $any($event.target).value)"
                 />
                 @if (fieldAttempted() && draftError($any(property)); as error) {
                   <span class="field-error" role="alert">{{ error }}</span>
@@ -346,9 +346,9 @@
                 <label class="control"
                   >{{ property === 'label' ? 'Etiqueta' : 'Valor'
                   }}<input
-                    [maxlength]="property === 'label' ? 150 : 80"
-                    [ngModel]="$any(option)[property]"
-                    (ngModelChange)="updateOption(oi, $any(property), $event)"
+                    [attr.maxlength]="property === 'label' ? 150 : 80"
+                    [value]="$any(option)[property]"
+                    (input)="updateOption(oi, $any(property), $any($event.target).value)"
                   />
                   @if (fieldAttempted() && optionError(oi, $any(property)); as error) {
                     <span class="field-error" role="alert">{{ error }}</span>
@@ -372,11 +372,11 @@
           <label class="control"
             >Fórmula
             <select
-              [ngModel]="field.formula?.kind ?? 'CUSTOM'"
-              (ngModelChange)="setFormulaKind($event)"
+              [value]="field.formula?.kind ?? 'CUSTOM'"
+              (change)="setFormulaKind($any($event.target).value)"
             >
               @for (kind of formulaKinds; track kind.value) {
-                <option [value]="kind.value">{{ kind.label }}</option>
+                <option [value]="kind.value" [selected]="(field.formula?.kind ?? 'CUSTOM') === kind.value">{{ kind.label }}</option>
               }
             </select></label
           >
@@ -384,11 +384,11 @@
             <label class="control"
               >Operación
               <select
-                [ngModel]="field.formula?.operation ?? 'ADD'"
-                (ngModelChange)="setOperation($event)"
+                [value]="field.formula?.operation ?? 'ADD'"
+                (change)="setOperation($any($event.target).value)"
               >
                 @for (operation of operations; track operation.value) {
-                  <option [value]="operation.value">{{ operation.label }}</option>
+                  <option [value]="operation.value" [selected]="(field.formula?.operation ?? 'ADD') === operation.value">{{ operation.label }}</option>
                 }
               </select></label
             >
@@ -404,8 +404,8 @@
                   placeholder="Elegir origen"
                   searchPlaceholder="Buscar campo…"
                   [ariaLabel]="inputLabel(name)"
-                  [ngModel]="operandValue(name)"
-                  (ngModelChange)="setOperand(name, $event ?? '')"
+                  [value]="operandValue(name)"
+                  (valueChange)="setOperand(name, $event ?? '')"
                 /></div
               >
               @if (operandValue(name) === 'constant') {
@@ -414,8 +414,8 @@
                   <input
                     type="text"
                     inputmode="decimal"
-                    [ngModel]="numericInputs()['operand:' + name] ?? operandConstant(name)"
-                    (ngModelChange)="setOperandConstant(name, $event)"
+                    [value]="numericInputs()['operand:' + name] ?? operandConstant(name)"
+                    (input)="setOperandConstant(name, $any($event.target).value)"
                 /></label>
               }
               @if (fieldAttempted() && operandError(name); as error) {
@@ -438,19 +438,19 @@
             placeholder="Mostrar siempre"
             searchPlaceholder="Buscar pregunta…"
             ariaLabel="Respuesta que controla la visibilidad"
-            [ngModel]="field.visibleWhen?.fieldKey ?? ''"
-            (ngModelChange)="setVisibility($event ?? '')"
+            [value]="field.visibleWhen?.fieldKey ?? ''"
+            (valueChange)="setVisibility($event ?? '')"
           /></div
         >
         @if (field.visibleWhen) {
           <label class="control"
             >Mostrar cuando la respuesta sea
             <select
-              [ngModel]="field.visibleWhen.equals"
-              (ngModelChange)="setVisibilityValue($event)"
+              [value]="field.visibleWhen.equals ? 'true' : 'false'"
+              (change)="setVisibilityValue($any($event.target).value === 'true')"
             >
-              <option [ngValue]="true">Sí</option>
-              <option [ngValue]="false">No</option>
+              <option value="true" [selected]="field.visibleWhen.equals === true">Sí</option>
+              <option value="false" [selected]="field.visibleWhen.equals === false">No</option>
             </select></label
           >
         }

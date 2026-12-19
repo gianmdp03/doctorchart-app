@@ -48,7 +48,6 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 import { firstValueFrom } from 'rxjs';
-import { AuthService } from '../../core/services/auth.service';
 import { GoogleMeetService } from '../../core/services/google-meet.service';
 import { InteractionStatusService } from '../../core/services/interaction-status.service';
 import { ServerClockService } from '../../core/services/server-clock.service';
@@ -166,7 +165,6 @@ export class TurnosSetupWizardComponent implements OnInit {
   readonly setup = inject(TurnosSetupService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly auth = inject(AuthService);
   private readonly serverClock = inject(ServerClockService);
   private readonly clinicsApi = inject(ClinicsService);
   private readonly googleMeet = inject(GoogleMeetService, { optional: true });

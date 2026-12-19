@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -36,7 +35,6 @@ import {
   selector: 'app-demo-root',
   imports: [
     DatePipe,
-    FormsModule,
     SearchableSelectComponent,
     NgIcon,
     ThemeToggleComponent,

@@ -694,13 +694,12 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
     );
     expect(el.querySelector('form')).toBeNull();
 
-    // Switch to Secretaries tab -> 100% read-only (no invite/edit/revoke buttons)
+    // Switch to Secretaries tab -> embeds the interactive SecretariesComponent
     fixture.componentInstance.selectTab('secretaries');
     fixture.detectChanges();
-    expect(el.textContent).toContain('Camila Benítez');
-    expect(el.textContent).toContain('Cuenta activada');
-    expect(el.textContent).not.toContain('Invitar a Secretaría');
-    expect(el.textContent).not.toContain('Revocar acceso');
+    expect(el.querySelector('app-secretaries')).not.toBeNull();
+    expect(el.textContent).toContain('Personas asignadas');
+    expect(el.textContent).toContain('Invitar a Secretaría');
     expect(el.querySelector('[data-testid="overview-primary-setup-cta"]')?.getAttribute('href')).toContain(
       '/scheduling/setup?step=secretaries',
     );

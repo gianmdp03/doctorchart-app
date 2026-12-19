@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideAlertCircle,
@@ -23,7 +22,6 @@ const MAX_WHATSAPP_CONTENT = 20000;
 @Component({
   selector: 'app-patient-whatsapp-consultations',
   imports: [
-    FormsModule,
     NgIcon,
     DatePickerComponent,
     TimePickerComponent,

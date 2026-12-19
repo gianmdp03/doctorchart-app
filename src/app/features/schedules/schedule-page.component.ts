@@ -3,7 +3,6 @@ import { WorkspaceStore } from '../../core/services/workspace.store';
 import { ClinicalContextService } from '../../core/services/clinical-context.service';
 import { Component, DestroyRef, computed, untracked, effect, inject, input, output, signal, viewChildren } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -115,7 +114,6 @@ function emptyDraft(): Draft {
   selector: 'app-schedule-page',
   imports: [
     NgTemplateOutlet,
-    FormsModule,
     RouterLink,
     DatePickerComponent,
     SearchableSelectComponent,
@@ -417,6 +415,22 @@ export class SchedulePageComponent {
   setBlockMinutes(mins: number): void {
     this.blockMinutes = mins;
     this.blockError.set('');
+  }
+
+  parseNullableNumber(event: Event): number | null {
+    const value = (event.target as HTMLInputElement).value;
+    if (value === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  parseOptionalNumber(event: Event): number | undefined {
+    return this.parseNullableNumber(event) ?? undefined;
+  }
+
+  onBlockMinutesInput(event: Event): void {
+    const parsed = this.parseNullableNumber(event);
+    this.blockMinutes = parsed ?? 0;
   }
 
   scrollToSection(event: Event, id: string): void {

@@ -15,7 +15,6 @@ import {
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft, lucideHistory } from '@ng-icons/lucide';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
@@ -45,14 +44,13 @@ import {
 } from '../dynamic-form-renderer/dynamic-form-renderer.component';
 import { formatInstant } from '../../core/date/user-time-zone';
 import {
-  userDateTime,
   conflictKind,
   errorMessage,
 } from '../dynamic-form-renderer/clinical-form-ui';
 
 @Component({
   selector: 'app-encounter-detail-page',
-  imports: [CdkTrapFocus,FormsModule, RouterLink, NgIcon, DynamicFormRendererComponent, ClinicalRevisionsComponent],
+  imports: [CdkTrapFocus, RouterLink, NgIcon, DynamicFormRendererComponent, ClinicalRevisionsComponent],
   providers: [provideIcons({ lucideArrowLeft, lucideHistory })],
   templateUrl: './encounter-detail-page.component.html',
   styleUrl: './encounter-detail-page.component.css',

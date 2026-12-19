@@ -117,7 +117,8 @@ describe('DynamicFormRendererComponent canonical fields', () => {
     picker.selectDate(new Date(2028, 1, 29)); fixture.detectChanges();
     expect(emitted['reviewDate']).toBe('2028-02-29');
     expect(component.formValid()).toBe(true);
-    expect(picker.max()).toBeNull();
+    expect(picker.max()).toBeUndefined();
+    expect(picker.maxDate()).toBeNull();
     picker.onTextInput('29/02/2027'); fixture.detectChanges();
     expect(component.formValid()).toBe(false);
     expect(fixture.nativeElement.querySelector('.field-error').textContent).toContain('fecha válida');

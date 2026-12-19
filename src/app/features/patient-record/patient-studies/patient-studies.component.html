@@ -34,7 +34,7 @@
       <h3>Adjuntar nuevo estudio médico</h3>
     </div>
 
-    <form (ngSubmit)="submitUpload()" class="upload-form">
+    <form (submit)="$event.preventDefault(); submitUpload()" class="upload-form">
       <div class="upload-grid">
         <!-- Selector de Archivo -->
         <div class="form-group file-picker-group">
@@ -83,7 +83,7 @@
         <div class="form-group name-group">
           <label for="studyName" class="form-label">Nombre del estudio <span class="required-star">*</span></label>
           <input id="studyName" type="text" name="studyName" required maxlength="240"
-            [ngModel]="studyName()" (ngModelChange)="onNameChange($event)"
+            [value]="studyName()" (input)="onNameChange($any($event.target).value)"
             placeholder="Ej: Tomografía cerebral" class="form-input text-input"
             [disabled]="isUploading()" [attr.aria-describedby]="'studyNameHint' + (studyName() && nameError() ? ' studyNameError' : '')" [attr.aria-invalid]="!!studyName() && !!nameError()" />
           <span id="studyNameHint" class="file-hint">Nombre para identificar el estudio en la historia clínica.</span>
@@ -100,8 +100,8 @@
             [attr.aria-invalid]="!!descriptionError()"
             [attr.aria-describedby]="descriptionError() ? 'studyDescriptionError' : null"
             rows="3"
-            [ngModel]="description()"
-            (ngModelChange)="onDescriptionChange($event)"
+            [value]="description()"
+            (input)="onDescriptionChange($any($event.target).value)"
             name="description"
             maxlength="4000"
             placeholder="Agregá detalles del estudio, observaciones o información relevante."

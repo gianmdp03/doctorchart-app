@@ -2,7 +2,7 @@
  <ng-template #reasonField let-action>
   <div class="change-reason">
    <label for="portal-change-reason">{{action === 'cancel' ? 'Motivo de la cancelación' : 'Motivo de la reprogramación'}}</label>
-   <textarea id="portal-change-reason" rows="3" [(ngModel)]="changeReason" [maxlength]="reasonLimit" required [disabled]="busy()" aria-describedby="portal-reason-help"></textarea>
+   <textarea id="portal-change-reason" rows="3" [value]="changeReason" (input)="changeReason = $any($event.target).value" [attr.maxlength]="reasonLimit" required [disabled]="busy()" aria-describedby="portal-reason-help"></textarea>
    <div class="change-help"><span id="portal-reason-help">Indicá brevemente el motivo. Evitá incluir información clínica.</span><span aria-hidden="true">{{changeReason.length}} / {{reasonLimit}}</span></div>
   </div>
  </ng-template>
@@ -19,14 +19,14 @@
     </div>
     <div class="recovery-form-area">
      @if (step() === 'identity') {
-    <form class="entry-panel patient-panel" ngNativeValidate #form="ngForm" (ngSubmit)="form.valid && lookupBookings()" [attr.aria-busy]="busy()">
+    <form class="entry-panel patient-panel" (submit)="$event.preventDefault(); identityForm().valid() && lookupBookings()" [attr.aria-busy]="busy()">
       <div class="patient-panel-heading">
        <h2 #stepHeading tabindex="-1">{{proposalLink() ? 'Revisá el nuevo horario' : 'Buscá tus turnos'}}</h2>
        <p>{{proposalLink() ? 'Ingresá el DNI de la reserva para recibir un código de acceso en tu correo.' : 'Usá el DNI que ingresaste al reservar.'}}</p>
       </div>
       <label for="portal-document">DNI de la reserva</label>
-      <input id="portal-document" name="document" [(ngModel)]="document" required pattern="[0-9]{5,8}"
-        aria-describedby="portal-document-hint" maxlength="8" inputmode="numeric" autocomplete="off" [disabled]="busy()" />
+      <input id="portal-document" [formField]="identityForm.document"
+        aria-describedby="portal-document-hint" inputmode="numeric" autocomplete="off" />
       <p class="field-hint" id="portal-document-hint">Entre 5 y 8 dígitos, sin puntos.</p>
       <button class="portal-primary" type="submit" [disabled]="busy()">{{busy() ? 'Procesando…' : proposalLink() ? 'Enviar código' : 'Ver mis turnos'}}</button>
       @if(proposalLink()){
@@ -34,7 +34,7 @@
       }
     </form>
      } @else {
-    <form class="entry-panel code-panel patient-panel" (ngSubmit)="verifyCode()" [attr.aria-busy]="busy()">
+    <form class="entry-panel code-panel patient-panel" (submit)="$event.preventDefault(); verifyCode()" [attr.aria-busy]="busy()">
       <div class="patient-panel-heading">
        <h2 #stepHeading tabindex="-1">Ingresá el código</h2>
       <p class="delivery-note">Te enviamos un código a <strong>{{maskedEmail}}</strong>. Tenés 10 minutos para usarlo.</p>

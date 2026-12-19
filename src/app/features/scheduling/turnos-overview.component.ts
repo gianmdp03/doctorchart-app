@@ -38,9 +38,7 @@ import {
   Clinic,
   ClinicStatus,
   ClinicStatusFilter,
-  formatClinicWithModality,
 } from '../clinics/clinics.models';
-import { StaffAccess } from '../staff/staff.service';
 import { SecretariesComponent } from '../staff/secretaries.component';
 import { TurnosReadinessBannerComponent, ReadinessBannerContext } from './turnos-readiness-banner.component';
 import { TurnosSetupStepKey } from './turnos-setup.models';
@@ -403,12 +401,6 @@ export class TurnosOverviewComponent implements OnInit {
     const map = new Map<string, string>();
     for (const spec of this.setup.readySpecialties()) map.set(spec.id, spec.name);
     for (const tc of this.setup.teleconsultations()) map.set(String(tc.specialtyContextId), tc.specialty);
-    return map;
-  });
-
-  private readonly clinicById = computed(() => {
-    const map = new Map<string, Clinic>();
-    for (const clinic of this.setup.clinics()) map.set(clinic.id, clinic);
     return map;
   });
 

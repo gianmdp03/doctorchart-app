@@ -208,8 +208,8 @@
           class="tm-input"
           maxlength="120"
           placeholder="Ej. Control neonatal, Primera consulta cardiológica..."
-          [ngModel]="newTemplateName()"
-          (ngModelChange)="newTemplateName.set($event)"
+          [value]="newTemplateName()"
+          (input)="newTemplateName.set($any($event.target).value)"
         />
       </div>
 
@@ -316,8 +316,8 @@
             class="tm-input"
             maxlength="120"
             [disabled]="readonly()"
-            [ngModel]="editingName()"
-            (ngModelChange)="onEditorNameChange($event)"
+            [value]="editingName()"
+            (input)="onEditorNameChange($any($event.target).value)"
           />
         </div>
 

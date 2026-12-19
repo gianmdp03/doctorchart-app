@@ -132,11 +132,11 @@
         <p>Fecha registrada por el servidor: {{ formatDate(record.encounterDate) }}.</p>
         <label
           >Tipo de atención<select
-            [ngModel]="consultationType()"
-            (ngModelChange)="consultationType.set($event)"
+            [value]="consultationType()"
+            (change)="consultationType.set($any($event.target).value)"
           >
             @for (type of consultationTypes; track type.value) {
-              <option [value]="type.value">{{ type.label }}</option>
+              <option [value]="type.value" [selected]="consultationType() === type.value">{{ type.label }}</option>
             }
           </select></label
         >
@@ -149,8 +149,8 @@
         <label class="height-position-confirmation">
           <input
             type="checkbox"
-            [ngModel]="correctHeightPosition()"
-            (ngModelChange)="correctHeightPosition.set($event)"
+            [checked]="correctHeightPosition()"
+            (change)="correctHeightPosition.set($any($event.target).checked)"
           />
           Confirmo que la talla se midió de pie
         </label>

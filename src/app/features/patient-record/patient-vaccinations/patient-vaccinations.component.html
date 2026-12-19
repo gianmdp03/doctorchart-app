@@ -91,7 +91,7 @@
                   <label [for]="'vaccine-date-' + dose.id">Fecha de aplicación</label>
                   <app-date-picker [inputId]="'vaccine-date-' + dose.id" [inputLabel]="'Fecha de aplicación de ' + dose.vaccineName + ' (' + dose.doseLabel + ')'" [showError]="false" #datePicker
                     [invalid]="!!dateErrors()[dose.id]" [describedBy]="dateErrors()[dose.id] ? 'vaccine-date-error-' + dose.id : 'vaccine-date-help-' + dose.id"
-                    [ngModel]="dose.appliedAt" (ngModelChange)="updateDate(dose, $event, datePicker)" [disabled]="!canSave()" [max]="schedule()?.asOfDate" />
+                    [value]="dose.appliedAt ?? ''" (valueChange)="updateDate(dose, $event, datePicker)" [disabled]="!canSave()" [max]="schedule()?.asOfDate" />
                   <span class="date-help" [id]="'vaccine-date-help-' + dose.id">Día / mes / año. El cambio se guarda al elegir una fecha válida.</span>
                   @if (dateErrors()[dose.id]; as error) { <span class="field-error" role="alert" [id]="'vaccine-date-error-' + dose.id">{{ error }}</span> }
                 </div>

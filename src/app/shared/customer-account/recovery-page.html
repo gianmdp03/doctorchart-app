@@ -5,12 +5,12 @@
         <h1 id="recovery-title">Recuperar contraseña</h1>
         @if (done()) {
           <p class="notice" role="status">Si el correo está asociado a una cuenta, vas a recibir un enlace para elegir una contraseña nueva.</p>
-          <button class="button" type="button" (click)="email = ''; done.set(false)">Usar otro correo</button>
+          <button class="button" type="button" (click)="requestModel.set({ email: '' }); done.set(false)">Usar otro correo</button>
         } @else {
           <p class="muted">Ingresá el correo de tu cuenta.</p>
-          <form (ngSubmit)="request()" #requestForm="ngForm">
-            <label>Correo electrónico<input name="email" type="email" [(ngModel)]="email" autocomplete="email" maxlength="254" email required></label>
-            <button type="submit" class="button primary" [disabled]="busy() || requestForm.invalid">{{ busy() ? 'Enviando…' : 'Enviar enlace de recuperación' }}</button>
+          <form (submit)="$event.preventDefault(); request()" novalidate>
+            <label>Correo electrónico<input type="email" [formField]="requestForm.email" autocomplete="email"></label>
+            <button type="submit" class="button primary" [disabled]="busy() || requestForm().invalid()">{{ busy() ? 'Enviando…' : 'Enviar enlace de recuperación' }}</button>
           </form>
         }
       }
@@ -19,10 +19,10 @@
         @if (checking()) { <p role="status">Comprobando el enlace…</p> }
         @else if (done()) { <p class="notice" role="status">Tu contraseña se actualizó. Volvé a iniciar sesión con la nueva.</p> }
         @else if (ready()) {
-          <form (ngSubmit)="reset()" #resetForm="ngForm">
-            <label>Contraseña nueva<input name="password" type="password" [(ngModel)]="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
-            <label>Repetir contraseña<input name="confirmation" type="password" [(ngModel)]="confirmation" autocomplete="new-password" maxlength="128" required></label>
-            <div class="actions"><button type="submit" class="button primary" [disabled]="busy() || resetForm.invalid">Guardar contraseña</button></div>
+          <form (submit)="$event.preventDefault(); reset()" novalidate>
+            <label>Contraseña nueva<input type="password" [formField]="resetForm.password" autocomplete="new-password"></label>
+            <label>Repetir contraseña<input type="password" [formField]="resetForm.confirmation" autocomplete="new-password"></label>
+            <div class="actions"><button type="submit" class="button primary" [disabled]="busy() || resetForm().invalid()">Guardar contraseña</button></div>
           </form>
         } @else { <a class="button" routerLink="/forgot-password">Pedir un enlace nuevo</a> }
       }
