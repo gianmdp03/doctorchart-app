@@ -486,6 +486,18 @@
                   Reprogramar
                 </button>
               }
+              @if (!staff || canBook()) {
+                <button
+                  type="button"
+                  id="booking-repeat"
+                  class="state-btn state-btn--secondary"
+                  [disabled]="writing() || detailBusy() || repeatBusy()"
+                  (click)="startRepeatBooking(b)"
+                >
+                  <ng-icon name="lucideCalendarPlus" size="15" aria-hidden="true" />
+                  <span>{{ repeatBusy() ? 'Preparando datos…' : 'Nuevo turno para este paciente' }}</span>
+                </button>
+              }
             </div>
             @if (allowedTransitions(b).includes('CANCELLED') && (!staff || canSetStatus('CANCELLED'))) {
               <div class="state-actions-danger">
@@ -662,6 +674,23 @@
             <p class="muted">Elegí un horario libre del día (o tocá un bloque libre en la agenda arriba) y completá los datos.</p>
           </div>
         </header>
+        @if (pendingRepeatContact(); as pending) {
+          <div class="repeat-contact-banner" role="status">
+            <div class="repeat-contact-copy">
+              <ng-icon name="lucideUserCheck" size="18" aria-hidden="true" />
+              <div>
+                <strong>Datos listos para {{ pending.attendeeName || pending.contactName }}</strong>
+                <span>
+                  @if (pending.document) { DNI {{ formatDni(pending.document) }} · }
+                  Elegí un horario libre en la agenda o debajo para completar el turno automáticamente.
+                </span>
+              </div>
+            </div>
+            <button type="button" class="repeat-contact-dismiss" [disabled]="writing()" (click)="clearPendingRepeatContact()">
+              Quitar
+            </button>
+          </div>
+        }
         @if (visibleDays()[0]; as day) {
           <div class="manual-hours">
             <h3>Horarios libres <span class="muted">· {{ displayDay(day.date) }}</span></h3>
@@ -747,6 +776,97 @@
             }
             <fieldset class="manual-fields" [disabled]="writing()">
               <legend>Datos del solicitante</legend>
+              <div class="contact-lookup" (focusout)="onContactLookupFocusOut($event)">
+                <label class="contact-lookup-label" for="booking-contact-search">
+                  <span>Buscar paciente de turnos anteriores</span>
+                  <small>Buscá por DNI, nombre o teléfono para completar los datos automáticamente.</small>
+                </label>
+                <div class="contact-lookup-control">
+                  <ng-icon class="contact-lookup-icon" name="lucideSearch" size="16" aria-hidden="true" />
+                  <input
+                    #contactSearchInput
+                    id="booking-contact-search"
+                    type="search"
+                    [formField]="contactSearchForm.query"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Ej.: 34123456, Gómez o 11 5555…"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-controls="booking-contact-results"
+                    [attr.aria-expanded]="contactDropdownOpen()"
+                    [attr.aria-activedescendant]="activeContactOptionId()"
+                    (focus)="onContactSearchFocus()"
+                    (keydown)="onContactSearchKeydown($event)"
+                  />
+                  @if (contactSearchBusy()) {
+                    <span class="contact-lookup-status" role="status">Buscando…</span>
+                  }
+                </div>
+                @if (contactDropdownOpen()) {
+                  <div class="contact-lookup-popover" id="booking-contact-results" role="listbox" aria-label="Pacientes de turnos anteriores">
+                    @if (contactSearchError(); as lookupError) {
+                      <div class="contact-lookup-empty contact-lookup-empty--error" role="alert">
+                        <span>{{ lookupError }}</span>
+                        <button type="button" class="contact-lookup-action" (click)="retryContactSearch()">Reintentar</button>
+                      </div>
+                    } @else if (contactSuggestions().length) {
+                      @for (item of contactSuggestions(); track item.bookingId; let i = $index) {
+                        <button
+                          type="button"
+                          class="contact-option"
+                          [class.is-active]="activeContactIndex() === i"
+                          [id]="'booking-contact-option-' + i"
+                          role="option"
+                          [attr.aria-selected]="activeContactIndex() === i"
+                          (mouseenter)="activeContactIndex.set(i)"
+                          (click)="applyContactSuggestion(item)"
+                        >
+                          <span class="contact-option-head">
+                            <strong>{{ item.attendeeName || item.contactName }}</strong>
+                            @if (item.differentPerson) {
+                              <span class="contact-option-badge">Solicitante: {{ item.contactName }}</span>
+                            }
+                          </span>
+                          <span class="contact-option-meta tabular-nums">
+                            @if (item.document) { <span>DNI {{ formatDni(item.document) }}</span> }
+                            @if (item.contactPhone) { <span>{{ item.contactPhone | phoneDisplay }}</span> }
+                            @if (contactLastDate(item); as lastDate) { <span>Último turno: {{ lastDate }}</span> }
+                          </span>
+                        </button>
+                      }
+                    } @else if (contactSearchCompletedQuery(); as searched) {
+                      <div class="contact-lookup-empty">
+                        <span>No encontramos turnos anteriores con «{{ searched }}». Podés completar los datos debajo.</span>
+                        @if (extractedSearchDni(); as dni) {
+                          <button type="button" class="contact-lookup-action" (click)="useSearchedDni()">
+                            Usar DNI {{ formatDni(dni) }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+                @if (appliedContact(); as applied) {
+                  <div class="applied-contact-banner" role="status">
+                    <div class="applied-contact-copy">
+                      <ng-icon name="lucideUserCheck" size="16" aria-hidden="true" />
+                      <span>
+                        Datos cargados
+                        @if (contactLastDate(applied); as lastDate) { del turno del {{ lastDate }} }
+                        @if (applied.lastClinicName) { ({{ applied.lastClinicName }}) }.
+                        @if (!applied.document || !applied.email) {
+                          Completá el DNI o el correo si quedaron vacíos.
+                        } @else {
+                          Podés editar cualquier campo si cambió algo.
+                        }
+                      </span>
+                    </div>
+                    <button type="button" class="applied-contact-clear" (click)="clearAppliedContact()">Limpiar datos</button>
+                  </div>
+                }
+                <span class="sr-only" aria-live="polite">{{ contactAnnouncement() }}</span>
+              </div>
               <div class="contact-fields">
                 <label>
                   <span>Nombre y apellido</span>

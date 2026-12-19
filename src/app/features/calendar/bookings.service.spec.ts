@@ -17,4 +17,16 @@ describe('M5 bookings real HTTP transport',()=>{
   expect(reqs[1].request.url).toContain(id);expect(reqs[4].request.body.expectedVersion).toBe(version);
  });
  it('propagates errors without mocks',()=>{let status=0;TestBed.inject(BookingsService).list('x','y').subscribe({error:e=>status=e.status});TestBed.inject(HttpTestingController).expectOne(r=>r.url.endsWith('/bookings')).flush({code:'ENTITLEMENTS_UNAVAILABLE'},{status:503,statusText:'Unavailable'});expect(status).toBe(503);});
+ it('queries /bookings/contacts for both text search and bookingId lookup without timeZone',()=>{
+  const api=TestBed.inject(BookingsService),http=TestBed.inject(HttpTestingController);
+  api.searchContacts('34123456',6).subscribe();
+  api.contactFromBooking('99').subscribe();
+  const searchReq=http.expectOne(r=>r.url===environment.apiUrl+'/bookings/contacts'&&r.params.get('q')==='34123456');
+  expect(searchReq.request.params.get('limit')).toBe('6');
+  expect(searchReq.request.params.has('timeZone')).toBe(false);
+  searchReq.flush({items:[]});
+  const byIdReq=http.expectOne(r=>r.url===environment.apiUrl+'/bookings/contacts'&&r.params.get('bookingId')==='99');
+  expect(byIdReq.request.params.has('timeZone')).toBe(false);
+  byIdReq.flush({items:[]});
+ });
 });

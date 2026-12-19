@@ -2,7 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import type { Booking, BookingCreate, BookingStatus } from '../calendar/bookings.models';
+import type { Booking, BookingContactSuggestion, BookingCreate, BookingStatus } from '../calendar/bookings.models';
 import type { PublicBookingForm } from '../appointments/appointments.models';
 import type { AppointmentModality } from '../clinics/clinics.models';
 import type { StaffPermission } from './staff-permissions';
@@ -258,6 +258,24 @@ export class StaffService {
       this.http.get<PublicBookingForm>(
         `${this.base}/owners/${encodeURIComponent(a.ownerId)}/clinics/${a.clinicId}/booking-form`,
         this.options(),
+      ),
+    );
+  }
+
+  searchBookingContacts(a: Assignment, q: string, limit = 8) {
+    return firstValueFrom(
+      this.http.get<{ items: BookingContactSuggestion[] }>(
+        `${this.base}/owners/${encodeURIComponent(a.ownerId)}/clinics/${a.clinicId}/booking-contacts`,
+        { ...this.options(), params: new HttpParams().set('q', q).set('limit', limit) },
+      ),
+    );
+  }
+
+  bookingContactFromBooking(a: Assignment, bookingId: string) {
+    return firstValueFrom(
+      this.http.get<{ items: BookingContactSuggestion[] }>(
+        `${this.base}/owners/${encodeURIComponent(a.ownerId)}/clinics/${a.clinicId}/booking-contacts`,
+        { ...this.options(), params: new HttpParams().set('bookingId', bookingId) },
       ),
     );
   }

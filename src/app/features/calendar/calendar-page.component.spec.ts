@@ -15,7 +15,7 @@ function caps(){return {entitlements:{status:'VERIFIED',revision:'r1',validUntil
 describe('M5 calendar',()=>{
  let fixture:ComponentFixture<CalendarPageComponent>,c:CalendarPageComponent,api:any,clinics:any,schedules:any,user:ReturnType<typeof signal<any>>;
  beforeEach(async()=>{
-  user=signal({id:'doctor'});api={form:vi.fn(()=>of({version:'1',questions:[]})),publicDetails:vi.fn(()=>of(null)),list:vi.fn(()=>of({items:[b],totalElements:1})),get:vi.fn(()=>of(b)),events:vi.fn(()=>of({items:[]})),create:vi.fn(()=>of(b)),status:vi.fn(()=>of({...b,status:'CANCELLED',version:'2'})),reschedule:vi.fn(()=>of({...b,version:'2'}))};
+  user=signal({id:'doctor'});api={form:vi.fn(()=>of({version:'1',questions:[]})),publicDetails:vi.fn(()=>of(null)),list:vi.fn(()=>of({items:[b],totalElements:1})),get:vi.fn(()=>of(b)),events:vi.fn(()=>of({items:[]})),create:vi.fn(()=>of(b)),status:vi.fn(()=>of({...b,status:'CANCELLED',version:'2'})),reschedule:vi.fn(()=>of({...b,version:'2'})),searchContacts:vi.fn(()=>of({items:[]})),contactFromBooking:vi.fn(()=>of({items:[]}))};
   clinics={listClinics:vi.fn(()=>of({items:[clinic('1'),clinic('2')],totalElements:2})),getCapabilities:vi.fn(()=>of(caps()))};
   schedules={availability:vi.fn((id:string,from:string)=>of({clinicId:id,timezone:'UTC',days:Array.from({length:7},(_,index)=>{
    const instant=new Date(from+'T09:00:00Z');instant.setUTCDate(instant.getUTCDate()+index);
@@ -225,5 +225,83 @@ describe('M5 calendar',()=>{
   expect(c.events().map(event=>event.kind)).toEqual(['CREATED']);
  });
  it('disambiguates DST repeated hours and groups civil dates per clinic',()=>{expect(localTime('2026-11-01T05:30:00Z','America/New_York')).toBe('01:30');expect(localTime('2026-11-01T06:30:00Z','America/New_York')).toBe('01:30');expect(offsetLabel('2026-11-01T05:30:00Z','America/New_York')).not.toBe(offsetLabel('2026-11-01T06:30:00Z','America/New_York'));expect(civilDate('2026-11-01T01:00:00Z','America/Argentina/Buenos_Aires')).toBe('2026-10-31');expect(civilDate('2026-11-01T01:00:00Z','Pacific/Auckland')).toBe('2026-11-01');});
+ it('searches previous booking contacts by DNI and autocompletes only active form answers',async()=>{
+  api.form.mockReturnValue(of({version:'2',questions:[{key:'obra_social',label:'Obra social',required:false}]}));
+  api.searchContacts.mockReturnValue(of({items:[{
+   bookingId:'77',
+   contactName:'María Gómez',
+   contactPhone:'+5491155552222',
+   attendeeName:'Lucas Gómez',
+   differentPerson:true,
+   document:'34123456',
+   email:'maria@example.test',
+   answers:{obra_social:'OSDE 210',obsoleta:'Valor viejo'},
+   lastBookingStart:'2026-11-14T13:00:00Z',
+   lastClinicName:'Sede 1',
+  }]}));
+  c.openSlot(c.days()[0].slots[0]);
+  await fixture.whenStable();
+  fixture.detectChanges();
+  await c.runContactSearch('34.123.456');
+  fixture.detectChanges();
+  const page=fixture.nativeElement as HTMLElement;
+  const option=page.querySelector<HTMLButtonElement>('#booking-contact-option-0')!;
+  expect(option).not.toBeNull();
+  expect(option.textContent).toContain('Lucas Gómez');
+  expect(option.textContent).toContain('DNI 34.123.456');
+  option.click();
+  fixture.detectChanges();
+  expect(c.contactName).toBe('María Gómez');
+  expect(c.contactPhone).toBe('+5491155552222');
+  expect(c.differentPerson).toBe(true);
+  expect(c.attendeeName).toBe('Lucas Gómez');
+  expect(c.portalDraft).toEqual({document:'34123456',email:'maria@example.test',answers:{obra_social:'OSDE 210'}});
+  expect(page.querySelector('.applied-contact-banner')?.textContent).toContain('Datos cargados');
+  page.querySelector<HTMLButtonElement>('.applied-contact-clear')!.click();
+  fixture.detectChanges();
+  expect(c.contactName).toBe('');
+  expect(c.portalDraft.document).toBe('');
+ });
+ it('prefills a new booking from an existing booking detail across date navigation',async()=>{
+  api.form.mockReturnValue(of({version:'2',questions:[{key:'obra_social',label:'Obra social',required:false}]}));
+  api.publicDetails.mockReturnValue(of({
+   reference:'ref-1',formVersion:'1',form:{version:'1',questions:[]},
+   answers:{obra_social:'Swiss Medical'},documentCountry:'AR',documentType:'DNI',document:'30111222',email:'pac@example.test',
+  }));
+  await c.openBooking(b);
+  fixture.detectChanges();
+  const page=fixture.nativeElement as HTMLElement;
+  page.querySelector<HTMLButtonElement>('#booking-repeat')!.click();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(c.pendingRepeatContact()?.document).toBe('30111222');
+  expect(page.querySelector('.repeat-contact-banner')?.textContent).toContain('Persona atendida');
+  c.changeDate('2030-01-14');
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(c.pendingRepeatContact()?.document).toBe('30111222');
+  c.openSlot(c.days()[0].slots[0]);
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(c.pendingRepeatContact()).toBeNull();
+  expect(c.contactName).toBe('Solicitante');
+  expect(c.differentPerson).toBe(true);
+  expect(c.attendeeName).toBe('Persona atendida');
+  expect(c.portalDraft).toEqual({document:'30111222',email:'pac@example.test',answers:{obra_social:'Swiss Medical'}});
+ });
+ it('offers to copy a valid DNI when no previous booking matches',async()=>{
+  api.searchContacts.mockReturnValue(of({items:[]}));
+  c.openSlot(c.days()[0].slots[0]);
+  await fixture.whenStable();
+  c.contactSearchModel.set({query:'38.456.789'});
+  await c.runContactSearch('38.456.789');
+  fixture.detectChanges();
+  const page=fixture.nativeElement as HTMLElement;
+  const copyBtn=page.querySelector<HTMLButtonElement>('.contact-lookup-action')!;
+  expect(copyBtn.textContent).toContain('38.456.789');
+  copyBtn.click();
+  fixture.detectChanges();
+  expect(c.portalDraft.document).toBe('38456789');
+ });
 
 });

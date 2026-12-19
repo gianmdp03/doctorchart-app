@@ -19,6 +19,18 @@ export interface BookingEvent {version:string;kind:string;actorId:string;occurre
 export interface BookingPage {items:Booking[];page:number;size:number;totalElements:number;}
 export interface BookingPortalIdentity {document:string;email:string;answers:Record<string,string>;}
 export interface BookingCreate {clinicId:string;start:string;contactName:string;contactPhone:string;attendeeName:string;specialtyContextId?:string;portal?:BookingPortalIdentity & {formVersion:string};}
+export interface BookingContactSuggestion {
+ bookingId:string;
+ contactName:string;
+ contactPhone:string;
+ attendeeName:string;
+ differentPerson:boolean;
+ document:string;
+ email:string;
+ answers:Record<string,string>;
+ lastBookingStart:string;
+ lastClinicName:string;
+}
 
 export const STATUS_LABELS:Record<BookingState,string>={CONFIRMED:'Confirmado',AWAITING_PATIENT:'En espera del paciente',CHECKED_IN:'En consultorio',COMPLETED:'Atendido',NO_SHOW:'Ausente',CANCELLED:'Cancelado'};
 export function bookingState(booking: Pick<Booking, 'status' | 'rescheduleResponse'>): BookingState {

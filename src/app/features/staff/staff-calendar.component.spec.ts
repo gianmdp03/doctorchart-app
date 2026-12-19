@@ -24,7 +24,7 @@ const portal = { version: '1', questions: [] };
 
 describe('Shared calendar for Secretaría', () => {
   const ownerCalls = vi.fn(() => { throw Error('Unexpected medical API'); });
-  let api: Record<'assignments' | 'bookings' | 'availability' | 'bookingForm' | 'create' | 'reschedule' | 'status', ReturnType<typeof vi.fn>>;
+  let api: Record<'assignments' | 'bookings' | 'availability' | 'bookingForm' | 'searchBookingContacts' | 'bookingContactFromBooking' | 'create' | 'reschedule' | 'status', ReturnType<typeof vi.fn>>;
 
   beforeEach(() => {
     api = {
@@ -32,6 +32,8 @@ describe('Shared calendar for Secretaría', () => {
       bookings: vi.fn().mockResolvedValue({items: [booking], hasMore: false}),
       availability: vi.fn().mockResolvedValue(availability),
       bookingForm: vi.fn().mockResolvedValue(portal),
+      searchBookingContacts: vi.fn().mockResolvedValue({items: []}),
+      bookingContactFromBooking: vi.fn().mockResolvedValue({items: []}),
       create: vi.fn(), reschedule: vi.fn(), status: vi.fn(),
     };
     TestBed.configureTestingModule({
@@ -266,5 +268,42 @@ describe('Shared calendar for Secretaría', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('autocompletes previous patients via delegated staff endpoints without calling medical APIs', async () => {
+    const suggestion = {
+      bookingId: '1',
+      contactName: 'Laura Díaz',
+      contactPhone: '+5491140001111',
+      attendeeName: 'Laura Díaz',
+      differentPerson: false,
+      document: '28111222',
+      email: 'laura@example.test',
+      answers: {},
+      lastBookingStart: start,
+      lastClinicName: 'Consultorio',
+    };
+    api.searchBookingContacts.mockResolvedValue({items: [suggestion]});
+    api.bookingContactFromBooking.mockResolvedValue({items: [suggestion]});
+    const {fixture, component} = await open(['view', 'create']);
+
+    component.openSlot(component.days()[0].slots[0]);
+    await fixture.whenStable();
+    await component.runContactSearch('28111222');
+    fixture.detectChanges();
+    expect(api.searchBookingContacts).toHaveBeenCalledWith(expect.objectContaining({clinicId: '1'}), '28111222', 8);
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#booking-contact-option-0')!.click();
+    fixture.detectChanges();
+    expect(component.contactName).toBe('Laura Díaz');
+    expect(component.portalDraft.document).toBe('28111222');
+
+    await component.openBooking(component.days()[0].bookings[0]);
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#booking-repeat')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(api.bookingContactFromBooking).toHaveBeenCalledWith(expect.objectContaining({clinicId: '1'}), '1');
+    expect(component.pendingRepeatContact()?.document).toBe('28111222');
+    expect(ownerCalls).not.toHaveBeenCalled();
   });
 });

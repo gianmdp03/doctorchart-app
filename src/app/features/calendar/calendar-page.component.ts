@@ -19,13 +19,16 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import {
   lucideBuilding2,
+  lucideCalendarPlus,
   lucideCheck,
   lucideClock,
   lucideCopy,
   lucideExternalLink,
   lucidePlus,
   lucideRefreshCw,
+  lucideSearch,
   lucideSlidersHorizontal,
+  lucideUserCheck,
   lucideVideo,
   lucideX,
 } from '@ng-icons/lucide';
@@ -68,7 +71,9 @@ import { PublicBookingDetails, PublicBookingForm } from '../appointments/appoint
 import { BookingPortalFieldsComponent, bookingPortalIntake, isBookingPortalValid } from './booking-portal-fields.component';
 import {
   Booking,
+  BookingContactSuggestion,
   BookingEvent,
+  BookingPortalIdentity,
   BookingState,
   BookingStatus,
   STATUS_LABELS,
@@ -124,13 +129,16 @@ export interface ActiveFilterChip {
     StaffAgenda,
     provideIcons({
       lucideBuilding2,
+      lucideCalendarPlus,
       lucideCheck,
       lucideClock,
       lucideCopy,
       lucideExternalLink,
       lucidePlus,
       lucideRefreshCw,
+      lucideSearch,
       lucideSlidersHorizontal,
+      lucideUserCheck,
       lucideVideo,
       lucideX,
     }),
@@ -156,6 +164,7 @@ export class CalendarPageComponent {
   private readonly destroy = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly contactInput = viewChild<ElementRef<HTMLInputElement>>('contactInput');
+  private readonly contactSearchInput = viewChild<ElementRef<HTMLInputElement>>('contactSearchInput');
   private readonly manualHeading = viewChild<ElementRef<HTMLElement>>('manualHeading');
   private readonly detailHeading = viewChild<ElementRef<HTMLElement>>('detailHeading');
   private readonly cancellationReason = viewChild<ElementRef<HTMLTextAreaElement>>('cancellationReason');
@@ -199,6 +208,8 @@ export class CalendarPageComponent {
   private generation = 0;
   private editorEpoch = 0;
   private capEpoch = 0;
+  private contactSearchEpoch = 0;
+  private pendingContactAnswers: Record<string, string> | null = null;
   private owner: string | null = null;
   private receipt: { signature: string; key: string } | null = null;
   private expiry: ReturnType<typeof setTimeout> | null = null;
@@ -472,7 +483,31 @@ export class CalendarPageComponent {
   moveDate = this.date;
   moveClinic = '';
   moveStart = '';
-  portalDraft = { document: '', email: '', answers: {} as Record<string, string> };
+  readonly portalDraftModel = signal<BookingPortalIdentity>({ document: '', email: '', answers: {} });
+  get portalDraft(): BookingPortalIdentity {
+    return this.portalDraftModel();
+  }
+  set portalDraft(value: BookingPortalIdentity) {
+    this.portalDraftModel.set(value);
+  }
+  readonly contactSearchModel = signal({ query: '' });
+  readonly contactSearchForm = form(this.contactSearchModel);
+  readonly contactSuggestions = signal<BookingContactSuggestion[]>([]);
+  readonly contactSearchBusy = signal(false);
+  readonly contactSearchError = signal('');
+  readonly contactSearchCompletedQuery = signal('');
+  readonly contactDropdownOpen = signal(false);
+  readonly activeContactIndex = signal(-1);
+  readonly appliedContact = signal<BookingContactSuggestion | null>(null);
+  readonly contactAnnouncement = signal('');
+  readonly pendingRepeatContact = signal<BookingContactSuggestion | null>(null);
+  readonly repeatBusy = signal(false);
+  readonly activeContactOptionId = computed(() => {
+    const index = this.activeContactIndex();
+    return this.contactDropdownOpen() && index >= 0 && index < this.contactSuggestions().length
+      ? `booking-contact-option-${index}`
+      : null;
+  });
   readonly bookingForm = signal<PublicBookingForm | null>(null);
   readonly formError = signal('');
   readonly statuses = Object.keys(STATUS_LABELS) as BookingState[];
@@ -560,6 +595,7 @@ export class CalendarPageComponent {
         if (combined !== lastKey) {
           lastKey = combined;
           if (!doctor && !key) {
+            this.clearPendingRepeatContact();
             this.close();
             this.clinics.set([]);
             this.days.set([]);
@@ -581,6 +617,7 @@ export class CalendarPageComponent {
           this.owner = owner;
           this.generation++;
           this.capEpoch++;
+          this.clearPendingRepeatContact();
           this.close();
           this.clinics.set([]);
           this.days.set([]);
@@ -592,6 +629,24 @@ export class CalendarPageComponent {
           }
         }
       });
+    effect(onCleanup => {
+      const editing = this.editor() === 'create';
+      const trimmed = this.contactSearchModel().query.trim();
+      if (!editing || trimmed.length < 2) {
+        this.contactSearchEpoch++;
+        this.contactSearchBusy.set(false);
+        this.contactSearchError.set('');
+        this.contactSuggestions.set([]);
+        this.contactSearchCompletedQuery.set('');
+        this.activeContactIndex.set(-1);
+        this.contactDropdownOpen.set(false);
+        return;
+      }
+      const timer = setTimeout(() => {
+        void this.runContactSearch(trimmed);
+      }, 250);
+      onCleanup(() => clearTimeout(timer));
+    });
     const timer = setInterval(() => {
       this.clock.set(Date.now());
     }, 1000);
@@ -618,6 +673,7 @@ export class CalendarPageComponent {
       this.editorEpoch++;
       this.capEpoch++;
       this.targetEpoch++;
+      this.contactSearchEpoch++;
       clearInterval(timer);
       clearInterval(refresh);
       if (this.expiry) clearTimeout(this.expiry);
@@ -700,6 +756,12 @@ export class CalendarPageComponent {
 
   handleEscape(event: Event): void {
     if (this.writing()) return;
+    if (this.editor() === 'create' && this.contactDropdownOpen()) {
+      event.preventDefault();
+      this.contactDropdownOpen.set(false);
+      this.activeContactIndex.set(-1);
+      return;
+    }
     const state = this.editor();
     if (!state) return;
     event.preventDefault();
@@ -1028,6 +1090,7 @@ export class CalendarPageComponent {
     this.reloadStaffSelection();
   }
   private reloadStaffSelection(): void {
+    this.clearPendingRepeatContact();
     this.close();
     this.feedback.set('');
     this.clinics.set([]);
@@ -1140,6 +1203,250 @@ export class CalendarPageComponent {
     this.portalDraft = { document: '', email: '', answers: {} };
     this.bookingForm.set(null);
     this.formError.set('');
+    this.resetContactLookup();
+  }
+  private resetContactLookup() {
+    this.contactSearchEpoch++;
+    this.pendingContactAnswers = null;
+    this.contactSearchModel.set({ query: '' });
+    this.contactSuggestions.set([]);
+    this.contactSearchBusy.set(false);
+    this.contactSearchError.set('');
+    this.contactSearchCompletedQuery.set('');
+    this.contactDropdownOpen.set(false);
+    this.activeContactIndex.set(-1);
+    this.appliedContact.set(null);
+    this.contactAnnouncement.set('');
+    this.repeatBusy.set(false);
+  }
+  clearPendingRepeatContact() {
+    this.pendingRepeatContact.set(null);
+  }
+  formatDni(raw: string): string {
+    const clean = raw.trim();
+    if (!/^[0-9]{6,8}$/.test(clean)) return clean;
+    return clean.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  contactLastDate(suggestion: BookingContactSuggestion): string {
+    return suggestion.lastBookingStart ? displayDay(civilDate(suggestion.lastBookingStart, this.calendarZone)) : '';
+  }
+  extractedSearchDni(): string {
+    const raw = this.contactSearchModel().query.trim();
+    if (!raw || /[a-zA-Z]/.test(raw)) return '';
+    const digits = raw.replace(/[.\s-]/g, '');
+    return /^[0-9]{5,8}$/.test(digits) ? digits : '';
+  }
+  useSearchedDni() {
+    const dni = this.extractedSearchDni();
+    if (!dni) return;
+    this.portalDraft = {
+      ...this.portalDraft,
+      document: dni,
+      answers: { ...this.portalDraft.answers },
+    };
+    this.contactSearchModel.set({ query: '' });
+    this.contactDropdownOpen.set(false);
+    this.contactAnnouncement.set(`DNI ${this.formatDni(dni)} copiado al formulario.`);
+  }
+  private filterAnswersForForm(answers: Record<string, string>, form: PublicBookingForm | null): Record<string, string> {
+    if (!form) return {};
+    const filtered: Record<string, string> = {};
+    for (const question of form.questions) {
+      const value = answers[question.key]?.trim();
+      if (value) filtered[question.key] = value;
+    }
+    return filtered;
+  }
+  async runContactSearch(query: string) {
+    const trimmed = query.trim();
+    if (trimmed.length < 2 || this.editor() !== 'create') return;
+    const epoch = ++this.contactSearchEpoch;
+    const editorEpoch = this.editorEpoch;
+    const owner = this.owner;
+    const current = () =>
+      epoch === this.contactSearchEpoch &&
+      editorEpoch === this.editorEpoch &&
+      owner === this.owner &&
+      this.editor() === 'create';
+    this.contactSearchBusy.set(true);
+    this.contactSearchError.set('');
+    try {
+      const staff = this.staff;
+      const assignment = staff?.assignment();
+      let response: { items: BookingContactSuggestion[] } | null = null;
+      if (staff) {
+        if (assignment && typeof staff.api.searchBookingContacts === 'function') {
+          response = await staff.api.searchBookingContacts(assignment, trimmed, 8);
+        }
+      } else if (typeof this.api.searchContacts === 'function') {
+        response = await firstValueFrom(this.api.searchContacts(trimmed, 8));
+      }
+      if (!current()) return;
+      const items = response?.items ?? [];
+      this.contactSuggestions.set(items);
+      this.contactSearchCompletedQuery.set(trimmed);
+      this.contactDropdownOpen.set(true);
+      this.activeContactIndex.set(items.length > 0 ? 0 : -1);
+    } catch (error) {
+      if (!current()) return;
+      this.contactSuggestions.set([]);
+      this.contactSearchCompletedQuery.set('');
+      this.contactDropdownOpen.set(true);
+      this.activeContactIndex.set(-1);
+      this.contactSearchError.set(
+        this.staff
+          ? staffError(error)
+          : parseClinicHttpError(error, 'No pudimos buscar turnos anteriores. Podés cargar los datos manualmente.').userMessage,
+      );
+    } finally {
+      if (epoch === this.contactSearchEpoch) this.contactSearchBusy.set(false);
+    }
+  }
+  retryContactSearch() {
+    const trimmed = this.contactSearchModel().query.trim();
+    if (trimmed.length >= 2) void this.runContactSearch(trimmed);
+  }
+  onContactSearchFocus() {
+    if (this.contactSuggestions().length > 0 || this.contactSearchError() || this.contactSearchCompletedQuery()) {
+      this.contactDropdownOpen.set(true);
+    }
+  }
+  onContactLookupFocusOut(event: FocusEvent) {
+    const container = event.currentTarget as HTMLElement | null;
+    const next = event.relatedTarget as Node | null;
+    if (container && next && container.contains(next)) return;
+    this.contactDropdownOpen.set(false);
+    this.activeContactIndex.set(-1);
+  }
+  onContactSearchKeydown(event: KeyboardEvent) {
+    const items = this.contactSuggestions();
+    if (event.key === 'ArrowDown') {
+      if (!items.length) return;
+      event.preventDefault();
+      this.contactDropdownOpen.set(true);
+      const next = this.activeContactIndex() + 1;
+      this.activeContactIndex.set(next >= items.length ? 0 : next);
+      return;
+    }
+    if (event.key === 'ArrowUp') {
+      if (!items.length) return;
+      event.preventDefault();
+      this.contactDropdownOpen.set(true);
+      const prev = this.activeContactIndex() - 1;
+      this.activeContactIndex.set(prev < 0 ? items.length - 1 : prev);
+      return;
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      if (this.contactDropdownOpen() && items.length > 0) {
+        const idx = this.activeContactIndex() >= 0 ? this.activeContactIndex() : 0;
+        if (items[idx]) this.applyContactSuggestion(items[idx]);
+      }
+      return;
+    }
+    if (event.key === 'Escape') {
+      if (this.contactDropdownOpen() || this.contactSearchModel().query) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (this.contactDropdownOpen()) {
+          this.contactDropdownOpen.set(false);
+          this.activeContactIndex.set(-1);
+        } else {
+          this.contactSearchModel.set({ query: '' });
+        }
+      }
+    }
+  }
+  applyContactSuggestion(suggestion: BookingContactSuggestion) {
+    const different = suggestion.differentPerson;
+    this.createModel.set({
+      contactName: suggestion.contactName,
+      contactPhone: suggestion.contactPhone.trim() ? suggestion.contactPhone : null,
+      attendeeName: different ? suggestion.attendeeName : '',
+      differentPerson: different,
+    });
+    const currentForm = this.bookingForm();
+    const answers = currentForm ? this.filterAnswersForForm(suggestion.answers ?? {}, currentForm) : {};
+    this.pendingContactAnswers = currentForm ? null : { ...(suggestion.answers ?? {}) };
+    this.portalDraft = {
+      document: suggestion.document ?? '',
+      email: suggestion.email ?? '',
+      answers,
+    };
+    this.appliedContact.set(suggestion);
+    this.contactSearchModel.set({ query: '' });
+    this.contactSuggestions.set([]);
+    this.contactSearchCompletedQuery.set('');
+    this.contactSearchError.set('');
+    this.contactDropdownOpen.set(false);
+    this.activeContactIndex.set(-1);
+    this.createAttempted.set(false);
+    this.receipt = null;
+    this.contactAnnouncement.set(`Datos completados para ${suggestion.attendeeName || suggestion.contactName}.`);
+  }
+  clearAppliedContact() {
+    this.pendingContactAnswers = null;
+    this.appliedContact.set(null);
+    this.createModel.set({
+      contactName: '',
+      contactPhone: null,
+      attendeeName: '',
+      differentPerson: false,
+    });
+    this.portalDraft = { document: '', email: '', answers: {} };
+    this.createAttempted.set(false);
+    this.receipt = null;
+    this.contactAnnouncement.set('Datos limpiados.');
+    this.focusAfterRender(this.contactSearchInput, false);
+  }
+  private suggestionFromBooking(booking: Booking, details: PublicBookingDetails | null): BookingContactSuggestion {
+    const attendee = booking.attendeeName?.trim() || booking.contactName;
+    const different = attendee.toLowerCase() !== booking.contactName.trim().toLowerCase();
+    return {
+      bookingId: booking.id,
+      contactName: booking.contactName,
+      contactPhone: booking.contactPhone ?? '',
+      attendeeName: attendee,
+      differentPerson: different,
+      document: details?.documentType === 'DNI' ? details.document : '',
+      email: details?.email ?? '',
+      answers: details?.answers ? { ...details.answers } : {},
+      lastBookingStart: booking.start,
+      lastClinicName: this.bookingClinic(booking),
+    };
+  }
+  async startRepeatBooking(booking: Booking) {
+    if (this.writing() || this.repeatBusy() || (this.staff && !this.canBook())) return;
+    const epoch = this.editorEpoch;
+    const owner = this.owner;
+    let suggestion: BookingContactSuggestion | null = null;
+    if (!this.staff && this.publicDetails()) {
+      suggestion = this.suggestionFromBooking(booking, this.publicDetails());
+    } else {
+      this.repeatBusy.set(true);
+      try {
+        const staff = this.staff;
+        const assignment = staff?.assignment();
+        let response: { items: BookingContactSuggestion[] } | null = null;
+        if (staff) {
+          if (assignment && typeof staff.api.bookingContactFromBooking === 'function') {
+            response = await staff.api.bookingContactFromBooking(assignment, booking.id);
+          }
+        } else if (typeof this.api.contactFromBooking === 'function') {
+          response = await firstValueFrom(this.api.contactFromBooking(booking.id));
+        }
+        if (epoch !== this.editorEpoch || owner !== this.owner) return;
+        suggestion = response?.items?.[0] ?? this.suggestionFromBooking(booking, null);
+      } catch {
+        if (epoch !== this.editorEpoch || owner !== this.owner) return;
+        suggestion = this.suggestionFromBooking(booking, null);
+      } finally {
+        if (epoch === this.editorEpoch) this.repeatBusy.set(false);
+      }
+    }
+    this.pendingRepeatContact.set(suggestion);
+    this.close();
+    this.focusAfterRender(this.manualHeading);
   }
   private focusAfterRender(target: () => ElementRef<HTMLElement> | undefined, scroll = true) {
     afterNextRender(
@@ -1183,6 +1490,13 @@ export class CalendarPageComponent {
     }
     this.slot.set(slot);
     this.editor.set('create');
+    if (opening) {
+      const pending = this.pendingRepeatContact();
+      if (pending) {
+        this.pendingRepeatContact.set(null);
+        this.applyContactSuggestion(pending);
+      }
+    }
     this.focusAfterRender(this.contactInput);
     if (opening) void this.loadBookingForm();
   }
@@ -1201,7 +1515,20 @@ export class CalendarPageComponent {
           : staff
             ? null
             : await firstValueFrom(this.api.form());
-      if (current()) this.bookingForm.set(form);
+      if (current()) {
+        this.bookingForm.set(form);
+        if (form && this.pendingContactAnswers) {
+          const mergedAnswers = { ...this.filterAnswersForForm(this.pendingContactAnswers, form) };
+          for (const [key, value] of Object.entries(this.portalDraft.answers)) {
+            if (value?.trim()) mergedAnswers[key] = value;
+          }
+          this.pendingContactAnswers = null;
+          this.portalDraft = {
+            ...this.portalDraft,
+            answers: mergedAnswers,
+          };
+        }
+      }
     } catch {
       if (current())
         this.formError.set('No pudimos cargar los datos de la reserva. Reintentá para confirmar el turno.');
@@ -1432,6 +1759,10 @@ export class CalendarPageComponent {
       const result = await send(key);
       if (e !== this.editorEpoch || owner !== this.owner) return;
       this.receipt = null;
+      if (kind === 'create') {
+        this.clearPendingRepeatContact();
+        this.appliedContact.set(null);
+      }
       this.feedback.set('Turno guardado. La disponibilidad se actualizó.');
       this.editor.set('detail');
       this.selected.set(result);
