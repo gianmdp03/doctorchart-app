@@ -345,8 +345,7 @@ export class TurnosSetupWizardComponent implements OnInit {
   readonly publicLinkHref = computed(() => {
     const pub = this.setup.publication();
     if (!pub?.published || !pub.publicId) return null;
-    const origin = this.document.defaultView?.location.origin ?? 'https://doctorchart.bycode.com.ar';
-    return new URL('/appointments/' + encodeURIComponent(pub.publicId), origin).href;
+    return new URL('/appointments/' + encodeURIComponent(pub.publicId), 'https://turnosmedicos.bycode.com.ar').href;
   });
 
   constructor() {

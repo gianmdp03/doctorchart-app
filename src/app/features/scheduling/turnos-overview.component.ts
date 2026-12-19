@@ -241,8 +241,7 @@ export class TurnosOverviewComponent implements OnInit {
   readonly publicUrl = computed(() => {
     const id = this.publicLinkId();
     if (!id) return null;
-    const origin = this.document.defaultView?.location.origin ?? '';
-    return `${origin}/appointments/${encodeURIComponent(id)}`;
+    return `https://turnosmedicos.bycode.com.ar/appointments/${encodeURIComponent(id)}`;
   });
 
   readonly publishedSpecialties = computed(() => {
@@ -468,7 +467,7 @@ export class TurnosOverviewComponent implements OnInit {
     const id = this.publicLinkId();
     const win = this.document.defaultView;
     if (!id || !win) return;
-    const url = new URL('/appointments/' + encodeURIComponent(id), win.location.origin);
+    const url = new URL('/appointments/' + encodeURIComponent(id), 'https://turnosmedicos.bycode.com.ar');
     if (specialtyId) url.searchParams.set('specialtyContextId', specialtyId);
     try {
       await win.navigator.clipboard.writeText(url.href);

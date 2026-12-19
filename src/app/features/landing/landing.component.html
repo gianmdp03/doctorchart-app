@@ -38,7 +38,7 @@
       ><a routerLink="/pricing">Planes</a
       ><a [attr.href]="router.url.split('#')[0] + '#faq'">Preguntas frecuentes</a>
       @if (publicAppointmentsEnabled) {
-        <a routerLink="/appointments" class="mobile-nav-patient"
+        <a href="https://turnosmedicos.bycode.com.ar/" class="mobile-nav-patient"
           >Soy un paciente <span aria-hidden="true">↗</span></a
         >
       }
@@ -87,7 +87,7 @@
         <a routerLink="/register" class="button button-small register-entry">Crear cuenta</a>
       }
       @if (publicAppointmentsEnabled) {
-        <a routerLink="/appointments" class="dc-audience-link patient-entry"
+        <a href="https://turnosmedicos.bycode.com.ar/" class="dc-audience-link patient-entry"
           >Soy un paciente <span aria-hidden="true">↗</span></a
         >
       }
@@ -148,7 +148,7 @@
       ><span aria-hidden="true">↗</span></a
     >
     @if (publicAppointmentsEnabled) {
-      <a routerLink="/appointments"
+      <a href="https://turnosmedicos.bycode.com.ar/"
         ><ng-icon name="lucideClipboardList" aria-hidden="true" /><span
           ><strong>Soy paciente</strong><small>Buscar y consultar mis turnos</small></span
         ><span aria-hidden="true">↗</span></a

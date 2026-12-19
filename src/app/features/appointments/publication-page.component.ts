@@ -195,8 +195,7 @@ export class PublicationPageComponent {
   }
 
   publicLinkHref(id: string, specialtyId?: string): string {
-    const origin = this.document.defaultView?.location.origin ?? '';
-    const url = new URL('/appointments/' + encodeURIComponent(id), origin || 'https://doctorchart.bycode.com.ar');
+    const url = new URL('/appointments/' + encodeURIComponent(id), 'https://turnosmedicos.bycode.com.ar');
     if (specialtyId) url.searchParams.set('specialtyContextId', specialtyId);
     return url.href;
   }
@@ -378,7 +377,7 @@ export class PublicationPageComponent {
   async copyLink(id: string, specialtyId?: string) {
     const browser = this.document.defaultView;
     if (!browser) return;
-    const url = new URL('/appointments/' + encodeURIComponent(id), browser.location.origin);
+    const url = new URL('/appointments/' + encodeURIComponent(id), 'https://turnosmedicos.bycode.com.ar');
     if (specialtyId) url.searchParams.set('specialtyContextId', specialtyId);
     try {
       await browser.navigator.clipboard.writeText(url.href);
