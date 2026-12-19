@@ -16,6 +16,7 @@ import type {
 import type { PagedResponse } from '../../core/models/api-response.model';
 import type { SavedPrescriptionRecord } from '../../core/models/prescription.model';
 import type { PatientClinicalSummary } from '../../core/models/patient-clinical-summary.model';
+import type { PatientPrefillCandidate } from '../../core/services/patient-prefill.service';
 
 export type { StaffPermission } from './staff-permissions';
 
@@ -350,7 +351,7 @@ export class StaffService {
 
   checkPatientDni(ownerId: string, specialtyContextId: number, nationalId: string) {
     return firstValueFrom(
-      this.http.post<{ duplicate: boolean; patientId: number | null }>(
+      this.http.post<{ duplicate: boolean; patientId: number | null; prefillCandidates?: PatientPrefillCandidate[] }>(
         `${this.base}/owners/${encodeURIComponent(ownerId)}/patients/check-dni`,
         { nationalId },
         { ...this.options(true), params: { specialtyContextId: String(specialtyContextId) } },

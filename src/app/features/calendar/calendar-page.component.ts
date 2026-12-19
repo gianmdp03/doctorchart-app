@@ -29,6 +29,7 @@ import {
   lucideSearch,
   lucideSlidersHorizontal,
   lucideUserCheck,
+  lucideUserPlus,
   lucideVideo,
   lucideX,
 } from '@ng-icons/lucide';
@@ -93,6 +94,11 @@ import { staffError } from '../staff/staff.service';
 import { TurnosNavService } from '../scheduling/turnos-nav.service';
 import { TurnosReadinessBannerComponent } from '../scheduling/turnos-readiness-banner.component';
 import { TurnosSubnavComponent } from '../scheduling/turnos-subnav.component';
+import {
+  PatientPrefillCandidate,
+  PatientPrefillService,
+  foldFieldLabel,
+} from '../../core/services/patient-prefill.service';
 
 interface Slot {
   clinic: CalendarClinic;
@@ -139,6 +145,7 @@ export interface ActiveFilterChip {
       lucideSearch,
       lucideSlidersHorizontal,
       lucideUserCheck,
+      lucideUserPlus,
       lucideVideo,
       lucideX,
     }),
@@ -160,12 +167,13 @@ export class CalendarPageComponent {
   private readonly clinicsApi = inject(ClinicsService);
   private readonly schedules = inject(SchedulesService);
   private readonly auth = inject(AuthService);
+  private readonly patientPrefill = inject(PatientPrefillService);
   private readonly serverClock = inject(ServerClockService);
   private readonly destroy = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly contactInput = viewChild<ElementRef<HTMLInputElement>>('contactInput');
   private readonly contactSearchInput = viewChild<ElementRef<HTMLInputElement>>('contactSearchInput');
-  private readonly manualHeading = viewChild<ElementRef<HTMLElement>>('manualHeading');
+  private readonly calendarBoard = viewChild<ElementRef<HTMLElement>>('calendarBoard');
   private readonly detailHeading = viewChild<ElementRef<HTMLElement>>('detailHeading');
   private readonly cancellationReason = viewChild<ElementRef<HTMLTextAreaElement>>('cancellationReason');
   private readonly moveHeading = viewChild<ElementRef<HTMLElement>>('moveHeading');
@@ -502,6 +510,8 @@ export class CalendarPageComponent {
   readonly contactAnnouncement = signal('');
   readonly pendingRepeatContact = signal<BookingContactSuggestion | null>(null);
   readonly repeatBusy = signal(false);
+  readonly selectedContactMatch = signal<BookingContactSuggestion | null>(null);
+  readonly patientBridgeBusy = signal(false);
   readonly activeContactOptionId = computed(() => {
     const index = this.activeContactIndex();
     return this.contactDropdownOpen() && index >= 0 && index < this.contactSuggestions().length
@@ -1218,6 +1228,8 @@ export class CalendarPageComponent {
     this.appliedContact.set(null);
     this.contactAnnouncement.set('');
     this.repeatBusy.set(false);
+    this.selectedContactMatch.set(null);
+    this.patientBridgeBusy.set(false);
   }
   clearPendingRepeatContact() {
     this.pendingRepeatContact.set(null);
@@ -1446,7 +1458,86 @@ export class CalendarPageComponent {
     }
     this.pendingRepeatContact.set(suggestion);
     this.close();
-    this.focusAfterRender(this.manualHeading);
+    this.scrollToCalendar();
+  }
+  async openOrRegisterPatientFromBooking(booking: Booking) {
+    if (this.staff || this.writing() || this.detailBusy() || this.patientBridgeBusy() || !this.router) return;
+    const ownerId = this.auth.currentUser()?.id ?? '';
+    if (!ownerId) return;
+    const contextNum = Number(booking.specialtyContextId);
+    const validContext = Number.isSafeInteger(contextNum) && contextNum > 0 ? contextNum : null;
+    const registeredId = Number(this.selectedContactMatch()?.registeredRecordId ?? '');
+    this.patientBridgeBusy.set(true);
+    try {
+      if (validContext && typeof (this.workspace as { activateContext?: (id: number) => Promise<unknown> }).activateContext === 'function') {
+        await (this.workspace as { activateContext: (id: number) => Promise<unknown> }).activateContext(validContext);
+      }
+      if (Number.isSafeInteger(registeredId) && registeredId > 0) {
+        await this.router.navigate(['/patients', registeredId]);
+        return;
+      }
+      const details = this.publicDetails();
+      const attendee = booking.attendeeName?.trim() || booking.contactName;
+      const different = attendee.toLowerCase() !== booking.contactName.trim().toLowerCase();
+      const dni =
+        details?.documentType === 'DNI'
+          ? details.document
+          : this.selectedContactMatch()?.document ?? '';
+      const questionLabels: Record<string, string> = {};
+      for (const q of details?.form?.questions ?? []) {
+        if (q.key && q.label) questionLabels[q.key] = q.label;
+      }
+      const answers = details?.answers ?? this.selectedContactMatch()?.answers ?? {};
+      let insurance = '';
+      let plan = '';
+      let affiliateNumber = '';
+      let address = '';
+      for (const [k, rawVal] of Object.entries(answers)) {
+        const val = rawVal?.trim() ?? '';
+        if (!val) continue;
+        const combined = foldFieldLabel(`${k} ${questionLabels[k] ?? ''}`);
+        if (!affiliateNumber && (combined.includes('afiliad') || combined.includes('credencial') || combined.includes('socio'))) {
+          affiliateNumber = val;
+        } else if (
+          !insurance &&
+          (combined.includes('obra social') ||
+            combined.includes('cobertura') ||
+            combined.includes('prepaga') ||
+            combined.includes('mutual') ||
+            combined.includes('financiador'))
+        ) {
+          insurance = val;
+        } else if (!plan && (combined === 'plan' || combined.startsWith('plan ') || combined.endsWith(' plan'))) {
+          plan = val;
+        } else if (!address && (combined.includes('domicilio') || combined.includes('direccion'))) {
+          address = val;
+        }
+      }
+      const candidate: PatientPrefillCandidate = {
+        source: 'BOOKING',
+        attendeeName: attendee,
+        contactName: booking.contactName,
+        differentPerson: different,
+        document: dni,
+        phone: booking.contactPhone || undefined,
+        email: details?.email || this.selectedContactMatch()?.email || undefined,
+        insurance: insurance || undefined,
+        plan: plan || undefined,
+        affiliateNumber: affiliateNumber || undefined,
+        address: address || undefined,
+        answers: { ...answers },
+        questionLabels,
+        lastBookingStart: booking.start,
+      };
+      this.patientPrefill.setDraft(ownerId, candidate, validContext);
+      await this.router.navigate(['/patients/new']);
+    } catch (err) {
+      this.editorError.set(
+        parseClinicHttpError(err, 'No pudimos abrir el registro del paciente.').userMessage,
+      );
+    } finally {
+      this.patientBridgeBusy.set(false);
+    }
   }
   private focusAfterRender(target: () => ElementRef<HTMLElement> | undefined, scroll = true) {
     afterNextRender(
@@ -1462,18 +1553,31 @@ export class CalendarPageComponent {
       { injector: this.injector },
     );
   }
-  focusManualHours() {
-    const el = this.manualHeading()?.nativeElement;
+  scrollToCalendar() {
+    const el = this.calendarBoard()?.nativeElement;
     if (!el) return;
     if (typeof el.scrollIntoView === 'function') {
       const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       el.scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'smooth' });
     }
-    el.focus();
+  }
+  startNewBooking() {
+    if (this.writing()) return;
+    const candidate =
+      this.visibleDays()[0]?.slots.find(s => this.canBook(s.clinic)) ??
+      this.days()
+        .flatMap(day => day.slots)
+        .find(s => this.canBook(s.clinic));
+    if (candidate) {
+      this.openAgendaSlot(candidate);
+      return;
+    }
+    this.feedback.set('No hay horarios libres en esta semana. Elegí otra fecha en el calendario.');
+    this.scrollToCalendar();
   }
   cancelCreate() {
     this.close();
-    this.focusAfterRender(this.manualHeading);
+    this.scrollToCalendar();
   }
   isSelectedSlot(slot: Slot) {
     const current = this.slot();
@@ -1545,17 +1649,21 @@ export class CalendarPageComponent {
     if (this.staff) return;
     this.detailBusy.set(true);
     try {
-      const [current, events, details] = await Promise.all([
+      const [current, events, details, contactInfo] = await Promise.all([
         firstValueFrom(this.api.get(b.id)),
         firstValueFrom(this.api.events(b.id)),
         FEATURE_FLAGS.PUBLIC_APPOINTMENTS_ENABLED
           ? firstValueFrom(this.api.publicDetails(b.id))
+          : Promise.resolve(null),
+        typeof this.api.contactFromBooking === 'function'
+          ? firstValueFrom(this.api.contactFromBooking(b.id)).catch(() => null)
           : Promise.resolve(null),
       ]);
       if (e === this.editorEpoch && owner === this.owner) {
         this.selected.set(current);
         this.events.set(events.items.filter(event => event.kind !== 'PATIENT_LINKED'));
         this.publicDetails.set(details);
+        this.selectedContactMatch.set(contactInfo?.items?.[0] ?? null);
       }
     } catch (err) {
       if (e === this.editorEpoch && owner === this.owner)

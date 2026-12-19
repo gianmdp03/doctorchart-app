@@ -11,6 +11,7 @@ import {
 } from '../models/patient.model';
 import { PagedResponse } from '../models/api-response.model';
 import { ArchivedPatient, ClinicalAccessEvent, PatientRevisions, RevisionPage } from '../models/clinical-revision.model';
+import { PatientPrefillCandidate } from './patient-prefill.service';
 
 @Injectable({
   providedIn: 'root',
@@ -52,8 +53,8 @@ export class PatientService {
     return this.http.post<PatientDetailDTO>(this.baseUrl, patient);
   }
 
-  checkDni(nationalId: string): Observable<{ patientId: number | null }> {
-    return this.http.post<{ patientId: number | null }>(`${this.baseUrl}/check-dni`, { nationalId });
+  checkDni(nationalId: string): Observable<{ patientId: number | null; prefillCandidates?: PatientPrefillCandidate[] }> {
+    return this.http.post<{ patientId: number | null; prefillCandidates?: PatientPrefillCandidate[] }>(`${this.baseUrl}/check-dni`, { nationalId });
   }
 
   updatePatient(id: number, patient: PatientUpdateRequestDTO): Observable<PatientDetailDTO> {

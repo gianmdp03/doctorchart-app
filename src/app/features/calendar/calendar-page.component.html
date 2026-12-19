@@ -126,7 +126,7 @@
           type="button"
           class="dc-button dc-button--primary primary new-booking-cta"
           [disabled]="writing()"
-          (click)="focusManualHours()"
+          (click)="startNewBooking()"
         >
           <ng-icon name="lucidePlus" size="16" aria-hidden="true" />
           <span>Nuevo turno</span>
@@ -198,8 +198,26 @@
     </p>
   }
 
+  @if (pendingRepeatContact(); as pending) {
+    <div class="repeat-contact-banner" role="status">
+      <div class="repeat-contact-copy">
+        <ng-icon name="lucideUserCheck" size="18" aria-hidden="true" />
+        <div>
+          <strong>Datos listos para {{ pending.attendeeName || pending.contactName }}</strong>
+          <span>
+            @if (pending.document) { DNI {{ formatDni(pending.document) }} · }
+            Elegí un horario libre en el calendario para completar el turno automáticamente.
+          </span>
+        </div>
+      </div>
+      <button type="button" class="repeat-contact-dismiss" [disabled]="writing()" (click)="clearPendingRepeatContact()">
+        Quitar
+      </button>
+    </div>
+  }
+
   @if (clinics().length && (!staff || allowed())) {
-    <div class="schedule-layout">
+    <div #calendarBoard class="schedule-layout">
       <aside class="schedule-sidebar" aria-label="Navegación y referencias de la agenda">
         <app-date-picker
           class="month-overview"
@@ -498,6 +516,26 @@
                   <span>{{ repeatBusy() ? 'Preparando datos…' : 'Nuevo turno para este paciente' }}</span>
                 </button>
               }
+              @if (!staff && (publicDetails()?.documentType === 'DNI' || selectedContactMatch()?.document)) {
+                <button
+                  type="button"
+                  id="booking-patient-bridge"
+                  class="state-btn state-btn--secondary"
+                  [disabled]="writing() || detailBusy() || patientBridgeBusy()"
+                  (click)="openOrRegisterPatientFromBooking(b)"
+                >
+                  <ng-icon [name]="selectedContactMatch()?.registeredRecordId ? 'lucideUserCheck' : 'lucideUserPlus'" size="15" aria-hidden="true" />
+                  <span>
+                    @if (patientBridgeBusy()) {
+                      Abriendo…
+                    } @else if (selectedContactMatch()?.registeredRecordId) {
+                      Ver paciente
+                    } @else {
+                      Registrar paciente
+                    }
+                  </span>
+                </button>
+              }
             </div>
             @if (allowedTransitions(b).includes('CANCELLED') && (!staff || canSetStatus('CANCELLED'))) {
               <div class="state-actions-danger">
@@ -666,92 +704,34 @@
       </section>
     }
 
-    @if ((!staff || canBook()) && (visibleDays().length || editor() === 'create')) {
-      <section class="manual-booking" aria-labelledby="manual-booking-heading">
-        <header class="section-heading">
-          <div>
-            <h2 #manualHeading id="manual-booking-heading" tabindex="-1">Crear turno manual</h2>
-            <p class="muted">Elegí un horario libre del día (o tocá un bloque libre en la agenda arriba) y completá los datos.</p>
-          </div>
-        </header>
-        @if (pendingRepeatContact(); as pending) {
-          <div class="repeat-contact-banner" role="status">
-            <div class="repeat-contact-copy">
-              <ng-icon name="lucideUserCheck" size="18" aria-hidden="true" />
-              <div>
-                <strong>Datos listos para {{ pending.attendeeName || pending.contactName }}</strong>
+    @if ((!staff || canBook()) && editor() === 'create' && slot(); as s) {
+      <section class="manual-booking" aria-labelledby="manual-form-heading">
+        <form class="manual-form" aria-labelledby="manual-form-heading" (submit)="submitCreate($event)">
+          <header class="section-heading manual-form-header">
+            <h2 id="manual-form-heading">Nuevo turno</h2>
+          </header>
+          <div class="slot-summary manual-summary">
+            <div class="slot-summary-lead">
+              <span class="slot-summary-icon" aria-hidden="true">
+                <ng-icon name="lucideClock" size="18" />
+              </span>
+              <div class="slot-summary-copy">
+                <strong class="tabular-nums">
+                  {{ displayDay(civilDay(s.start, s.clinic.timezone)) }} · {{ localTime(s.start, s.clinic.timezone) }}–{{ localTime(s.end, s.clinic.timezone) }}
+                </strong>
                 <span>
-                  @if (pending.document) { DNI {{ formatDni(pending.document) }} · }
-                  Elegí un horario libre en la agenda o debajo para completar el turno automáticamente.
+                  {{ formatClinicWithModality(s.clinic.name, s.clinic.modality) }}
+                  @if (slotSpecialty(s); as specialty) { · {{ specialty }} }
                 </span>
+                @if (s.clinic.timezone !== calendarZone) {
+                  <small>Hora de la agenda</small>
+                }
               </div>
             </div>
-            <button type="button" class="repeat-contact-dismiss" [disabled]="writing()" (click)="clearPendingRepeatContact()">
-              Quitar
+            <button type="button" class="slot-change-btn" [disabled]="writing() || loading()" (click)="scrollToCalendar()">
+              Cambiar horario
             </button>
           </div>
-        }
-        @if (visibleDays()[0]; as day) {
-          <div class="manual-hours">
-            <h3>Horarios libres <span class="muted">· {{ displayDay(day.date) }}</span></h3>
-            @for (group of slotGroups(day); track group.key) {
-              <div class="slot-group">
-                <h4>
-                  <ng-icon [name]="group.modality === 'TELECONSULTATION' ? 'lucideVideo' : 'lucideBuilding2'" size="14" aria-hidden="true" />
-                  <span>{{ group.name }}</span>
-                  @if (group.specialty) {
-                    <span class="group-specialty">· {{ group.specialty }}</span>
-                  }
-                </h4>
-                <div class="slots">
-                  @for (s of group.slots; track s.clinic.id + s.start) {
-                    <button
-                      type="button"
-                      class="slot"
-                      [attr.aria-pressed]="isSelectedSlot(s)"
-                      [disabled]="!canBook(s.clinic) || writing()"
-                      (click)="openSlot(s)"
-                    >
-                      {{ localTime(s.start, calendarZone) }}
-                      @if (slotOffsetLabel(s.start, calendarZone); as offset) {
-                        <small>{{ offset }}</small>
-                      }
-                    </button>
-                  }
-                </div>
-              </div>
-            } @empty {
-              <p class="muted">No hay horarios libres para este día con los filtros actuales.</p>
-            }
-          </div>
-        }
-        @if (editor() === 'create' && slot(); as s) {
-          <form class="manual-form" aria-labelledby="manual-form-heading" (submit)="submitCreate($event)">
-            <header class="section-heading manual-form-header">
-              <h3 id="manual-form-heading">Datos del turno</h3>
-            </header>
-            <div class="slot-summary manual-summary">
-              <div class="slot-summary-lead">
-                <span class="slot-summary-icon" aria-hidden="true">
-                  <ng-icon name="lucideClock" size="18" />
-                </span>
-                <div class="slot-summary-copy">
-                  <strong class="tabular-nums">
-                    {{ displayDay(civilDay(s.start, s.clinic.timezone)) }} · {{ localTime(s.start, s.clinic.timezone) }}–{{ localTime(s.end, s.clinic.timezone) }}
-                  </strong>
-                  <span>
-                    {{ formatClinicWithModality(s.clinic.name, s.clinic.modality) }}
-                    @if (slotSpecialty(s); as specialty) { · {{ specialty }} }
-                  </span>
-                  @if (s.clinic.timezone !== calendarZone) {
-                    <small>Hora de la agenda</small>
-                  }
-                </div>
-              </div>
-              <button type="button" class="slot-change-btn" [disabled]="writing() || loading()" (click)="focusManualHours()">
-                Cambiar horario
-              </button>
-            </div>
             @if (editorError()) {
               <p class="notice error" role="alert">{{ editorError() }}</p>
             }
@@ -778,8 +758,8 @@
               <legend>Datos del solicitante</legend>
               <div class="contact-lookup" (focusout)="onContactLookupFocusOut($event)">
                 <label class="contact-lookup-label" for="booking-contact-search">
-                  <span>Buscar paciente de turnos anteriores</span>
-                  <small>Buscá por DNI, nombre o teléfono para completar los datos automáticamente.</small>
+                  <span>Buscar paciente por DNI, nombre o teléfono</span>
+                  <small>Si ya tuvo turnos o ya está registrado, elegilo para completar sus datos automáticamente.</small>
                 </label>
                 <div class="contact-lookup-control">
                   <ng-icon class="contact-lookup-icon" name="lucideSearch" size="16" aria-hidden="true" />
@@ -831,7 +811,11 @@
                           <span class="contact-option-meta tabular-nums">
                             @if (item.document) { <span>DNI {{ formatDni(item.document) }}</span> }
                             @if (item.contactPhone) { <span>{{ item.contactPhone | phoneDisplay }}</span> }
-                            @if (contactLastDate(item); as lastDate) { <span>Último turno: {{ lastDate }}</span> }
+                            @if (item.source === 'PATIENT') {
+                              <span>Paciente registrado</span>
+                            } @else if (contactLastDate(item); as lastDate) {
+                              <span>Último turno: {{ lastDate }}</span>
+                            }
                           </span>
                         </button>
                       }
@@ -853,8 +837,12 @@
                       <ng-icon name="lucideUserCheck" size="16" aria-hidden="true" />
                       <span>
                         Datos cargados
-                        @if (contactLastDate(applied); as lastDate) { del turno del {{ lastDate }} }
-                        @if (applied.lastClinicName) { ({{ applied.lastClinicName }}) }.
+                        @if (applied.source === 'PATIENT') {
+                          del paciente registrado.
+                        } @else {
+                          @if (contactLastDate(applied); as lastDate) { del turno del {{ lastDate }} }
+                          @if (applied.lastClinicName) { ({{ applied.lastClinicName }}) }.
+                        }
                         @if (!applied.document || !applied.email) {
                           Completá el DNI o el correo si quedaron vacíos.
                         } @else {
@@ -897,14 +885,13 @@
                 </label>
               }
             </fieldset>
-            <footer class="manual-actions">
-              <button type="button" [disabled]="writing()" (click)="cancelCreate()">Descartar</button>
-              <button type="submit" id="booking-create" class="dc-button dc-button--primary primary" [disabled]="!validCreate()">
-                {{ writing() ? 'Confirmando…' : 'Confirmar turno' }}
-              </button>
-            </footer>
-          </form>
-        }
+          <footer class="manual-actions">
+            <button type="button" [disabled]="writing()" (click)="cancelCreate()">Descartar</button>
+            <button type="submit" id="booking-create" class="dc-button dc-button--primary primary" [disabled]="!validCreate()">
+              {{ writing() ? 'Confirmando…' : 'Confirmar turno' }}
+            </button>
+          </footer>
+        </form>
       </section>
     }
   </div>

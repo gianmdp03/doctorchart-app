@@ -21,6 +21,12 @@ import { ActivePatientService } from '../../core/services/active-patient.service
 import { WorkspaceStore } from '../../core/services/workspace.store';
 import { StaffPortalService } from '../staff/staff-portal.service';
 import { staffError } from '../staff/staff.service';
+import {
+  PatientPrefillCandidate,
+  PatientPrefillService,
+  applyPrefillCandidateToForm,
+  formatArgentineDni,
+} from '../../core/services/patient-prefill.service';
 import { PatientDetailDTO } from '../../core/models/patient.model';
 import { WorkspaceSetup } from '../../core/models/workspace.model';
 import {
@@ -98,6 +104,7 @@ export class PatientFormPageComponent implements OnInit {
   private readonly workspaceStore = inject(WorkspaceStore);
   private readonly auth = inject(AuthService);
   private readonly staffPortal = inject(StaffPortalService);
+  private readonly prefillService = inject(PatientPrefillService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly staffMode = !!this.route.snapshot?.data?.['staffMode'];
@@ -134,7 +141,14 @@ export class PatientFormPageComponent implements OnInit {
   readonly isSubmitting = signal(false);
   readonly isLoading = signal(false);
   readonly errorMessage = signal<string | null>(null);
-  private readonly dniCheck = signal<{ dni: string; duplicate: boolean; patientId: number | null } | null>(null);
+  private readonly dniCheck = signal<{
+    dni: string;
+    duplicate: boolean;
+    patientId: number | null;
+    prefillCandidates: PatientPrefillCandidate[];
+  } | null>(null);
+  readonly appliedPrefillSummary = signal<string | null>(null);
+  readonly formatDni = formatArgentineDni;
   readonly dniFieldKey = computed(() => {
     const fields = this.definition()?.categories.flatMap(category => category.fields) ?? [];
     return ['sys_dni', 'patient.nationalId', 'nationalId'].find(key => fields.some(field => field.key === key));
@@ -142,6 +156,14 @@ export class PatientFormPageComponent implements OnInit {
   readonly duplicateDni = computed(() => {
     const check = this.dniCheck();
     return check?.duplicate && check.dni === this.currentDni() && this.identity() === this.owner ? check : null;
+  });
+  readonly prefillCandidates = computed(() => {
+    if (this.isEditMode()) return [];
+    const check = this.dniCheck();
+    if (!check || check.duplicate || check.dni !== this.currentDni() || this.identity() !== this.owner) {
+      return [];
+    }
+    return check.prefillCandidates;
   });
   readonly conflict = signal<'workspace' | 'record' | null>(null);
   readonly remoteWorkspace = signal<WorkspaceSetup | null>(null);
@@ -192,6 +214,7 @@ export class PatientFormPageComponent implements OnInit {
       this.isSubmitting.set(false);
       this.submissionAttempted.set(false);
       this.dniCheck.set(null);
+      this.appliedPrefillSummary.set(null);
       const idParam = params.get('id');
       if (idParam !== null) {
         const id = Number(idParam);
@@ -274,7 +297,17 @@ export class PatientFormPageComponent implements OnInit {
         );
       }
       this.workspace.set(structuredClone(workspace));
-      this.definition.set(withPerinatalGrowthFields(withPatientAffiliateField(withClinicalHistory(structuredClone(workspace.definition.patientForm)))));
+      const def = withPerinatalGrowthFields(withPatientAffiliateField(withClinicalHistory(structuredClone(workspace.definition.patientForm))));
+      this.definition.set(def);
+      if (!this.staffMode) {
+        const draft = this.prefillService.takeDraft(this.auth.currentUser()?.id ?? '');
+        if (draft) {
+          this.applyBookingPrefill(draft.candidate, true);
+          if (this.currentDni()) {
+            void this.checkDni(false);
+          }
+        }
+      }
     } catch (error) {
       if (this.alive(epoch)) {
         this.errorMessage.set(
@@ -292,8 +325,11 @@ export class PatientFormPageComponent implements OnInit {
 
   onValuesChange(values: WizardFormValues): void {
     if (!this.readonly()) {
+      const prevDni = this.currentDni();
       this.values.set(structuredClone(values));
-      if (this.dniCheck()?.dni !== this.currentDni()) this.dniCheck.set(null);
+      const nextDni = this.currentDni();
+      if (this.dniCheck()?.dni !== nextDni) this.dniCheck.set(null);
+      if (prevDni !== nextDni) this.appliedPrefillSummary.set(null);
       this.formulaResults.set({});
     }
   }
@@ -320,6 +356,31 @@ export class PatientFormPageComponent implements OnInit {
     void this.router.navigate(['/patients', patientId]);
   }
 
+  applyBookingPrefill(candidate: PatientPrefillCandidate, fromNavigation = false): void {
+    const def = this.definition();
+    if (!def || (!fromNavigation && this.readonly()) || this.isEditMode()) return;
+    const { values, filledLabels } = applyPrefillCandidateToForm(def, this.values(), candidate, !fromNavigation);
+    this.values.set(values);
+    this.formulaResults.set({});
+    if (filledLabels.length > 0) {
+      const sourceLabel = candidate.source === 'PATIENT' ? 'otra especialidad' : 'el turno';
+      this.appliedPrefillSummary.set(
+        `Datos completados desde ${sourceLabel}: ${filledLabels.join(', ')}. Revisalos y completá el resto.`,
+      );
+    }
+  }
+
+  prefillPreviewFacts(candidate: PatientPrefillCandidate): string {
+    const parts: string[] = [];
+    if (candidate.phone) parts.push(candidate.phone);
+    if (candidate.email) parts.push(candidate.email);
+    if (candidate.insurance) {
+      parts.push(candidate.plan ? `${candidate.insurance} (${candidate.plan})` : candidate.insurance);
+    }
+    if (candidate.affiliateNumber) parts.push(`Afiliado ${candidate.affiliateNumber}`);
+    return parts.join(' · ');
+  }
+
   private currentDni(): string {
     const value = this.values()[this.dniFieldKey() ?? ''];
     return typeof value === 'string' ? value.trim() : '';
@@ -333,7 +394,7 @@ export class PatientFormPageComponent implements OnInit {
     }
     if (!duplicate && this.dniCheck()?.dni === dni) return;
 
-    const check = { dni, duplicate, patientId: null };
+    const check = { dni, duplicate, patientId: null, prefillCandidates: [] as PatientPrefillCandidate[] };
     const epoch = this.epoch;
     this.dniCheck.set(check);
     try {
@@ -347,7 +408,12 @@ export class PatientFormPageComponent implements OnInit {
       if (this.alive(epoch) && this.dniCheck() === check) {
         const match = res.patientId === this.patientId() ? null : res.patientId;
         const isDup = duplicate || ('duplicate' in res ? Boolean(res.duplicate) : match !== null);
-        this.dniCheck.set({ dni, duplicate: isDup, patientId: match });
+        this.dniCheck.set({
+          dni,
+          duplicate: isDup,
+          patientId: match,
+          prefillCandidates: !isDup && Array.isArray(res.prefillCandidates) ? res.prefillCandidates : [],
+        });
       }
     } catch {
       if (this.alive(epoch) && this.dniCheck() === check && !duplicate) this.dniCheck.set(null);
@@ -385,6 +451,7 @@ export class PatientFormPageComponent implements OnInit {
     this.submissionAttempted.set(false);
     this.isFormValid.set(false);
     this.dniCheck.set(null);
+    this.appliedPrefillSummary.set(null);
     this.errorMessage.set(null);
     void this.loadCreateForm();
   }

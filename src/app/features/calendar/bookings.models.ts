@@ -21,6 +21,8 @@ export interface BookingPortalIdentity {document:string;email:string;answers:Rec
 export interface BookingCreate {clinicId:string;start:string;contactName:string;contactPhone:string;attendeeName:string;specialtyContextId?:string;portal?:BookingPortalIdentity & {formVersion:string};}
 export interface BookingContactSuggestion {
  bookingId:string;
+ source?:'BOOKING'|'PATIENT';
+ registeredRecordId?:string;
  contactName:string;
  contactPhone:string;
  attendeeName:string;

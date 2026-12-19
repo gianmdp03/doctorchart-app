@@ -10,6 +10,7 @@ import { ActivePatientService } from '../../core/services/active-patient.service
 import { AuthService } from '../../core/services/auth.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
 import { createClinicalHistoryCategory } from '../../core/models/wizard-definition.model';
+import { PatientPrefillService } from '../../core/services/patient-prefill.service';
 import { dialogPatient, dialogWorkspace } from '../dynamic-form-renderer/clinical-dialog.fixture';
 
 describe('PatientFormPageComponent dedicated page', () => {
@@ -291,5 +292,93 @@ describe('PatientFormPageComponent dedicated page', () => {
     expect(fixture.nativeElement.querySelector('#field-birthHeadCircumferenceCm')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('menor de 2 años');
     expect(fixture.nativeElement.textContent).toContain('menor a 37 semanas');
+  });
+
+  it('offers booking prefill suggestions on DNI blur and fills matching fields on click', async () => {
+    workspace.definition!.patientForm.categories[0].fields.push(
+      { key: 'sys_dni', label: 'DNI', type: 'TEXT', required: true },
+      { key: 'sys_phone', label: 'Teléfono', type: 'TEXT', required: false },
+      { key: 'sys_email', label: 'Email', type: 'TEXT', required: false },
+      { key: 'nacionalidad', label: 'Nacionalidad', type: 'TEXT', required: false },
+    );
+    patientService.checkDni.mockReturnValue(
+      of({
+        patientId: null,
+        prefillCandidates: [
+          {
+            source: 'BOOKING' as const,
+            attendeeName: 'Lucas Gómez',
+            contactName: 'María Gómez',
+            differentPerson: true,
+            document: '34123456',
+            phone: '+5491155552222',
+            email: 'maria@example.test',
+            answers: { q1: 'Argentina' },
+            questionLabels: { q1: 'Nacionalidad' },
+          },
+        ],
+      }),
+    );
+
+    fixture = TestBed.createComponent(PatientFormPageComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('#field-sys_dni') as HTMLInputElement;
+    input.value = '34123456';
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const applyBtn = fixture.nativeElement.querySelector('#apply-dni-prefill-0') as HTMLButtonElement;
+    expect(applyBtn).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Lucas Gómez');
+    expect(fixture.nativeElement.textContent).toContain('Solicitante: María Gómez');
+
+    applyBtn.click();
+    fixture.detectChanges();
+
+    expect(component.values()).toMatchObject({
+      sys_dni: '34123456',
+      sys_phone: '+5491155552222',
+      sys_email: 'maria@example.test',
+      nacionalidad: 'Argentina',
+    });
+    expect(fixture.nativeElement.querySelector('.dni-prefill-applied')?.textContent).toContain(
+      'Datos completados desde el turno',
+    );
+  });
+
+  it('automatically prefills create form when arriving from calendar booking bridge', async () => {
+    workspace.definition!.patientForm.categories[0].fields.push(
+      { key: 'sys_dni', label: 'DNI', type: 'TEXT', required: true },
+      { key: 'sys_email', label: 'Email', type: 'TEXT', required: false },
+    );
+    TestBed.inject(PatientPrefillService).setDraft(
+      'doctor-a',
+      {
+        source: 'BOOKING',
+        attendeeName: 'Pedro Álvares',
+        contactName: 'Pedro Álvares',
+        differentPerson: false,
+        document: '30999888',
+        email: 'pedro@example.test',
+      },
+      101,
+    );
+
+    fixture = TestBed.createComponent(PatientFormPageComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(component.definition()).not.toBeNull());
+    fixture.detectChanges();
+
+    expect(component.values()).toMatchObject({
+      sys_dni: '30999888',
+      sys_email: 'pedro@example.test',
+    });
   });
 });

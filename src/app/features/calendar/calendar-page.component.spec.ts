@@ -1,6 +1,6 @@
 import {WorkspaceStore} from '../../core/services/workspace.store';
 import {TestBed,ComponentFixture} from '@angular/core/testing';
-import {provideRouter} from '@angular/router';
+import {provideRouter,Router} from '@angular/router';
 import {signal} from '@angular/core';
 import {of,Subject,throwError} from 'rxjs';
 import {CalendarPageComponent} from './calendar-page.component';
@@ -8,6 +8,7 @@ import {BookingsService} from './bookings.service';
 import {SchedulesService} from '../schedules/schedules.service';
 import {ClinicsService} from '../clinics/clinics.service';
 import {AuthService} from '../../core/services/auth.service';
+import {PatientPrefillService} from '../../core/services/patient-prefill.service';
 import {Booking,civilDate,localTime,offsetLabel} from './bookings.models';
 const clinic=(id:string,timezone='UTC')=>({id,name:'Sede '+id,timezone,status:'ACTIVE',version:'1',country:'Argentina',province:'BA',city:'Ciudad',address:'Calle',createdAt:'',updatedAt:''});
 const b:Booking={id:'1',clinicId:'1',start:'2030-01-07T09:00:00Z',end:'2030-01-07T09:30:00Z',status:'CONFIRMED',version:'1',contactName:'Solicitante',attendeeName:'Persona atendida',contactPhone:'123',createdAt:'',updatedAt:'',specialtyContextId:'101',specialty:{id:'2',code:'general_medicine',name:'Medicina General histórica'},clinicSnapshot:{name:'Sede original',address:'Dirección original',publicAddress:'',timezone:'UTC'},provenance:{kind:'SCHEDULE_BLOCK',blockId:'51',slotMinutes:30}};
@@ -89,24 +90,23 @@ describe('M5 calendar',()=>{
   await fixture.whenStable();
   expect(api.status).toHaveBeenCalledExactlyOnceWith(b.id,b.version,'CANCELLED',expect.any(String),'El consultorio permanecerá cerrado.');
  });
- it('opens the manual form below the available times and keeps input when choosing another time',async()=>{
+ it('opens the booking form only when selecting a slot in the calendar and keeps input when choosing another time',async()=>{
   const page=fixture.nativeElement as HTMLElement;
   const reservations=page.querySelector('.day')!;
-  const manual=page.querySelector('.manual-booking')!;
   expect(reservations.querySelector('.slot')).toBeNull();
-  expect(manual.querySelector('form')).toBeNull();
-  const times=manual.querySelectorAll<HTMLButtonElement>('.slot');
+  expect(page.querySelector('.manual-booking')).toBeNull();
+  expect(page.querySelector('.manual-hours')).toBeNull();
+  expect(page.textContent).not.toContain('Crear turno manual');
   const gridTimes=page.querySelectorAll<HTMLButtonElement>('.calendar-board .available-slot[data-slot-start="'+b.start+'"]');
   expect(gridTimes.length).toBe(2);
   gridTimes[0].click();fixture.detectChanges();await fixture.whenStable();
+  const manual=page.querySelector('.manual-booking')!;
   const form=manual.querySelector<HTMLFormElement>('form')!;
-  expect(form.previousElementSibling?.classList.contains('manual-hours')).toBe(true);
+  expect(form).not.toBeNull();
   expect(document.activeElement?.id).toBe('booking-contact');
-  expect(times[0].getAttribute('aria-pressed')).toBe('true');
   expect(form.textContent).not.toMatch(/vincular|ficha clínica|historia clínica/i);
   c.contactName='Nombre ingresado';
-  times[1].click();fixture.detectChanges();
-  expect(times[1].getAttribute('aria-pressed')).toBe('true');
+  gridTimes[1].click();fixture.detectChanges();
   expect(manual.querySelector('.manual-summary')?.textContent).toContain('Sede 2');
   expect(c.contactName).toBe('Nombre ingresado');
   c.contactPhone='+5492234951234';
@@ -302,6 +302,41 @@ describe('M5 calendar',()=>{
   copyBtn.click();
   fixture.detectChanges();
   expect(c.portalDraft.document).toBe('38456789');
+ });
+ it('bridges a booking with DNI to create or open the patient record',async()=>{
+  const router=TestBed.inject(Router);
+  const navSpy=vi.spyOn(router,'navigate').mockResolvedValue(true);
+  api.publicDetails.mockReturnValue(of({
+   reference:'ref-2',formVersion:'1',form:{version:'1',questions:[{key:'q_nac',label:'Nacionalidad',required:false}]},
+   answers:{q_nac:'Argentina'},documentCountry:'AR',documentType:'DNI',document:'31222333',email:'nuevo@example.test',
+  }));
+  api.contactFromBooking.mockReturnValueOnce(of({items:[{
+   bookingId:'1',contactName:'Solicitante',contactPhone:'123',attendeeName:'Persona atendida',differentPerson:true,
+   document:'31222333',email:'nuevo@example.test',answers:{q_nac:'Argentina'},lastBookingStart:b.start,lastClinicName:'Sede 1',
+  }]}));
+  await c.openBooking(b);
+  fixture.detectChanges();
+  const page=fixture.nativeElement as HTMLElement;
+  const bridgeBtn=page.querySelector<HTMLButtonElement>('#booking-patient-bridge')!;
+  expect(bridgeBtn.textContent).toContain('Registrar paciente');
+  bridgeBtn.click();
+  await fixture.whenStable();
+  expect(navSpy).toHaveBeenCalledWith(['/patients/new']);
+  const draft=TestBed.inject(PatientPrefillService).takeDraft('doctor');
+  expect(draft?.candidate.document).toBe('31222333');
+  expect(draft?.candidate.questionLabels?.['q_nac']).toBe('Nacionalidad');
+
+  api.contactFromBooking.mockReturnValueOnce(of({items:[{
+   bookingId:'1',registeredRecordId:'88',contactName:'Solicitante',contactPhone:'123',attendeeName:'Persona atendida',
+   differentPerson:true,document:'31222333',email:'nuevo@example.test',answers:{},lastBookingStart:b.start,lastClinicName:'Sede 1',
+  }]}));
+  await c.openBooking(b);
+  fixture.detectChanges();
+  const viewBtn=page.querySelector<HTMLButtonElement>('#booking-patient-bridge')!;
+  expect(viewBtn.textContent).toContain('Ver paciente');
+  viewBtn.click();
+  await fixture.whenStable();
+  expect(navSpy).toHaveBeenCalledWith(['/patients',88]);
  });
 
 });
