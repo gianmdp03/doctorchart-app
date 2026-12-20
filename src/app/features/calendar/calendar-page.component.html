@@ -121,6 +121,19 @@
         <span class="btn-label-desktop">Actualizar</span>
       </button>
 
+      @if (canCreateOverbooking()) {
+        <button
+          type="button"
+          id="agenda-add-overbooking"
+          class="agenda-tool-btn overbooking-cta"
+          [disabled]="writing()"
+          (click)="startOverbooking()"
+        >
+          <ng-icon name="lucideCalendarPlus" size="16" aria-hidden="true" />
+          <span>Agregar sobreturno</span>
+        </button>
+      }
+
       @if ((!staff || canBook()) && visibleDays().length) {
         <button
           type="button"
@@ -217,6 +230,15 @@
   }
 
   @if (clinics().length && (!staff || allowed())) {
+    <app-patient-bookings-lookup
+      [staff]="staff"
+      [zone]="calendarZone"
+      [canCancel]="canSetStatus('CANCELLED')"
+      [busy]="writing()"
+      [contextKey]="patientLookupContextKey()"
+      (bookingSelected)="jumpToPatientBooking($event)"
+      (bookingsCancelled)="onBatchCancelled($event)"
+    />
     <div #calendarBoard class="schedule-layout">
       <aside class="schedule-sidebar" aria-label="Navegación y referencias de la agenda">
         <app-date-picker
@@ -236,6 +258,7 @@
                 <i></i>{{ status === 'CHECKED_IN' ? 'Presente / en consultorio' : statusLabel(status) }}
               </li>
             }
+            <li><i class="overbooking-key"></i>Sobreturno</li>
             <li><i class="blocked-key"></i>Fuera de horario o bloqueado</li>
             <li><i class="clock-key"></i>Hora actual</li>
           </ul>
@@ -252,6 +275,7 @@
                   <button
                     type="button"
                     class="booking"
+                    [class.is-overbooking]="!!b.isOverbooking"
                     [attr.aria-pressed]="selected()?.id === b.id"
                     [class.cancelled]="b.status === 'CANCELLED'"
                     [attr.data-status]="bookingState(b)"
@@ -265,7 +289,12 @@
                       }
                     </span>
                     <strong>{{ b.attendeeName || b.contactName }}</strong>
-                    <span class="status">{{ agendaBookingStatus(b) }}</span>
+                    <span class="booking-badges">
+                      <span class="status">{{ agendaBookingStatus(b) }}</span>
+                      @if (b.isOverbooking) {
+                        <span class="overbooking-tag">Sobreturno</span>
+                      }
+                    </span>
                     <span class="specialty">{{ specialtyName(b) }}</span>
                     <span class="location">
                       <ng-icon [name]="bookingModality(b) === 'TELECONSULTATION' ? 'lucideVideo' : 'lucideBuilding2'" size="12" aria-hidden="true" />
@@ -377,7 +406,12 @@
             <strong class="tabular-nums detail-summary-time">
               {{ displayDay(civilDay(b.start, bookingZone(b))) }} · {{ time(b) }} – {{ localTime(b.end, bookingZone(b)) }}
             </strong>
-            <span class="status" [attr.data-status]="bookingState(b)">{{ agendaBookingStatus(b) }}</span>
+            <div class="detail-summary-badges">
+              @if (b.isOverbooking) {
+                <span class="overbooking-tag">Sobreturno</span>
+              }
+              <span class="status" [attr.data-status]="bookingState(b)">{{ agendaBookingStatus(b) }}</span>
+            </div>
           </div>
           <div class="detail-summary-meta">
             <span class="summary-location">
@@ -617,24 +651,41 @@
                 <label for="move-date">Fecha</label>
                 <app-date-picker inputId="move-date" inputLabel="Fecha" [value]="moveDate" (valueChange)="moveDate = $event; loadTargets()" />
               </div>
-              <div class="picker-field">
-                <label for="move-slot">Horario</label>
-                <app-searchable-select
-                  inputId="move-slot"
-                  [options]="targetSlotOptions()"
-                  emptyOptionLabel="Seleccioná un horario"
-                  placeholder="Seleccioná un horario"
-                  searchPlaceholder="Buscar horario…"
-                  [value]="moveStart"
-                  (valueChange)="moveStart = $event ?? ''"
-                  [selectDisabled]="targetBusy() || writing()"
-                />
-              </div>
+              @if (b.isOverbooking) {
+                <label class="picker-field">
+                  <span>Hora de inicio</span>
+                  <input id="move-overbooking-time" type="time" [formField]="moveOverbookingForm.time" />
+                </label>
+                <label class="picker-field">
+                  <span>Duración</span>
+                  <select id="move-overbooking-duration" [formField]="moveOverbookingForm.durationMinutes">
+                    @for (mins of overbookingDurationOptions; track mins) {
+                      <option [value]="mins">{{ mins }} min</option>
+                    }
+                  </select>
+                </label>
+              } @else {
+                <div class="picker-field">
+                  <label for="move-slot">Horario</label>
+                  <app-searchable-select
+                    inputId="move-slot"
+                    [options]="targetSlotOptions()"
+                    emptyOptionLabel="Seleccioná un horario"
+                    placeholder="Seleccioná un horario"
+                    searchPlaceholder="Buscar horario…"
+                    [value]="moveStart"
+                    (valueChange)="moveStart = $event ?? ''"
+                    [selectDisabled]="targetBusy() || writing()"
+                  />
+                </div>
+              }
             </div>
-            @if (targetBusy()) {
-              <p role="status">Buscando horarios…</p>
-            } @else if (!targetSlots().length) {
-              <p role="status">No hay horarios disponibles para esta fecha.</p>
+            @if (!b.isOverbooking) {
+              @if (targetBusy()) {
+                <p role="status">Buscando horarios…</p>
+              } @else if (!targetSlots().length) {
+                <p role="status">No hay horarios disponibles para esta fecha.</p>
+              }
             }
             <div class="change-reason">
               <label for="move-reason">Motivo de la reprogramación</label>
@@ -661,7 +712,7 @@
                 type="button"
                 id="move-confirm"
                 class="dc-button dc-button--primary primary"
-                [disabled]="!moveStart || !validReason() || writing() || !canMoveTo(clinic(moveClinic)) || conflict() || targetBusy()"
+                [disabled]="!canConfirmMove()"
                 (click)="move()"
               >
                 {{ writing() ? 'Reprogramando…' : 'Confirmar reprogramación' }}
@@ -704,34 +755,101 @@
       </section>
     }
 
-    @if ((!staff || canBook()) && editor() === 'create' && slot(); as s) {
-      <section class="manual-booking" aria-labelledby="manual-form-heading">
+    @if ((!staff || canBook()) && editor() === 'create' && (slot() || overbookingMode())) {
+      <section class="manual-booking" [class.manual-booking--overbooking]="overbookingMode()" aria-labelledby="manual-form-heading">
         <form class="manual-form" aria-labelledby="manual-form-heading" (submit)="submitCreate($event)">
           <header class="section-heading manual-form-header">
-            <h2 id="manual-form-heading">Nuevo turno</h2>
-          </header>
-          <div class="slot-summary manual-summary">
-            <div class="slot-summary-lead">
-              <span class="slot-summary-icon" aria-hidden="true">
-                <ng-icon name="lucideClock" size="18" />
-              </span>
-              <div class="slot-summary-copy">
-                <strong class="tabular-nums">
-                  {{ displayDay(civilDay(s.start, s.clinic.timezone)) }} · {{ localTime(s.start, s.clinic.timezone) }}–{{ localTime(s.end, s.clinic.timezone) }}
-                </strong>
-                <span>
-                  {{ formatClinicWithModality(s.clinic.name, s.clinic.modality) }}
-                  @if (slotSpecialty(s); as specialty) { · {{ specialty }} }
-                </span>
-                @if (s.clinic.timezone !== calendarZone) {
-                  <small>Hora de la agenda</small>
-                }
-              </div>
+            <div class="manual-form-title">
+              <h2 id="manual-form-heading">{{ overbookingMode() ? 'Nuevo sobreturno' : 'Nuevo turno' }}</h2>
+              @if (overbookingMode()) {
+                <span class="overbooking-tag">Sobreturno</span>
+              }
             </div>
-            <button type="button" class="slot-change-btn" [disabled]="writing() || loading()" (click)="scrollToCalendar()">
-              Cambiar horario
-            </button>
-          </div>
+          </header>
+          @if (overbookingMode()) {
+            <div class="overbooking-schedule-card">
+              <p class="overbooking-hint">
+                Podés asignar un sobreturno en cualquier día y horario, incluso fuera de tu franja habitual o superpuesto con otro turno.
+              </p>
+              <div class="overbooking-schedule-grid">
+                <div class="picker-field">
+                  <label for="overbooking-clinic">Consultorio</label>
+                  <app-searchable-select
+                    inputId="overbooking-clinic"
+                    [options]="overbookingClinicOptions()"
+                    [searchThreshold]="6"
+                    searchPlaceholder="Buscar consultorio…"
+                    [value]="overbookingModel().clinicId"
+                    (valueChange)="updateOverbookingClinic($event ?? '')"
+                    [selectDisabled]="writing() || !!staff"
+                  />
+                </div>
+                @if (!staff && workspace.contexts().length > 1) {
+                  <label class="picker-field">
+                    <span>Especialidad</span>
+                    <select id="overbooking-specialty" [formField]="overbookingForm.specialtyContextId">
+                      @for (context of workspace.contexts(); track context.id) {
+                        @if (context.ready) {
+                          <option [value]="'' + context.id">{{ context.specialty.name }}</option>
+                        }
+                      }
+                    </select>
+                  </label>
+                }
+                <div class="picker-field">
+                  <label for="overbooking-date">Fecha</label>
+                  <app-date-picker
+                    inputId="overbooking-date"
+                    inputLabel="Fecha del sobreturno"
+                    [value]="overbookingModel().date"
+                    (valueChange)="updateOverbookingDate($event)"
+                    [disabled]="writing()"
+                  />
+                </div>
+                <label class="picker-field">
+                  <span>Hora de inicio</span>
+                  <input id="overbooking-time" type="time" [formField]="overbookingForm.time" />
+                </label>
+                <label class="picker-field">
+                  <span>Duración</span>
+                  <select id="overbooking-duration" [formField]="overbookingForm.durationMinutes">
+                    @for (mins of overbookingDurationOptions; track mins) {
+                      <option [value]="mins">{{ mins }} min</option>
+                    }
+                  </select>
+                </label>
+              </div>
+              @if (overbookingEndPreview(); as endTime) {
+                <p class="overbooking-preview tabular-nums">
+                  Horario elegido:
+                  <strong>{{ displayDay(overbookingModel().date) }} · {{ overbookingModel().time }} – {{ endTime }}</strong>
+                </p>
+              }
+            </div>
+          } @else if (slot(); as s) {
+            <div class="slot-summary manual-summary">
+              <div class="slot-summary-lead">
+                <span class="slot-summary-icon" aria-hidden="true">
+                  <ng-icon name="lucideClock" size="18" />
+                </span>
+                <div class="slot-summary-copy">
+                  <strong class="tabular-nums">
+                    {{ displayDay(civilDay(s.start, s.clinic.timezone)) }} · {{ localTime(s.start, s.clinic.timezone) }}–{{ localTime(s.end, s.clinic.timezone) }}
+                  </strong>
+                  <span>
+                    {{ formatClinicWithModality(s.clinic.name, s.clinic.modality) }}
+                    @if (slotSpecialty(s); as specialty) { · {{ specialty }} }
+                  </span>
+                  @if (s.clinic.timezone !== calendarZone) {
+                    <small>Hora de la agenda</small>
+                  }
+                </div>
+              </div>
+              <button type="button" class="slot-change-btn" [disabled]="writing() || loading()" (click)="scrollToCalendar()">
+                Cambiar horario
+              </button>
+            </div>
+          }
             @if (editorError()) {
               <p class="notice error" role="alert">{{ editorError() }}</p>
             }
@@ -888,7 +1006,7 @@
           <footer class="manual-actions">
             <button type="button" [disabled]="writing()" (click)="cancelCreate()">Descartar</button>
             <button type="submit" id="booking-create" class="dc-button dc-button--primary primary" [disabled]="!validCreate()">
-              {{ writing() ? 'Confirmando…' : 'Confirmar turno' }}
+              {{ writing() ? 'Confirmando…' : (overbookingMode() ? 'Confirmar sobreturno' : 'Confirmar turno') }}
             </button>
           </footer>
         </form>

@@ -4,6 +4,14 @@
   --agenda-free-edge: var(--dc-brand);
   --agenda-now: var(--dc-danger);
   --agenda-blocked: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--dc-control-line) 13%, transparent) 5px 6px) var(--dc-subtle);
+  --agenda-overbooking: #c2410c;
+  --agenda-overbooking-ink: #9a3412;
+  --agenda-overbooking-soft: color-mix(in srgb, var(--agenda-overbooking) 14%, var(--dc-paper));
+}
+:host-context(.dark) {
+  --agenda-overbooking: #fb923c;
+  --agenda-overbooking-ink: #fdba74;
+  --agenda-overbooking-soft: color-mix(in srgb, var(--agenda-overbooking) 18%, var(--dc-paper));
 }
 [data-status='CONFIRMED'] { --status: var(--dc-blue); }
 [data-status='AWAITING_PATIENT'] { --status: var(--dc-caution); }

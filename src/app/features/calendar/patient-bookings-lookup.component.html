@@ -1,0 +1,373 @@
+<section class="global-patient-lookup" aria-label="Buscador de turnos por paciente">
+  <div class="lookup-bar" (focusout)="onLookupFocusOut($event)">
+    <label class="sr-only" for="agenda-patient-search">
+      Buscar turnos de un paciente por DNI, nombre o teléfono
+    </label>
+    <div class="lookup-input-wrap">
+      <ng-icon class="lookup-icon" name="lucideSearch" size="16" aria-hidden="true" />
+      <input
+        id="agenda-patient-search"
+        type="search"
+        [formField]="searchForm.query"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Buscar turnos de un paciente por DNI, nombre o teléfono…"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-controls="global-patient-results"
+        [attr.aria-expanded]="dropdownOpen()"
+        [attr.aria-activedescendant]="activeOptionId()"
+        (focus)="onSearchFocus()"
+        (keydown)="onSearchKeydown($event)"
+      />
+      @if (searchBusy()) {
+        <span class="lookup-status" role="status">Buscando…</span>
+      } @else if (searchModel().query) {
+        <button
+          type="button"
+          class="lookup-clear-btn"
+          aria-label="Limpiar búsqueda"
+          (click)="searchModel.set({ query: '' })"
+        >
+          <ng-icon name="lucideX" size="14" aria-hidden="true" />
+        </button>
+      }
+    </div>
+
+    @if (dropdownOpen()) {
+      <div
+        class="lookup-popover"
+        id="global-patient-results"
+        role="listbox"
+        aria-label="Coincidencias de pacientes en la agenda"
+      >
+        @if (searchError(); as err) {
+          <div class="lookup-empty lookup-empty--error" role="alert">
+            <span>{{ err }}</span>
+            <button type="button" class="lookup-inline-btn" (click)="retrySearch()">Reintentar</button>
+          </div>
+        } @else if (candidates().length) {
+          @for (item of candidates(); track item.bookingId; let i = $index) {
+            <button
+              type="button"
+              class="lookup-option"
+              [class.is-active]="activeIndex() === i"
+              [id]="'global-patient-option-' + i"
+              role="option"
+              [attr.aria-selected]="activeIndex() === i"
+              (mouseenter)="activeIndex.set(i)"
+              (click)="selectCandidate(item)"
+            >
+              <span class="lookup-option-head">
+                <strong>{{ item.attendeeName || item.contactName }}</strong>
+                @if (item.differentPerson) {
+                  <span class="lookup-pill">Solicitante: {{ item.contactName }}</span>
+                }
+                <span
+                  class="lookup-pill tabular-nums"
+                  [class.lookup-pill--brand]="item.upcomingCount > 0"
+                >
+                  @if (item.upcomingCount > 0) {
+                    {{ item.upcomingCount }} {{ item.upcomingCount === 1 ? 'vigente' : 'vigentes' }}
+                  } @else {
+                    Sin vigentes
+                  }
+                </span>
+              </span>
+              <span class="lookup-option-meta tabular-nums">
+                @if (item.document) {
+                  <span>DNI {{ formatDni(item.document) }}</span>
+                }
+                @if (item.contactPhone) {
+                  <span>{{ (item.contactPhone | phoneDisplay | async) || item.contactPhone }}</span>
+                }
+                <span>{{ item.totalCount }} {{ item.totalCount === 1 ? 'turno en total' : 'turnos en total' }}</span>
+              </span>
+            </button>
+          }
+        } @else if (completedQuery(); as searched) {
+          <div class="lookup-empty">
+            <span>No encontramos turnos registrados con «{{ searched }}».</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  @if (detailBusy() && !detail()) {
+    <div class="patient-panel patient-panel--loading" role="status">
+      Cargando turnos y estadísticas del paciente…
+    </div>
+  }
+
+  @if (detailError()) {
+    <div class="patient-panel-alert patient-panel-alert--error" role="alert">
+      <span>{{ detailError() }}</span>
+      @if (detail()) {
+        <button type="button" class="lookup-inline-btn" (click)="reloadDetail()">Reintentar</button>
+      }
+    </div>
+  }
+
+  @if (cancelFeedback()) {
+    <p class="patient-panel-alert patient-panel-alert--success" role="status">{{ cancelFeedback() }}</p>
+  }
+
+  @if (detail(); as data) {
+    <article class="patient-panel" aria-labelledby="patient-bookings-panel-heading">
+      <header class="patient-panel-header">
+        <div class="patient-identity">
+          <span class="patient-avatar" aria-hidden="true">
+            <ng-icon name="lucideUser" size="18" />
+          </span>
+          <div class="patient-identity-copy">
+            <h2 id="patient-bookings-panel-heading">
+              {{ data.patient.attendeeName || data.patient.contactName }}
+            </h2>
+            <p class="patient-identity-meta tabular-nums">
+              @if (data.patient.document) {
+                <span>DNI {{ formatDni(data.patient.document) }}</span>
+              }
+              @if (data.patient.contactPhone) {
+                <span>{{ (data.patient.contactPhone | phoneDisplay | async) || data.patient.contactPhone }}</span>
+              }
+              @if (data.patient.differentPerson) {
+                <span>Solicitante: {{ data.patient.contactName }}</span>
+              }
+            </p>
+          </div>
+        </div>
+        <div class="patient-panel-actions">
+          <button
+            type="button"
+            class="panel-icon-btn"
+            [disabled]="detailBusy() || cancelling()"
+            (click)="reloadDetail()"
+            title="Actualizar turnos del paciente"
+          >
+            <ng-icon name="lucideRefreshCw" size="14" aria-hidden="true" />
+            <span>Actualizar</span>
+          </button>
+          <button
+            type="button"
+            class="panel-icon-btn"
+            [disabled]="cancelling()"
+            (click)="closePanel()"
+          >
+            <ng-icon name="lucideX" size="14" aria-hidden="true" />
+            <span>Cerrar</span>
+          </button>
+        </div>
+      </header>
+
+      <dl class="patient-stats" aria-label="Estadísticas de turnos del paciente">
+        <div class="stat-card">
+          <dt>Total</dt>
+          <dd class="tabular-nums">{{ data.stats.total }}</dd>
+        </div>
+        <div class="stat-card" [class.stat-card--brand]="data.stats.upcoming > 0">
+          <dt>Vigentes</dt>
+          <dd class="tabular-nums">{{ data.stats.upcoming }}</dd>
+        </div>
+        <div class="stat-card stat-card--positive">
+          <dt>Asistidos</dt>
+          <dd class="tabular-nums">{{ data.stats.attended }}</dd>
+        </div>
+        <div class="stat-card stat-card--caution">
+          <dt>Ausencias</dt>
+          <dd class="tabular-nums">{{ data.stats.noShow }}</dd>
+        </div>
+        <div class="stat-card stat-card--danger">
+          <dt>Cancelados</dt>
+          <dd class="tabular-nums">{{ data.stats.cancelled }}</dd>
+        </div>
+        <div class="stat-card">
+          <dt>Último turno</dt>
+          <dd class="tabular-nums">{{ bookingDateLabel(data.stats.lastBookingStart) }}</dd>
+        </div>
+      </dl>
+
+      <section class="patient-bookings-section" aria-labelledby="patient-upcoming-heading">
+        <div class="patient-section-head">
+          <h3 id="patient-upcoming-heading">
+            Turnos vigentes y próximos
+            <span class="count-pill tabular-nums">{{ data.upcoming.length }}</span>
+          </h3>
+          @if (canCancel() && cancellableUpcoming().length > 0) {
+            <button
+              type="button"
+              class="select-all-btn"
+              [disabled]="cancelling() || busy()"
+              (click)="toggleSelectAll()"
+            >
+              {{
+                allCancellableSelected()
+                  ? 'Quitar selección'
+                  : 'Seleccionar todos (' + cancellableUpcoming().length + ')'
+              }}
+            </button>
+          }
+        </div>
+
+        @if (data.upcoming.length) {
+          <ul class="patient-bookings-list">
+            @for (b of data.upcoming; track b.id) {
+              @let canPick = canCancel() && b.status === 'CONFIRMED';
+              @let checked = isSelected(b.id);
+              <li class="patient-booking-row" [class.is-selected]="checked">
+                @if (canCancel()) {
+                  <label class="row-checkbox" [class.is-disabled]="!canPick">
+                    <input
+                      type="checkbox"
+                      [checked]="checked"
+                      [disabled]="!canPick || cancelling() || busy()"
+                      [attr.aria-label]="'Seleccionar turno del ' + bookingDateLabel(b.start, bookingZone(b)) + ' a las ' + bookingTimeRange(b)"
+                      (change)="toggleBooking(b)"
+                    />
+                  </label>
+                }
+                <div class="row-main">
+                  <div class="row-top">
+                    <strong class="row-when tabular-nums">
+                      <ng-icon name="lucideCalendar" size="14" aria-hidden="true" />
+                      <span>{{ bookingDateLabel(b.start, bookingZone(b)) }} · {{ bookingTimeRange(b) }}</span>
+                    </strong>
+                    <span class="status" [attr.data-status]="bookingState(b)">
+                      {{ statusLabel(bookingState(b), bookingModality(b)) }}
+                    </span>
+                    @if (b.isOverbooking) {
+                      <span class="overbooking-tag">Sobreturno</span>
+                    }
+                  </div>
+                  <div class="row-meta">
+                    <span class="row-clinic">
+                      <ng-icon
+                        [name]="bookingModality(b) === 'TELECONSULTATION' ? 'lucideVideo' : 'lucideBuilding2'"
+                        size="13"
+                        aria-hidden="true"
+                      />
+                      <span>{{ formatClinicWithModality(bookingClinicName(b), bookingModality(b)) }}</span>
+                    </span>
+                    @if (b.specialty?.name; as specName) {
+                      <span aria-hidden="true">·</span>
+                      <span>{{ specName }}</span>
+                    }
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="row-jump-btn"
+                  [disabled]="busy() || cancelling()"
+                  (click)="openInCalendar(b)"
+                >
+                  <ng-icon name="lucideExternalLink" size="14" aria-hidden="true" />
+                  <span>Ver en agenda</span>
+                </button>
+              </li>
+            }
+          </ul>
+
+          @if (canCancel() && selectedCount() > 0) {
+            <form class="batch-cancel-box" (submit)="submitBatchCancel($event)">
+              <div class="batch-cancel-head">
+                <strong>
+                  <ng-icon name="lucideTrash2" size="15" aria-hidden="true" />
+                  <span>
+                    Cancelar {{ selectedCount() }}
+                    {{ selectedCount() === 1 ? 'turno seleccionado' : 'turnos seleccionados' }}
+                  </span>
+                </strong>
+                <button
+                  type="button"
+                  class="batch-cancel-clear"
+                  [disabled]="cancelling()"
+                  (click)="clearSelection()"
+                >
+                  Cancelar selección
+                </button>
+              </div>
+
+              @if (cancelError()) {
+                <div class="patient-panel-alert patient-panel-alert--error" role="alert">
+                  <span>{{ cancelError() }}</span>
+                  <button type="button" class="lookup-inline-btn" (click)="reloadDetail()">Actualizar lista</button>
+                </div>
+              }
+
+              <label class="batch-reason-label" for="batch-cancel-reason">
+                <span>Motivo de la cancelación</span>
+                <textarea
+                  id="batch-cancel-reason"
+                  rows="2"
+                  [formField]="batchCancelForm.reason"
+                  placeholder="Indicá el motivo para el paciente (evitá incluir información clínica)…"
+                ></textarea>
+                <span class="batch-reason-help">
+                  <span>Se enviará aviso por correo a las reservas que tengan email registrado.</span>
+                  <span class="tabular-nums">{{ batchCancelModel().reason.length }} / {{ reasonLimit }}</span>
+                </span>
+              </label>
+
+              <div class="batch-cancel-actions">
+                <button
+                  type="submit"
+                  class="batch-cancel-submit"
+                  [disabled]="!canSubmitBatchCancel()"
+                >
+                  {{
+                    cancelling()
+                      ? 'Cancelando…'
+                      : 'Confirmar cancelación (' + selectedCount() + ')'
+                  }}
+                </button>
+              </div>
+            </form>
+          }
+        } @else {
+          <p class="patient-empty-copy">Este paciente no tiene turnos vigentes ni próximos.</p>
+        }
+      </section>
+
+      @if (data.recent.length) {
+        <details class="patient-recent">
+          <summary>Historial reciente ({{ data.recent.length }})</summary>
+          <ul class="patient-bookings-list patient-bookings-list--compact">
+            @for (b of data.recent; track b.id) {
+              <li class="patient-booking-row">
+                <div class="row-main">
+                  <div class="row-top">
+                    <strong class="row-when tabular-nums">
+                      {{ bookingDateLabel(b.start, bookingZone(b)) }} · {{ bookingTimeRange(b) }}
+                    </strong>
+                    <span class="status" [attr.data-status]="bookingState(b)">
+                      {{ statusLabel(bookingState(b), bookingModality(b)) }}
+                    </span>
+                    @if (b.isOverbooking) {
+                      <span class="overbooking-tag">Sobreturno</span>
+                    }
+                  </div>
+                  <div class="row-meta">
+                    <span>{{ formatClinicWithModality(bookingClinicName(b), bookingModality(b)) }}</span>
+                    @if (b.specialty?.name; as specName) {
+                      <span aria-hidden="true">·</span>
+                      <span>{{ specName }}</span>
+                    }
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="row-jump-btn"
+                  [disabled]="busy() || cancelling()"
+                  (click)="openInCalendar(b)"
+                >
+                  <ng-icon name="lucideExternalLink" size="14" aria-hidden="true" />
+                  <span>Ir</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </details>
+      }
+    </article>
+  }
+</section>

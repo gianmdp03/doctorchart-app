@@ -206,10 +206,12 @@
                   <button
                     type="button"
                     class="event"
+                    [class.is-overbooking]="!!booking.isOverbooking"
                     [class.short-event]="pixels(entry.height) < 34"
                     [class.tall-event]="pixels(entry.height) >= 52"
                     [class.shared-cancellation]="entry.sharedCancellation"
                     [attr.data-status]="bookingState(booking)"
+                    [attr.data-overbooking]="booking.isOverbooking ? 'true' : null"
                     [attr.data-booking-id]="booking.id"
                     [style.top.px]="pixels(entry.from - calendar.from)"
                     [style.height.px]="pixels(entry.height)"
@@ -220,6 +222,7 @@
                       entry.time +
                       ' · ' +
                       name +
+                      (booking.isOverbooking ? ' · Sobreturno' : '') +
                       ' · ' +
                       status +
                       bookingHint(booking, ' · ')
@@ -231,8 +234,11 @@
                       ><time>{{ entry.time }}</time
                       ><span>{{ name }}</span></span
                     >
-                    <span class="event-meta"
-                      ><ng-icon [name]="statusIcons[bookingState(booking)]" aria-hidden="true" /><span
+                    <span class="event-meta">
+                      @if (booking.isOverbooking) {
+                        <span class="overbooking-badge">Sobreturno</span>
+                      }
+                      <ng-icon [name]="statusIcons[bookingState(booking)]" aria-hidden="true" /><span
                         >{{ status }}
                         @if (booking.specialty && pixels(entry.height) >= 52) {
                           · {{ booking.specialty.name }}

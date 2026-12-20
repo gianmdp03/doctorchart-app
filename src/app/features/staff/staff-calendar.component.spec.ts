@@ -24,7 +24,7 @@ const portal = { version: '1', questions: [] };
 
 describe('Shared calendar for Secretaría', () => {
   const ownerCalls = vi.fn(() => { throw Error('Unexpected medical API'); });
-  let api: Record<'assignments' | 'bookings' | 'availability' | 'bookingForm' | 'searchBookingContacts' | 'bookingContactFromBooking' | 'create' | 'reschedule' | 'status', ReturnType<typeof vi.fn>>;
+  let api: Record<'assignments' | 'bookings' | 'availability' | 'bookingForm' | 'searchBookingContacts' | 'bookingContactFromBooking' | 'searchPatientBookings' | 'patientBookingsDetail' | 'batchCancel' | 'create' | 'reschedule' | 'status', ReturnType<typeof vi.fn>>;
 
   beforeEach(() => {
     api = {
@@ -34,6 +34,9 @@ describe('Shared calendar for Secretaría', () => {
       bookingForm: vi.fn().mockResolvedValue(portal),
       searchBookingContacts: vi.fn().mockResolvedValue({items: []}),
       bookingContactFromBooking: vi.fn().mockResolvedValue({items: []}),
+      searchPatientBookings: vi.fn().mockResolvedValue({patients: []}),
+      patientBookingsDetail: vi.fn(),
+      batchCancel: vi.fn(),
       create: vi.fn(), reschedule: vi.fn(), status: vi.fn(),
     };
     TestBed.configureTestingModule({
@@ -304,6 +307,70 @@ describe('Shared calendar for Secretaría', () => {
     fixture.detectChanges();
     expect(api.bookingContactFromBooking).toHaveBeenCalledWith(expect.objectContaining({clinicId: '1'}), '1');
     expect(component.pendingRepeatContact()?.document).toBe('28111222');
+    expect(ownerCalls).not.toHaveBeenCalled();
+  });
+
+  it('uses delegated staff endpoints for global patient lookup and hides multi-cancel checkboxes without cancel permission', async () => {
+    const candidate = {
+      bookingId: '1', contactName: 'Solicitante', contactPhone: '123', attendeeName: 'Solicitante',
+      differentPerson: false, document: '28111222', email: 'laura@example.test',
+      upcomingCount: 1, totalCount: 1, lastBookingStart: start, lastClinicName: 'Consultorio',
+    };
+    api.searchPatientBookings.mockResolvedValue({patients: [candidate]});
+    api.patientBookingsDetail.mockResolvedValue({
+      patient: candidate,
+      stats: {total: 1, upcoming: 1, attended: 0, noShow: 0, cancelled: 0, lastBookingStart: start},
+      upcoming: [booking],
+      recent: [],
+    });
+
+    const {fixture} = await open(['view']);
+    const page = fixture.nativeElement as HTMLElement;
+    const input = page.querySelector<HTMLInputElement>('#agenda-patient-search')!;
+    input.value = '28111222';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await new Promise(resolve => setTimeout(resolve, 300));
+    fixture.detectChanges();
+
+    expect(api.searchPatientBookings).toHaveBeenCalledWith(expect.objectContaining({clinicId: '1'}), '28111222', 8);
+    page.querySelector<HTMLButtonElement>('#global-patient-option-0')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(page.querySelector('.patient-panel')).not.toBeNull();
+    expect(page.querySelectorAll('.patient-booking-row input[type="checkbox"]').length).toBe(0);
+    expect(ownerCalls).not.toHaveBeenCalled();
+  });
+
+  it('hides overbooking creation in read-only mode and allows staff with create permission to create overbookings', async () => {
+    const readonlyView = await open(['view']);
+    expect((readonlyView.fixture.nativeElement as HTMLElement).querySelector('#agenda-add-overbooking')).toBeNull();
+    readonlyView.fixture.destroy();
+
+    const createdOverbooking = {
+      ...booking, id: '55', start: '2030-01-07T09:00:00Z', end: '2030-01-07T09:15:00Z', isOverbooking: true,
+    };
+    api.create.mockResolvedValue(createdOverbooking);
+    const {fixture, component} = await open(['view', 'create']);
+    const page = fixture.nativeElement as HTMLElement;
+    const addBtn = page.querySelector<HTMLButtonElement>('#agenda-add-overbooking')!;
+    expect(addBtn).not.toBeNull();
+    addBtn.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    component.overbookingModel.set({clinicId: '1', specialtyContextId: '', date: '2030-01-07', time: '09:00', durationMinutes: '15'});
+    component.contactName = 'Urgencia Secretaría';
+    component.contactPhone = '+5491155551234';
+    component.portalDraft = {document: '32111222', email: 'urg@example.test', answers: {}};
+    await component.create();
+
+    expect(api.create).toHaveBeenCalledWith(
+      expect.objectContaining({clinicId: '1'}),
+      expect.objectContaining({isOverbooking: true, durationMinutes: 15, start: '2030-01-07T09:00:00.000Z'}),
+      expect.any(String),
+    );
     expect(ownerCalls).not.toHaveBeenCalled();
   });
 });

@@ -1,7 +1,7 @@
 import { addDays, civilDate, localTime } from './bookings.models';
 import type { Booking } from './bookings.models';
 
-export type AgendaBooking = Pick<Booking, 'id' | 'start' | 'end' | 'status' | 'rescheduleResponse' | 'contactName' | 'attendeeName' | 'specialty'>;
+export type AgendaBooking = Pick<Booking, 'id' | 'start' | 'end' | 'status' | 'rescheduleResponse' | 'contactName' | 'attendeeName' | 'specialty' | 'isOverbooking'>;
 export interface AgendaSlot { start: string; end: string; }
 export interface AgendaDay<S extends AgendaSlot> {
   date: string;
@@ -129,7 +129,7 @@ export function makeTimeline<B extends AgendaBooking, S extends AgendaSlot>(
   const from = fullDay ? 0 : Math.max(0, starts.length ? Math.min(...starts) : 9 * 60);
   const to = fullDay ? DAY_MINUTES : Math.min(DAY_MINUTES, ends.length ? Math.max(...ends) : 12 * 60);
   for (const day of days) {
-    day.entries.sort((a, b) => a.from - b.from || Number(!!b.booking) - Number(!!a.booking));
+    day.entries.sort((a, b) => a.from - b.from || Number(!!b.booking) - Number(!!a.booking) || Number(!!a.booking?.isOverbooking) - Number(!!b.booking?.isOverbooking));
     placeEntries(day.entries, to);
   }
   const ticks: number[] = [];

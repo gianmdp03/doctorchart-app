@@ -84,11 +84,13 @@ import {
   addDays,
   civilDate,
   localTime,
+  localDateTimeToUtcIso,
   displayDay,
   slotOffsetLabel,
 } from './bookings.models';
 import { CalendarClinic, StaffAgenda } from '../staff/staff-agenda';
 import { AgendaComponent, type AgendaView } from './agenda.component';
+import { PatientBookingsLookupComponent } from './patient-bookings-lookup.component';
 import type { AgendaDay } from './agenda-timeline';
 import { staffError } from '../staff/staff.service';
 import { TurnosNavService } from '../scheduling/turnos-nav.service';
@@ -119,6 +121,7 @@ export interface ActiveFilterChip {
   selector: 'app-calendar-page',
   imports: [
     AgendaComponent,
+    PatientBookingsLookupComponent,
     AsyncPipe,
     PhoneDisplayPipe,
     FormField,
@@ -197,6 +200,18 @@ export class CalendarPageComponent {
         label: formatClinicWithModality(c.name, c.modality),
       })),
   );
+  readonly overbookingClinicOptions = computed<readonly SearchableSelectOption[]>(() =>
+    this.clinics()
+      .filter(c => c.status === 'ACTIVE' && this.canBook(c))
+      .map(c => ({
+        value: c.id,
+        label: formatClinicWithModality(c.name, c.modality),
+      })),
+  );
+  readonly canCreateOverbooking = computed(() =>
+    this.clinics().some(c => c.status === 'ACTIVE' && this.canBook(c)),
+  );
+  readonly overbookingDurationOptions = ['10', '15', '20', '30', '45', '60', '90', '120'] as const;
   readonly targetSlotOptions = computed<readonly SearchableSelectOption[]>(() =>
     this.targetSlots().map(s => {
       const offset = slotOffsetLabel(s.start, s.clinic.timezone);
@@ -341,6 +356,44 @@ export class CalendarPageComponent {
     void this.openBooking(booking);
   }
 
+  patientLookupContextKey(): string {
+    return this.staff ? `${this.staff.doctorId()}::${this.staff.selectedKey()}` : (this.owner ?? '');
+  }
+
+  async jumpToPatientBooking(booking: Booking): Promise<void> {
+    if (this.writing()) return;
+    if (this.staff) {
+      const active = this.staff.assignment();
+      if (active && booking.clinicId !== active.clinicId) {
+        const match = this.staff.doctorAssignments().find(a => a.clinicId === booking.clinicId);
+        if (match) {
+          this.staff.select(this.staff.key(match));
+        }
+      }
+    } else {
+      if (this.clinicId && this.clinicId !== booking.clinicId) this.clinicId = '';
+      if (this.modalityFilter && this.modalityFilter !== this.bookingModality(booking)) this.modalityFilter = '';
+      if (this.contextFilter && this.contextFilter !== booking.specialtyContextId) this.contextFilter = '';
+      if (this.statusFilter && this.statusFilter !== bookingState(booking)) this.statusFilter = '';
+    }
+    const day = civilDate(booking.start, this.calendarZone);
+    this.date = this.startOfWeek(day);
+    this.selectedDay.set(day);
+    this.persistViewState();
+    await this.load();
+    await this.openBooking(booking);
+  }
+
+  onBatchCancelled(count: number): void {
+    this.close();
+    this.feedback.set(
+      count === 1
+        ? 'Se canceló 1 turno. La disponibilidad se actualizó.'
+        : `Se cancelaron ${count} turnos. La disponibilidad se actualizó.`,
+    );
+    void this.load();
+  }
+
   private async loadLinkedGoogleEmail(owner: string): Promise<void> {
     if (this.staff || !this.googleMeet) return;
     try {
@@ -440,6 +493,28 @@ export class CalendarPageComponent {
   readonly publicDetails = signal<PublicBookingDetails | null>(null);
   readonly events = signal<BookingEvent[]>([]);
   readonly editor = signal<'create' | 'detail' | 'move' | 'cancel' | null>(null);
+  readonly overbookingMode = signal(false);
+  readonly overbookingModel = signal({
+    clinicId: '',
+    specialtyContextId: '',
+    date: this.dateToday(),
+    time: '09:00',
+    durationMinutes: '30',
+  });
+  readonly overbookingForm = form(this.overbookingModel, p => {
+    required(p.clinicId);
+    required(p.date);
+    required(p.time);
+    required(p.durationMinutes);
+  });
+  readonly moveOverbookingModel = signal({
+    time: '09:00',
+    durationMinutes: '30',
+  });
+  readonly moveOverbookingForm = form(this.moveOverbookingModel, p => {
+    required(p.time);
+    required(p.durationMinutes);
+  });
   readonly reasonLimit = 500;
   changeReason = '';
   readonly targetSlots = signal<Slot[]>([]);
@@ -1194,6 +1269,7 @@ export class CalendarPageComponent {
     this.editorEpoch++;
     this.targetEpoch++;
     this.editor.set(null);
+    this.overbookingMode.set(false);
     this.selected.set(null);
     this.slot.set(null);
     this.events.set([]);
@@ -1583,15 +1659,93 @@ export class CalendarPageComponent {
     const current = this.slot();
     return this.editor() === 'create' && current?.clinic.id === slot.clinic.id && current.start === slot.start;
   }
-  openSlot(slot: Slot) {
-    if (this.writing() || !this.canBook(slot.clinic)) return;
-    const opening = this.editor() !== 'create';
-    if (opening) this.close();
-    else if (!this.isSelectedSlot(slot) || this.conflict()) {
+  startOverbooking() {
+    if (this.writing() || !this.canCreateOverbooking()) return;
+    const activeClinics = this.clinics().filter(c => c.status === 'ACTIVE' && this.canBook(c));
+    const preferredClinic =
+      (this.clinicId ? activeClinics.find(c => c.id === this.clinicId) : undefined) ??
+      (this.staff ? activeClinics.find(c => c.id === this.staff!.assignment()?.clinicId) : undefined) ??
+      activeClinics[0];
+    if (!preferredClinic) return;
+    const opening = this.editor() !== 'create' || !this.overbookingMode();
+    if (this.editor() !== 'create') {
+      this.close();
+    } else {
       this.conflict.set(false);
       this.editorError.set('');
       this.receipt = null;
     }
+    const defaultContext = this.defaultOverbookingContext(preferredClinic);
+    this.overbookingModel.set({
+      clinicId: preferredClinic.id,
+      specialtyContextId: defaultContext,
+      date: this.selectedDay() || this.dateToday(),
+      time: '09:00',
+      durationMinutes: '30',
+    });
+    this.slot.set(null);
+    this.overbookingMode.set(true);
+    this.editor.set('create');
+    if (opening) {
+      const pending = this.pendingRepeatContact();
+      if (pending) {
+        this.pendingRepeatContact.set(null);
+        this.applyContactSuggestion(pending);
+      }
+      void this.loadBookingForm();
+    }
+    this.focusAfterRender(this.contactInput);
+  }
+  private defaultOverbookingContext(clinic: CalendarClinic): string {
+    if (this.staff) return '';
+    const full = clinic as Clinic;
+    const readyContexts = this.workspace.contexts().filter(c => c.ready);
+    const assigned = full.specialtyContextIds?.find(id => readyContexts.some(c => String(c.id) === id));
+    if (assigned) return assigned;
+    if (this.contextFilter && readyContexts.some(c => String(c.id) === this.contextFilter)) {
+      return this.contextFilter;
+    }
+    return readyContexts[0] ? String(readyContexts[0].id) : '';
+  }
+  updateOverbookingClinic(clinicId: string) {
+    const clinic = this.clinic(clinicId);
+    const defaultContext = clinic ? this.defaultOverbookingContext(clinic) : '';
+    this.overbookingModel.update(m => ({
+      ...m,
+      clinicId,
+      specialtyContextId: defaultContext || m.specialtyContextId,
+    }));
+    this.receipt = null;
+  }
+  updateOverbookingDate(date: string) {
+    this.overbookingModel.update(m => ({ ...m, date }));
+    this.receipt = null;
+  }
+  overbookingStartIso(): string | null {
+    const m = this.overbookingModel();
+    const clinic = this.clinic(m.clinicId);
+    if (!clinic || !this.validDate(m.date)) return null;
+    return localDateTimeToUtcIso(m.date, m.time, clinic.timezone);
+  }
+  overbookingEndPreview(): string {
+    const startIso = this.overbookingStartIso();
+    const m = this.overbookingModel();
+    const clinic = this.clinic(m.clinicId);
+    const duration = Number(m.durationMinutes);
+    if (!startIso || !clinic || !Number.isFinite(duration) || duration < 5) return '';
+    const endIso = new Date(Date.parse(startIso) + duration * 60_000).toISOString();
+    return localTime(endIso, clinic.timezone);
+  }
+  openSlot(slot: Slot) {
+    if (this.writing() || !this.canBook(slot.clinic)) return;
+    const opening = this.editor() !== 'create';
+    if (opening) this.close();
+    else if (!this.isSelectedSlot(slot) || this.conflict() || this.overbookingMode()) {
+      this.conflict.set(false);
+      this.editorError.set('');
+      this.receipt = null;
+    }
+    this.overbookingMode.set(false);
     this.slot.set(slot);
     this.editor.set('create');
     if (opening) {
@@ -1674,19 +1828,32 @@ export class CalendarPageComponent {
   }
   validCreate() {
     const form = this.bookingForm();
-    return (
+    const baseValid =
       !this.writing() &&
-      this.canBook(this.slot()?.clinic) &&
       !this.conflict() &&
-      !!this.slot() &&
       !!form &&
       !this.createForm().invalid() &&
       !!this.contactPhone &&
       isBookingPortalValid(form, this.portalDraft) &&
       this.contactName.trim().length > 0 &&
       this.contactName.trim().length <= 160 &&
-      (!this.differentPerson || (this.attendeeName.trim().length > 0 && this.attendeeName.trim().length <= 160))
-    );
+      (!this.differentPerson || (this.attendeeName.trim().length > 0 && this.attendeeName.trim().length <= 160));
+    if (!baseValid) return false;
+    if (this.overbookingMode()) {
+      const m = this.overbookingModel();
+      const clinic = this.clinic(m.clinicId);
+      const duration = Number(m.durationMinutes);
+      return (
+        !!clinic &&
+        clinic.status === 'ACTIVE' &&
+        this.canBook(clinic) &&
+        !!this.overbookingStartIso() &&
+        Number.isInteger(duration) &&
+        duration >= 5 &&
+        duration <= 480
+      );
+    }
+    return this.canBook(this.slot()?.clinic) && !!this.slot();
   }
   submitCreate(event: Event) {
     event.preventDefault();
@@ -1695,18 +1862,48 @@ export class CalendarPageComponent {
     void this.create();
   }
   async create() {
-    const slot = this.slot(),
-      form = this.bookingForm();
-    if (!slot || !form || !this.validCreate()) return;
-    const body = {
-      clinicId: slot.clinic.id,
-      start: slot.start,
-      specialtyContextId: slot.specialtyContextId,
-      contactName: this.contactName.trim(),
-      contactPhone: this.contactPhone ?? '',
-      attendeeName: this.differentPerson ? this.attendeeName.trim() : this.contactName.trim(),
-      portal: bookingPortalIntake(form, this.portalDraft),
+    const form = this.bookingForm();
+    if (!form || !this.validCreate()) return;
+    const isOver = this.overbookingMode();
+    let body: {
+      clinicId: string;
+      start: string;
+      specialtyContextId?: string;
+      contactName: string;
+      contactPhone: string;
+      attendeeName: string;
+      isOverbooking?: boolean;
+      durationMinutes?: number;
+      portal: ReturnType<typeof bookingPortalIntake>;
     };
+    if (isOver) {
+      const m = this.overbookingModel();
+      const startIso = this.overbookingStartIso();
+      if (!startIso) return;
+      body = {
+        clinicId: m.clinicId,
+        start: startIso,
+        specialtyContextId: m.specialtyContextId || undefined,
+        contactName: this.contactName.trim(),
+        contactPhone: this.contactPhone ?? '',
+        attendeeName: this.differentPerson ? this.attendeeName.trim() : this.contactName.trim(),
+        isOverbooking: true,
+        durationMinutes: Number(m.durationMinutes),
+        portal: bookingPortalIntake(form, this.portalDraft),
+      };
+    } else {
+      const slot = this.slot();
+      if (!slot) return;
+      body = {
+        clinicId: slot.clinic.id,
+        start: slot.start,
+        specialtyContextId: slot.specialtyContextId,
+        contactName: this.contactName.trim(),
+        contactPhone: this.contactPhone ?? '',
+        attendeeName: this.differentPerson ? this.attendeeName.trim() : this.contactName.trim(),
+        portal: bookingPortalIntake(form, this.portalDraft),
+      };
+    }
     const staff = this.staff,
       assignment = staff?.assignment();
     if (staff) {
@@ -1774,11 +1971,46 @@ export class CalendarPageComponent {
       original?.status === 'ACTIVE' && this.canMoveTo(original)
         ? original.id
         : this.clinics().find(c => c.status === 'ACTIVE' && this.canMoveTo(c))?.id ?? '';
-    this.moveDate = civilDate(booking.start, this.clinic(this.moveClinic)?.timezone ?? 'UTC');
+    const moveZone = this.clinic(this.moveClinic)?.timezone ?? 'UTC';
+    this.moveDate = civilDate(booking.start, moveZone);
     this.moveStart = '';
+    if (booking.isOverbooking) {
+      const mins = Math.max(5, Math.min(480, Math.round((Date.parse(booking.end) - Date.parse(booking.start)) / 60_000) || 30));
+      this.moveOverbookingModel.set({
+        time: localTime(booking.start, moveZone),
+        durationMinutes: String(mins),
+      });
+      this.targetSlots.set([]);
+      return;
+    }
     await this.loadTargets();
   }
+  canConfirmMove(): boolean {
+    const booking = this.selected();
+    if (!booking || !this.validReason() || this.writing() || !this.canMoveTo(this.clinic(this.moveClinic)) || this.conflict()) {
+      return false;
+    }
+    if (booking.isOverbooking) {
+      const clinic = this.clinic(this.moveClinic);
+      const m = this.moveOverbookingModel();
+      const duration = Number(m.durationMinutes);
+      return (
+        !!clinic &&
+        this.validDate(this.moveDate) &&
+        !!localDateTimeToUtcIso(this.moveDate, m.time, clinic.timezone) &&
+        Number.isInteger(duration) &&
+        duration >= 5 &&
+        duration <= 480
+      );
+    }
+    return !!this.moveStart && !this.targetBusy() && this.targetSlots().some(s => s.start === this.moveStart && s.clinic.id === this.moveClinic);
+  }
   async loadTargets() {
+    if (this.selected()?.isOverbooking) {
+      this.targetSlots.set([]);
+      this.targetBusy.set(false);
+      return;
+    }
     const epoch = ++this.targetEpoch,
       e = this.editorEpoch,
       owner = this.owner,
@@ -1817,25 +2049,41 @@ export class CalendarPageComponent {
   }
   async move() {
     const booking = this.selected();
-    if (
-      !booking ||
-      !this.validReason() ||
-      !this.canMoveTo(this.clinic(this.moveClinic)) ||
-      !this.targetSlots().some(s => s.start === this.moveStart && s.clinic.id === this.moveClinic)
-    )
-      return;
+    if (!booking || !this.canConfirmMove()) return;
+    let start = this.moveStart;
+    let durationMinutes: number | undefined;
+    if (booking.isOverbooking) {
+      const clinic = this.clinic(this.moveClinic);
+      if (!clinic) return;
+      const m = this.moveOverbookingModel();
+      const computed = localDateTimeToUtcIso(this.moveDate, m.time, clinic.timezone);
+      if (!computed) return;
+      start = computed;
+      durationMinutes = Number(m.durationMinutes);
+    }
     const body = {
       expectedVersion: booking.version,
       clinicId: this.moveClinic,
-      start: this.moveStart,
+      start,
       reason: this.changeReason.trim(),
+      ...(durationMinutes !== undefined ? { durationMinutes } : {}),
     };
     const staff = this.staff,
       assignment = staff?.assignment();
     if (staff) {
       if (assignment)
         await this.write('move', { id: booking.id, ...body }, async key =>
-          staff.booking(await staff.api.reschedule(assignment, booking, body.clinicId, body.start, key, body.reason)),
+          staff.booking(
+            await staff.api.reschedule(
+              assignment,
+              booking,
+              body.clinicId,
+              body.start,
+              key,
+              body.reason,
+              ...(durationMinutes !== undefined ? [durationMinutes] : []),
+            ),
+          ),
         );
     } else
       await this.write('move', { id: booking.id, ...body }, key =>

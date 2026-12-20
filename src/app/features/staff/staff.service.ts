@@ -2,7 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import type { Booking, BookingContactSuggestion, BookingCreate, BookingStatus } from '../calendar/bookings.models';
+import type { BatchCancelItem, Booking, BookingContactSuggestion, BookingCreate, BookingStatus, PatientBookingCandidate, PatientBookingStats } from '../calendar/bookings.models';
 import type { PublicBookingForm } from '../appointments/appointments.models';
 import type { AppointmentModality } from '../clinics/clinics.models';
 import type { StaffPermission } from './staff-permissions';
@@ -281,6 +281,39 @@ export class StaffService {
     );
   }
 
+  searchPatientBookings(a: Assignment, q: string, limit = 8) {
+    return firstValueFrom(
+      this.http.get<{ patients: PatientBookingCandidate[] }>(
+        `${this.base}/owners/${encodeURIComponent(a.ownerId)}/clinics/${a.clinicId}/patient-bookings`,
+        { ...this.options(), params: new HttpParams().set('q', q).set('limit', limit) },
+      ),
+    );
+  }
+
+  patientBookingsDetail(a: Assignment, bookingId: string) {
+    return firstValueFrom(
+      this.http.get<{
+        patient: PatientBookingCandidate;
+        stats: PatientBookingStats;
+        upcoming: AdministrativeBooking[];
+        recent: AdministrativeBooking[];
+      }>(
+        `${this.base}/owners/${encodeURIComponent(a.ownerId)}/clinics/${a.clinicId}/patient-bookings`,
+        { ...this.options(), params: new HttpParams().set('bookingId', bookingId) },
+      ),
+    );
+  }
+
+  batchCancel(a: Assignment, items: BatchCancelItem[], reason: string, key: string) {
+    return firstValueFrom(
+      this.http.post<{ cancelled: AdministrativeBooking[]; count: number }>(
+        `${this.base}/owners/${encodeURIComponent(a.ownerId)}/bookings/batch-cancel`,
+        { items, reason },
+        this.options(true, key),
+      ),
+    );
+  }
+
   create(a: Assignment, body: BookingCreate, key: string) {
     return firstValueFrom(
       this.http.post<AdministrativeBooking>(
@@ -301,11 +334,13 @@ export class StaffService {
     );
   }
 
-  reschedule(a: Assignment, b: AdministrativeBooking, clinicId: string, start: string, key: string, reason?: string) {
+  reschedule(a: Assignment, b: AdministrativeBooking, clinicId: string, start: string, key: string, reason?: string, durationMinutes?: number) {
     return firstValueFrom(
       this.http.post<AdministrativeBooking>(
         `${this.base}/owners/${encodeURIComponent(a.ownerId)}/bookings/${b.id}/reschedule`,
-        { expectedVersion: b.version, clinicId, start, reason },
+        durationMinutes !== undefined
+          ? { expectedVersion: b.version, clinicId, start, reason, durationMinutes }
+          : { expectedVersion: b.version, clinicId, start, reason },
         this.options(true, key),
       ),
     );

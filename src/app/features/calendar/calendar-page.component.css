@@ -226,6 +226,90 @@
   padding-inline: 14px;
 }
 
+.overbooking-cta {
+  border-color: color-mix(in srgb, var(--agenda-overbooking) 45%, var(--dc-line));
+  background: var(--agenda-overbooking-soft);
+  color: var(--agenda-overbooking-ink);
+}
+
+.overbooking-cta:hover:not(:disabled) {
+  border-color: var(--agenda-overbooking);
+  background: color-mix(in srgb, var(--agenda-overbooking) 22%, var(--dc-paper));
+  color: var(--agenda-overbooking-ink);
+}
+
+.overbooking-tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: var(--dc-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--agenda-overbooking) 45%, transparent);
+  background: var(--agenda-overbooking-soft);
+  color: var(--agenda-overbooking-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.booking-badges,
+.detail-summary-badges,
+.manual-form-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.booking .booking-badges {
+  grid-column: 2;
+}
+
+.booking.is-overbooking {
+  border-inline-start: 3px solid var(--agenda-overbooking);
+  padding-inline-start: 8px;
+  background: color-mix(in srgb, var(--agenda-overbooking) 7%, transparent);
+}
+
+.color-guide .overbooking-key {
+  background: var(--agenda-overbooking-soft);
+  border: 2px solid var(--agenda-overbooking);
+}
+
+.manual-booking--overbooking {
+  border-color: color-mix(in srgb, var(--agenda-overbooking) 45%, var(--dc-line));
+}
+
+.overbooking-schedule-card {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0 22px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--agenda-overbooking) 38%, var(--dc-line));
+  border-radius: 12px;
+  background: var(--agenda-overbooking-soft);
+}
+
+.overbooking-hint {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--dc-text-secondary);
+}
+
+.overbooking-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 12px 14px;
+  align-items: end;
+}
+
+.overbooking-preview {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--agenda-overbooking-ink);
+}
+
 .active-filters-bar {
   display: flex;
   flex-wrap: wrap;

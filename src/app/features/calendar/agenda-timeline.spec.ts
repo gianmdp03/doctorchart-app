@@ -87,4 +87,20 @@ describe('shared agenda timeline', () => {
     expect(timeline.ticks[0]).toBe(0);
     expect(timeline.to).toBe(1440);
   });
+
+  it('places an overlapping overbooking cleanly side-by-side with a regular booking in separate lanes', () => {
+    const regular: AdministrativeBooking = { ...booking, id: '10', status: 'CONFIRMED', ...period('09:00', '09:30') };
+    const over: AdministrativeBooking = { ...booking, id: '11', status: 'CONFIRMED', isOverbooking: true, ...period('09:00', '09:20') };
+    const timeline = makeTimeline(date, 1, [], [over, regular], zone, false);
+    const entries = timeline.days[0].entries;
+    expect(entries).toHaveLength(2);
+    expect(entries[0].booking?.id).toBe('10');
+    expect(entries[1].booking?.id).toBe('11');
+    expect(entries[0].lane).toBe(0);
+    expect(entries[1].lane).toBe(1);
+    expect(entries[0].laneCount).toBe(2);
+    expect(entries[1].laneCount).toBe(2);
+    expect(entries[0].sharedCancellation).toBe(false);
+    expect(entries[1].sharedCancellation).toBe(false);
+  });
 });

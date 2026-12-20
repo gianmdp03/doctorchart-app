@@ -1,0 +1,694 @@
+:host {
+  display: block;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+.global-patient-lookup {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lookup-bar {
+  position: relative;
+  min-width: 0;
+}
+
+.lookup-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.lookup-icon {
+  position: absolute;
+  inset-inline-start: 13px;
+  color: var(--dc-text-secondary);
+  pointer-events: none;
+}
+
+.lookup-input-wrap input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--dc-control-height, 44px);
+  padding: 9px 40px 9px 38px;
+  border: 1px solid var(--dc-control-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition: border-color var(--dc-motion) var(--dc-ease), box-shadow var(--dc-motion) var(--dc-ease);
+}
+
+.lookup-input-wrap input:focus-visible {
+  outline: none;
+  border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-brand-soft);
+}
+
+.lookup-status {
+  position: absolute;
+  inset-inline-end: 12px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--dc-text-secondary);
+  pointer-events: none;
+}
+
+.lookup-clear-btn {
+  position: absolute;
+  inset-inline-end: 6px;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dc-text-secondary);
+  cursor: pointer;
+}
+
+.lookup-clear-btn:hover {
+  background: var(--dc-subtle);
+  color: var(--dc-text);
+}
+
+.lookup-popover {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 0;
+  top: calc(100% + 6px);
+  display: grid;
+  gap: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--dc-control-line);
+  border-radius: var(--dc-radius-card);
+  background: var(--dc-paper);
+  box-shadow: var(--dc-shadow-md, 0 10px 28px rgba(0, 0, 0, 0.12));
+}
+
+.lookup-option {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-control);
+  background: transparent;
+  color: var(--dc-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lookup-option:hover,
+.lookup-option.is-active {
+  background: var(--dc-brand-soft);
+  border-color: color-mix(in srgb, var(--dc-brand) 36%, var(--dc-line));
+}
+
+.lookup-option-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.lookup-option-head strong {
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--dc-text);
+  overflow-wrap: anywhere;
+}
+
+.lookup-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--dc-radius-pill);
+  border: 1px solid var(--dc-line);
+  background: var(--dc-subtle);
+  color: var(--dc-text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.lookup-pill--brand {
+  border-color: color-mix(in srgb, var(--dc-brand) 36%, var(--dc-line));
+  background: var(--dc-brand-soft);
+  color: var(--dc-brand-ink);
+}
+
+.lookup-option-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 0.78rem;
+  color: var(--dc-text-secondary);
+}
+
+.lookup-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+  color: var(--dc-text-secondary);
+}
+
+.lookup-empty--error {
+  color: var(--dc-danger);
+}
+
+.lookup-inline-btn {
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--dc-control-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.patient-panel {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--dc-brand) 28%, var(--dc-line));
+  border-radius: var(--dc-radius-card);
+  background: var(--dc-paper);
+  min-width: 0;
+}
+
+.patient-panel--loading {
+  color: var(--dc-text-secondary);
+  font-size: 0.875rem;
+}
+
+.patient-panel-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--dc-radius-control);
+  font-size: 0.84rem;
+}
+
+.patient-panel-alert--error {
+  border: 1px solid color-mix(in srgb, var(--dc-danger) 42%, var(--dc-line));
+  background: var(--dc-danger-soft);
+  color: var(--dc-danger);
+}
+
+.patient-panel-alert--success {
+  border: 1px solid color-mix(in srgb, var(--dc-positive) 40%, var(--dc-line));
+  background: var(--dc-positive-soft);
+  color: var(--dc-positive);
+}
+
+.patient-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.patient-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.patient-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--dc-brand-soft);
+  color: var(--dc-brand-ink);
+}
+
+.patient-identity-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.patient-identity-copy h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--dc-text);
+  overflow-wrap: anywhere;
+}
+
+.patient-identity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--dc-text-secondary);
+}
+
+.patient-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.panel-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-subtle);
+  color: var(--dc-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panel-icon-btn:hover:not(:disabled) {
+  border-color: var(--dc-brand);
+  color: var(--dc-brand-ink);
+}
+
+.patient-stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.stat-card {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-subtle);
+  min-width: 0;
+}
+
+.stat-card dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--dc-text-secondary);
+}
+
+.stat-card dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--dc-text);
+}
+
+.stat-card--brand {
+  border-color: color-mix(in srgb, var(--dc-brand) 36%, var(--dc-line));
+  background: var(--dc-brand-soft);
+}
+
+.stat-card--brand dd {
+  color: var(--dc-brand-ink);
+}
+
+.stat-card--positive dd {
+  color: var(--dc-positive);
+}
+
+.stat-card--caution dd {
+  color: var(--dc-caution);
+}
+
+.stat-card--danger dd {
+  color: var(--dc-danger);
+}
+
+.patient-bookings-section {
+  display: grid;
+  gap: 10px;
+}
+
+.patient-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.patient-section-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--dc-text);
+}
+
+.count-pill {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 6px;
+  border-radius: var(--dc-radius-pill);
+  background: var(--dc-raised, var(--dc-subtle));
+  color: var(--dc-text-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.select-all-btn {
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid var(--dc-control-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.select-all-btn:hover:not(:disabled) {
+  border-color: var(--dc-brand);
+  color: var(--dc-brand-ink);
+}
+
+.patient-bookings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.patient-booking-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-subtle);
+}
+
+.patient-booking-row.is-selected {
+  border-color: color-mix(in srgb, var(--dc-danger) 48%, var(--dc-line));
+  background: color-mix(in srgb, var(--dc-danger-soft) 55%, var(--dc-paper));
+}
+
+.row-checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.row-checkbox.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.row-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--dc-danger);
+  cursor: inherit;
+}
+
+.row-main {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.row-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--dc-text);
+}
+
+.row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 0.78rem;
+  color: var(--dc-text-secondary);
+}
+
+.row-clinic {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: var(--dc-radius-pill);
+  background: color-mix(in srgb, var(--status) 14%, var(--dc-paper));
+  color: var(--status);
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.overbooking-tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: var(--dc-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--agenda-overbooking) 42%, transparent);
+  background: var(--agenda-overbooking-soft);
+  color: var(--agenda-overbooking-ink);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.row-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--dc-control-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.row-jump-btn:hover:not(:disabled) {
+  border-color: var(--dc-brand);
+  color: var(--dc-brand-ink);
+}
+
+.batch-cancel-box {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--dc-danger) 42%, var(--dc-line));
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-danger-soft);
+}
+
+.batch-cancel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.batch-cancel-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.875rem;
+  color: var(--dc-danger);
+}
+
+.batch-cancel-clear {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--dc-control-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.batch-reason-label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--dc-text);
+}
+
+.batch-reason-label textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 1px solid var(--dc-control-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.batch-reason-label textarea:focus-visible {
+  outline: 2px solid var(--dc-danger);
+  outline-offset: 2px;
+}
+
+.batch-reason-help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--dc-text-secondary);
+}
+
+.batch-cancel-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.batch-cancel-submit {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--dc-danger);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-danger);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.batch-cancel-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.patient-empty-copy {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--dc-line);
+  border-radius: var(--dc-radius-control);
+  font-size: 0.84rem;
+  color: var(--dc-text-secondary);
+}
+
+.patient-recent {
+  padding-top: 10px;
+  border-top: 1px solid var(--dc-line);
+}
+
+.patient-recent summary {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--dc-text-secondary);
+  cursor: pointer;
+}
+
+.patient-bookings-list--compact {
+  margin-top: 8px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 960px) {
+  .patient-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .lookup-input-wrap input,
+  .batch-reason-label textarea {
+    font-size: 1rem;
+  }
+
+  .patient-panel {
+    padding: 14px;
+  }
+
+  .patient-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel-icon-btn,
+  .select-all-btn,
+  .row-jump-btn,
+  .batch-cancel-submit {
+    min-height: 44px;
+  }
+
+  .row-jump-btn,
+  .batch-cancel-submit {
+    width: 100%;
+    justify-content: center;
+  }
+}
