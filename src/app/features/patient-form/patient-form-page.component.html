@@ -212,48 +212,6 @@
                 {{ staffMode ? 'Ver paciente existente' : 'Ver ficha existente' }}
               </button>
             }
-          } @else {
-            @if (prefillCandidates(); as candidates) {
-              @if (candidates.length > 0) {
-                <div class="dni-prefill-box" role="region" aria-label="Datos encontrados para este DNI">
-                  <p class="dni-prefill-title">
-                    @if (candidates.length === 1) {
-                      {{ candidates[0].source === 'PATIENT' ? 'Encontramos datos de este DNI en otra especialidad:' : 'Encontramos datos de un turno previo con este DNI:' }}
-                    } @else {
-                      Encontramos {{ candidates.length }} turnos previos asociados a este DNI. Elegí cuál usar:
-                    }
-                  </p>
-                  <div class="dni-prefill-list">
-                    @for (item of candidates; track item.attendeeName + item.source; let i = $index) {
-                      <div class="dni-prefill-item">
-                        <div class="dni-prefill-copy">
-                          <div class="dni-prefill-head">
-                            <strong>{{ item.attendeeName || item.contactName }}</strong>
-                            @if (item.differentPerson) {
-                              <span class="dni-prefill-badge">Solicitante: {{ item.contactName }}</span>
-                            }
-                          </div>
-                          @if (prefillPreviewFacts(item); as facts) {
-                            <span class="dni-prefill-facts">{{ facts }}</span>
-                          }
-                        </div>
-                        <button
-                          type="button"
-                          class="btn-prefill-apply"
-                          [id]="'apply-dni-prefill-' + i"
-                          (click)="applyBookingPrefill(item)"
-                        >
-                          Autocompletar datos
-                        </button>
-                      </div>
-                    }
-                  </div>
-                </div>
-              }
-            }
-            @if (appliedPrefillSummary(); as summary) {
-              <p class="dni-prefill-applied" role="status">{{ summary }}</p>
-            }
           }
         </ng-template>
         @if (isEditMode()) {
