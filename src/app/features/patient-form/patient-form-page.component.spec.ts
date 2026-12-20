@@ -294,7 +294,7 @@ describe('PatientFormPageComponent dedicated page', () => {
     expect(fixture.nativeElement.textContent).toContain('menor a 37 semanas');
   });
 
-  it('offers booking prefill suggestions on DNI blur and fills matching fields on click', async () => {
+  it('does not show a duplicate prefill card below DNI field and lets user pick among multiple matches in the top bar', async () => {
     workspace.definition!.patientForm.categories[0].fields.push(
       { key: 'sys_dni', label: 'DNI', type: 'TEXT', required: true },
       { key: 'sys_phone', label: 'Teléfono', type: 'TEXT', required: false },
@@ -316,6 +316,15 @@ describe('PatientFormPageComponent dedicated page', () => {
             answers: { q1: 'Argentina' },
             questionLabels: { q1: 'Nacionalidad' },
           },
+          {
+            source: 'BOOKING' as const,
+            attendeeName: 'María Gómez',
+            contactName: 'María Gómez',
+            differentPerson: false,
+            document: '34123456',
+            phone: '+5491155552222',
+            email: 'maria@example.test',
+          },
         ],
       }),
     );
@@ -326,14 +335,16 @@ describe('PatientFormPageComponent dedicated page', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const input = fixture.nativeElement.querySelector('#field-sys_dni') as HTMLInputElement;
-    input.value = '34123456';
-    input.dispatchEvent(new Event('input'));
-    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    const dniInput = fixture.nativeElement.querySelector('#field-sys_dni') as HTMLInputElement;
+    dniInput.value = '34123456';
+    dniInput.dispatchEvent(new Event('input'));
+    dniInput.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const applyBtn = fixture.nativeElement.querySelector('#apply-dni-prefill-0') as HTMLButtonElement;
+    expect(fixture.nativeElement.querySelector('#apply-dni-prefill-0')).toBeNull();
+
+    const applyBtn = fixture.nativeElement.querySelector('#quick-apply-dni-prefill-0') as HTMLButtonElement;
     expect(applyBtn).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Lucas Gómez');
     expect(fixture.nativeElement.textContent).toContain('Solicitante: María Gómez');
