@@ -100,6 +100,98 @@
       </div>
     } @else if (definition(); as form) {
       <div class="form-card">
+        @if (!isEditMode() && dniFieldKey()) {
+          <section class="dni-quick-lookup" aria-labelledby="dni-quick-lookup-title">
+            <div class="dni-quick-lookup-head">
+              <h2 class="dni-quick-lookup-title" id="dni-quick-lookup-title">
+                ¿El paciente ya sacó turno?
+              </h2>
+              <p class="dni-quick-lookup-subtitle">
+                Buscalo por DNI para traer sus datos de turnos previos y autocompletar la ficha.
+              </p>
+            </div>
+            <form class="dni-quick-lookup-form" (submit)="submitDniLookup($event)" novalidate>
+              <div class="dni-quick-lookup-field">
+                <label class="dni-quick-lookup-label" for="dni-quick-lookup-input">DNI del paciente</label>
+                <input
+                  id="dni-quick-lookup-input"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Ej: 34123456"
+                  [formField]="dniLookupForm.dni"
+                />
+              </div>
+              <button
+                type="submit"
+                id="btn-dni-quick-autocomplete"
+                class="dc-button dc-button--primary btn-dni-lookup"
+                [disabled]="readonly() || isCheckingDni()"
+              >
+                {{ isCheckingDni() ? 'Buscando...' : 'Autocompletar' }}
+              </button>
+            </form>
+
+            @if (dniLookupNotice(); as notice) {
+              <p
+                class="dni-quick-lookup-feedback"
+                [class.is-error]="notice.kind === 'error'"
+                [attr.role]="notice.kind === 'error' ? 'alert' : 'status'"
+              >
+                {{ notice.text }}
+              </p>
+            }
+
+            @if (duplicateDni(); as duplicate) {
+              <div class="dni-quick-lookup-duplicate" role="alert">
+                <span>
+                  {{ staffMode ? 'Ya existe un paciente registrado con este DNI en esta especialidad.' : 'Ya tenés un paciente registrado con este DNI en esta especialidad.' }}
+                </span>
+                @if (duplicate.patientId !== null && staffCanViewPatients()) {
+                  <button type="button" class="btn-conflict-action" (click)="openDuplicatePatient(duplicate.patientId)">
+                    {{ staffMode ? 'Ver paciente existente' : 'Ver ficha existente' }}
+                  </button>
+                }
+              </div>
+            } @else if (prefillCandidates().length > 1) {
+              <div class="dni-prefill-box" role="region" aria-label="Turnos encontrados para este DNI">
+                <p class="dni-prefill-title">
+                  Encontramos {{ prefillCandidates().length }} personas asociadas a este DNI. Elegí cuál autocompletar:
+                </p>
+                <div class="dni-prefill-list">
+                  @for (item of prefillCandidates(); track item.attendeeName + item.source; let i = $index) {
+                    <div class="dni-prefill-item">
+                      <div class="dni-prefill-copy">
+                        <div class="dni-prefill-head">
+                          <strong>{{ item.attendeeName || item.contactName }}</strong>
+                          @if (item.differentPerson) {
+                            <span class="dni-prefill-badge">Solicitante: {{ item.contactName }}</span>
+                          }
+                        </div>
+                        @if (prefillPreviewFacts(item); as facts) {
+                          <span class="dni-prefill-facts">{{ facts }}</span>
+                        }
+                      </div>
+                      <button
+                        type="button"
+                        class="btn-prefill-apply"
+                        [id]="'quick-apply-dni-prefill-' + i"
+                        (click)="applyBookingPrefill(item)"
+                      >
+                        Autocompletar
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (appliedPrefillSummary(); as summary) {
+              <p class="dni-prefill-applied" role="status">{{ summary }}</p>
+            }
+          </section>
+        }
         <app-dynamic-form-renderer [headingLevel]="2" [preserveExistingPhones]="isEditMode()"
           [showErrors]="submissionAttempted()" [definition]="form"
           [fieldNotice]="{ key: dniFieldKey() ?? '', template: dniNotice }"
@@ -151,7 +243,7 @@
                           [id]="'apply-dni-prefill-' + i"
                           (click)="applyBookingPrefill(item)"
                         >
-                          Completar datos
+                          Autocompletar datos
                         </button>
                       </div>
                     }

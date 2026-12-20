@@ -381,4 +381,83 @@ describe('PatientFormPageComponent dedicated page', () => {
       sys_email: 'pedro@example.test',
     });
   });
+
+  it('autocompletes a single booking match from the top DNI lookup bar (stripping dots)', async () => {
+    workspace.definition!.patientForm.categories[0].fields.push(
+      { key: 'sys_firstName', label: 'Nombre', type: 'TEXT', required: true },
+      { key: 'sys_lastName', label: 'Apellido', type: 'TEXT', required: true },
+      { key: 'sys_dni', label: 'DNI', type: 'TEXT', required: true },
+      { key: 'sys_phone', label: 'Teléfono', type: 'TEXT', required: false },
+      { key: 'sys_email', label: 'Email', type: 'TEXT', required: false },
+    );
+    patientService.checkDni.mockReturnValue(
+      of({
+        patientId: null,
+        prefillCandidates: [
+          {
+            source: 'BOOKING' as const,
+            attendeeName: 'Sofía Martínez',
+            contactName: 'Sofía Martínez',
+            differentPerson: false,
+            document: '34123456',
+            phone: '+5491144445555',
+            email: 'sofia@example.test',
+          },
+        ],
+      }),
+    );
+
+    fixture = TestBed.createComponent(PatientFormPageComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const quickInput = fixture.nativeElement.querySelector('#dni-quick-lookup-input') as HTMLInputElement;
+    expect(quickInput).not.toBeNull();
+    quickInput.value = '34.123.456';
+    quickInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const btn = fixture.nativeElement.querySelector('#btn-dni-quick-autocomplete') as HTMLButtonElement;
+    btn.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(patientService.checkDni).toHaveBeenCalledWith('34123456');
+    expect(component.values()).toMatchObject({
+      sys_firstName: 'Sofía',
+      sys_lastName: 'Martínez',
+      sys_dni: '34123456',
+      sys_phone: '+5491144445555',
+      sys_email: 'sofia@example.test',
+    });
+  });
+
+  it('shows clear feedback when the top DNI lookup finds no previous bookings', async () => {
+    workspace.definition!.patientForm.categories[0].fields.push(
+      { key: 'sys_dni', label: 'DNI', type: 'TEXT', required: true },
+    );
+    patientService.checkDni.mockReturnValue(of({ patientId: null, prefillCandidates: [] }));
+
+    fixture = TestBed.createComponent(PatientFormPageComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const quickInput = fixture.nativeElement.querySelector('#dni-quick-lookup-input') as HTMLInputElement;
+    quickInput.value = '40111222';
+    quickInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('#btn-dni-quick-autocomplete') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.values()['sys_dni']).toBe('40111222');
+    expect(fixture.nativeElement.querySelector('.dni-quick-lookup-feedback')?.textContent).toContain(
+      'No encontramos turnos previos con el DNI 40.111.222',
+    );
+  });
 });

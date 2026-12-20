@@ -12,6 +12,7 @@ import {
   afterEveryRender,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { FormField, form } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -49,7 +50,7 @@ import {
 
 @Component({
   selector: 'app-patient-form-page',
-  imports: [DynamicFormRendererComponent],
+  imports: [DynamicFormRendererComponent, FormField],
   templateUrl: './patient-form-page.component.html',
   styleUrl: './patient-form-page.component.css',
 })
@@ -148,6 +149,10 @@ export class PatientFormPageComponent implements OnInit {
     prefillCandidates: PatientPrefillCandidate[];
   } | null>(null);
   readonly appliedPrefillSummary = signal<string | null>(null);
+  readonly isCheckingDni = signal(false);
+  readonly dniLookupModel = signal({ dni: '' });
+  readonly dniLookupForm = form(this.dniLookupModel);
+  readonly dniLookupNotice = signal<{ kind: 'error' | 'empty'; text: string } | null>(null);
   readonly formatDni = formatArgentineDni;
   readonly dniFieldKey = computed(() => {
     const fields = this.definition()?.categories.flatMap(category => category.fields) ?? [];
@@ -215,6 +220,9 @@ export class PatientFormPageComponent implements OnInit {
       this.submissionAttempted.set(false);
       this.dniCheck.set(null);
       this.appliedPrefillSummary.set(null);
+      this.isCheckingDni.set(false);
+      this.dniLookupModel.set({ dni: '' });
+      this.dniLookupNotice.set(null);
       const idParam = params.get('id');
       if (idParam !== null) {
         const id = Number(idParam);
@@ -329,7 +337,10 @@ export class PatientFormPageComponent implements OnInit {
       this.values.set(structuredClone(values));
       const nextDni = this.currentDni();
       if (this.dniCheck()?.dni !== nextDni) this.dniCheck.set(null);
-      if (prevDni !== nextDni) this.appliedPrefillSummary.set(null);
+      if (prevDni !== nextDni) {
+        this.appliedPrefillSummary.set(null);
+        this.dniLookupNotice.set(null);
+      }
       this.formulaResults.set({});
     }
   }
@@ -362,12 +373,34 @@ export class PatientFormPageComponent implements OnInit {
     const { values, filledLabels } = applyPrefillCandidateToForm(def, this.values(), candidate, !fromNavigation);
     this.values.set(values);
     this.formulaResults.set({});
+    this.dniLookupNotice.set(null);
     if (filledLabels.length > 0) {
       const sourceLabel = candidate.source === 'PATIENT' ? 'otra especialidad' : 'el turno';
       this.appliedPrefillSummary.set(
         `Datos completados desde ${sourceLabel}: ${filledLabels.join(', ')}. Revisalos y completá el resto.`,
       );
     }
+  }
+
+  async submitDniLookup(event?: Event): Promise<void> {
+    event?.preventDefault();
+    if (this.readonly() || this.isCheckingDni() || this.isEditMode()) return;
+    const digits = this.dniLookupModel().dni.replace(/[\s.-]/g, '').trim();
+    if (!/^\d{6,8}$/.test(digits)) {
+      this.dniLookupNotice.set({
+        kind: 'error',
+        text: 'Ingresá un DNI válido de 6 a 8 dígitos (sin letras).',
+      });
+      return;
+    }
+    this.dniLookupNotice.set(null);
+    this.appliedPrefillSummary.set(null);
+    const dniKey = this.dniFieldKey();
+    if (dniKey && this.currentDni() !== digits) {
+      this.values.update((prev) => ({ ...prev, [dniKey]: digits }));
+      this.dniCheck.set(null);
+    }
+    await this.checkDni(false, { dni: digits, autoApplySingle: true, explicitLookup: true });
   }
 
   prefillPreviewFacts(candidate: PatientPrefillCandidate): string {
@@ -386,17 +419,21 @@ export class PatientFormPageComponent implements OnInit {
     return typeof value === 'string' ? value.trim() : '';
   }
 
-  private async checkDni(duplicate: boolean): Promise<void> {
-    const dni = this.currentDni();
+  private async checkDni(
+    duplicate: boolean,
+    options?: { dni?: string; autoApplySingle?: boolean; explicitLookup?: boolean },
+  ): Promise<void> {
+    const dni = (options?.dni ?? this.currentDni()).trim();
     if (!/^\d{6,8}$/.test(dni) || dni === this.record()?.nationalId?.trim()) {
       if (duplicate) this.errorMessage.set('Ya existe un paciente con este DNI en esta especialidad.');
       return;
     }
-    if (!duplicate && this.dniCheck()?.dni === dni) return;
+    if (!duplicate && !options?.explicitLookup && this.dniCheck()?.dni === dni) return;
 
     const check = { dni, duplicate, patientId: null, prefillCandidates: [] as PatientPrefillCandidate[] };
     const epoch = this.epoch;
     this.dniCheck.set(check);
+    if (options?.explicitLookup) this.isCheckingDni.set(true);
     try {
       const res = this.staffMode
         ? await this.staffPortal.api.checkPatientDni(
@@ -408,15 +445,36 @@ export class PatientFormPageComponent implements OnInit {
       if (this.alive(epoch) && this.dniCheck() === check) {
         const match = res.patientId === this.patientId() ? null : res.patientId;
         const isDup = duplicate || ('duplicate' in res ? Boolean(res.duplicate) : match !== null);
+        const candidates = !isDup && Array.isArray(res.prefillCandidates) ? res.prefillCandidates : [];
         this.dniCheck.set({
           dni,
           duplicate: isDup,
           patientId: match,
-          prefillCandidates: !isDup && Array.isArray(res.prefillCandidates) ? res.prefillCandidates : [],
+          prefillCandidates: candidates,
         });
+        if (options?.explicitLookup && !isDup) {
+          if (candidates.length === 1 && options.autoApplySingle) {
+            this.applyBookingPrefill(candidates[0]);
+          } else if (candidates.length === 0) {
+            this.dniLookupNotice.set({
+              kind: 'empty',
+              text: `No encontramos turnos previos con el DNI ${this.formatDni(dni)}. Podés completar los datos manualmente abajo.`,
+            });
+          }
+        }
       }
     } catch {
       if (this.alive(epoch) && this.dniCheck() === check && !duplicate) this.dniCheck.set(null);
+      if (this.alive(epoch) && options?.explicitLookup) {
+        this.dniLookupNotice.set({
+          kind: 'error',
+          text: 'No pudimos consultar los datos de ese DNI. Intentá nuevamente.',
+        });
+      }
+    } finally {
+      if (options?.explicitLookup && this.alive(epoch)) {
+        this.isCheckingDni.set(false);
+      }
     }
   }
 
@@ -452,6 +510,9 @@ export class PatientFormPageComponent implements OnInit {
     this.isFormValid.set(false);
     this.dniCheck.set(null);
     this.appliedPrefillSummary.set(null);
+    this.isCheckingDni.set(false);
+    this.dniLookupModel.set({ dni: '' });
+    this.dniLookupNotice.set(null);
     this.errorMessage.set(null);
     void this.loadCreateForm();
   }
