@@ -19,6 +19,7 @@ Surface type defects are the `type-` rules; punctuation, OpenType, pairing, bran
 
 ## Keyboard, focus, and targets
 - Buttons/links need a `hover:` state; hover/active/focus more prominent than rest. Set `-webkit-tap-highlight-color` on controls.
+- **Borderless tonal controls (no wireframe outlines):** Secondary buttons, `<select>` controls, and inputs use borderless tonal fills (`border: 1px solid transparent` / `border: none`, subtle background lift on rest/hover/active) instead of opaque/high-contrast `1px` borders. Visible outlines belong strictly to `:focus-visible` keyboard focus rings (and invalid/error states). Normalize native `<select>` chevrons with `appearance: none` and balanced right padding so the arrow never hugs the edge.
 - `scroll-margin-top` on heading anchors for in-page links.
 - `autoFocus` sparingly: desktop only, single primary input.
 - Decorative layers (glows, gradients) get `pointer-events: none`.

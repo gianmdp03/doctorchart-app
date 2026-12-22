@@ -11,7 +11,12 @@ a { color: var(--dc-brand-ink); text-underline-offset: 3px; }
 .muted, small { color: var(--dc-text-secondary); }
 label, .picker-field, .search-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; font-size: .8125rem; font-weight: 600; }
 .search-field app-searchable-select { font-size: 1rem; font-weight: 400; }
-input, select, button { max-width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--dc-control-line); border-radius: var(--dc-radius-control); background: var(--dc-paper); color: var(--dc-text); font: inherit; box-sizing: border-box; }
+input, select, button { max-width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--dc-radius-control); background: var(--tonal-field-bg); color: var(--dc-text); font: inherit; box-sizing: border-box; }
+select { padding-inline-end: 2.5rem; }
+button { background: var(--tonal-btn-bg); }
+input:hover:not(:disabled), select:hover:not(:disabled) { background: var(--tonal-field-hover); }
+button:hover:not(:disabled) { background: var(--tonal-btn-hover); }
+button:active:not(:disabled) { background: var(--tonal-btn-active); }
 input, select { width: 100%; font-size: 1rem; font-weight: 400; }
 button { cursor: pointer; font-size: .875rem; font-weight: 550; transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease); }
 button:hover:not(:disabled) { border-color: var(--dc-brand); background: var(--dc-subtle); }

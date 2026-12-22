@@ -33,12 +33,12 @@ Parece valorar diseño con personalidad estructural, iniciativa en decisiones re
 
 Usar como referencia **solo si el repositorio actual lo confirma**:
 
-- Superficies tranquilas y legibles, azul focalizado en marca/acciones/selección, títulos de peso alto, textos auxiliares discretos, bordes finos, radios moderados y sombras suaves.
+- Superficies tranquilas y legibles, azul focalizado en marca/acciones/selección, títulos de peso alto, textos auxiliares discretos, divisores sutiles, radios moderados y sombras suaves. Botones secundarios y controles (`<select>`, inputs) con **superficie tonal sin borde duro** (`border: 1px solid transparent` / `border: none`), nunca contornos `1px` tipo *wireframe*.
 - Hero más expresivo que las pantallas de trabajo; iconos Lucide vía Ng Icons y logos SVG conservados.
 - Tokens semánticos como `--background`, `--foreground`, `--card`, `--primary`, `--border`, `--ring` y variables locales `--bc-*`.
 - El informe observó Google Sans; títulos hero ~43 px, sección pública ~30 px, página autenticada `clamp(26px, 3vw, 36px)`, texto explicativo ~13–15 px. Son referencias, no accesibilidad certificada.
 - Contenedor público máximo ~1280 px; hero `1.25fr / 1fr`; perfil `minmax(220px, .85fr) minmax(0, 1.8fr)`; espacios frecuentes 12, 16, 20, 24, 28 y 48 px.
-- Bordes de 1 px, controles de radio ~10–12 px, superficies ~16–24 px. Sin prohibición universal de gradientes: Pointly los usa con propósito en vouchers.
+- Controles de radio ~10–12 px, superficies ~16–24 px. No aplicar bordes `1px` visibles a botones secundarios ni a `<select>`/inputs: usar relleno tonal sutil (oscuro: `rgba(255,255,255,0.08)` botones / `0.06` campos; claro: `rgba(0,0,0,0.05)`) y reservar el contorno solo para `:focus-visible` (y errores de validación). Sin prohibición universal de gradientes: Pointly los usa con propósito en vouchers.
 
 ## Reglas transferibles
 

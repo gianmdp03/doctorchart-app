@@ -407,7 +407,12 @@ h3 { margin: 0; font-size: 1rem; font-weight: 600; }
 p { line-height: 1.55; }
 .muted, .location { color: var(--dc-text-secondary); }
 a { color: var(--dc-brand-ink); }
-button, input, select { font: inherit; min-height: var(--dc-control-height); max-width: 100%; padding: 10px 12px; border: 1px solid var(--dc-control-line); border-radius: var(--dc-radius-control); background: var(--dc-paper); color: var(--dc-text); box-sizing: border-box; }
+button, input, select { font: inherit; min-height: var(--dc-control-height); max-width: 100%; padding: 10px 12px; border: 1px solid transparent; border-radius: var(--dc-radius-control); background: var(--tonal-field-bg); color: var(--dc-text); box-sizing: border-box; }
+select { padding-inline-end: 2.5rem; }
+button { background: var(--tonal-btn-bg); }
+input:hover:not(:disabled), select:hover:not(:disabled) { background: var(--tonal-field-hover); }
+button:hover:not(:disabled) { background: var(--tonal-btn-hover); }
+button:active:not(:disabled) { background: var(--tonal-btn-active); }
 button { cursor: pointer; font-size: .8125rem; font-weight: 550; transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease); }
 button:hover:not(:disabled) { border-color: var(--dc-brand); background: var(--dc-subtle); }
 button:disabled { opacity: .5; cursor: not-allowed; }

@@ -12,6 +12,19 @@ body {
 :where(input, textarea) { caret-color: var(--dc-brand); }
 :where(input, textarea)::placeholder { color: var(--dc-text-muted); opacity: 1; }
 :where(button, input, textarea, select) { font-family: inherit; }
+:where(select) {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+  padding-inline-end: 2.5rem;
+}
+:where(select option) {
+  background-color: var(--dc-paper);
+  color: var(--dc-text);
+}
 :where(button, input, textarea, select, a, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--dc-focus);
   outline-offset: 3px;
@@ -57,9 +70,9 @@ body {
   gap: var(--dc-space-2);
   min-height: var(--dc-control-height);
   padding: .625rem 1rem;
-  border: 1px solid var(--dc-control-line);
+  border: 1px solid transparent;
   border-radius: var(--dc-radius-control);
-  background: var(--dc-paper);
+  background: var(--tonal-btn-bg);
   color: var(--dc-text);
   font: inherit;
   font-size: .875rem;
@@ -67,12 +80,15 @@ body {
   line-height: 1.35;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-motion) var(--dc-ease);
 }
-.dc-button:hover:not(:disabled) { background: var(--dc-subtle); border-color: var(--dc-brand); }
+.dc-button:hover:not(:disabled) { background: var(--tonal-btn-hover); }
+.dc-button:active:not(:disabled) { background: var(--tonal-btn-active); }
 .dc-button--primary { background: var(--dc-brand); color: var(--dc-on-brand); border-color: transparent; }
 .dc-button--primary:hover:not(:disabled) { background: var(--dc-brand-hover); border-color: transparent; }
+.dc-button--primary:active:not(:disabled) { filter: brightness(0.94); }
 .dc-button--quiet { border-color: transparent; background: transparent; color: var(--dc-brand-ink); }
+.dc-button--quiet:hover:not(:disabled) { background: var(--tonal-btn-bg); }
 .dc-button:disabled { opacity: .55; cursor: not-allowed; }
 .dc-button ng-icon { flex-shrink: 0; font-size: 1.125rem; }
 .dc-audience-link {

@@ -66,6 +66,12 @@
   --dc-ease: cubic-bezier(.2, .8, .2, 1);
   --dc-control-height: 44px;
   --app-header-height: 72px;
+  --tonal-btn-bg: rgba(0, 0, 0, 0.05);
+  --tonal-btn-hover: rgba(0, 0, 0, 0.09);
+  --tonal-btn-active: rgba(0, 0, 0, 0.12);
+  --tonal-field-bg: rgba(0, 0, 0, 0.045);
+  --tonal-field-hover: rgba(0, 0, 0, 0.07);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2319313f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Existing component vocabulary remains compatible during the migration. */
   --dc-surface: var(--dc-paper);
@@ -248,6 +254,12 @@
   --dc-shadow-sm: 0 2px 5px rgb(0 0 0 / 12%);
   --dc-shadow-panel: 0 8px 28px rgb(0 0 0 / 16%);
   --dc-shadow-overlay: 0 18px 54px rgb(0 0 0 / 38%);
+  --tonal-btn-bg: rgba(255, 255, 255, 0.08);
+  --tonal-btn-hover: rgba(255, 255, 255, 0.14);
+  --tonal-btn-active: rgba(255, 255, 255, 0.18);
+  --tonal-field-bg: rgba(255, 255, 255, 0.06);
+  --tonal-field-hover: rgba(255, 255, 255, 0.09);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e6eef1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 @media (prefers-reduced-motion: reduce) {

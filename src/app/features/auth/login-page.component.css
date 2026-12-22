@@ -116,7 +116,7 @@ p { margin: 0; }
   width: 100%;
   min-height: 52px;
   padding: 13px 14px;
-  border: 1px solid var(--dc-control-line);
+  border: 1px solid transparent;
   border-radius: var(--dc-radius-control);
   background: var(--dc-surface);
   color: var(--dc-text);
@@ -152,7 +152,7 @@ p { margin: 0; }
   width: 100%;
   min-height: 52px;
   padding: 13px 16px;
-  border: 1px solid var(--dc-control-line);
+  border: 1px solid transparent;
   border-radius: var(--dc-radius-control);
   font: inherit;
   font-weight: 650;
