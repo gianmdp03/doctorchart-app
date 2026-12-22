@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">DoctorChart — Symbol (Color)</title>
+  <g id="symbol">
+    <path fill="#103E42" fill-rule="evenodd"
+          d="M 72 16 H 184 A 56 56 0 0 1 240 72 V 184 A 56 56 0 0 1 184 240 H 72 A 56 56 0 0 1 16 184 V 72 A 56 56 0 0 1 72 16 Z
+             M 74 128 A 15 15 0 0 1 89 143 V 159 A 15 15 0 0 1 59 159 V 143 A 15 15 0 0 1 74 128 Z
+             M 128 96 A 15 15 0 0 1 143 111 V 159 A 15 15 0 0 1 113 159 V 111 A 15 15 0 0 1 128 96 Z
+             M 67 182 H 189 A 8 8 0 0 1 189 198 H 67 A 8 8 0 0 1 67 182 Z"/>
+    <rect fill="#79D5CD" x="167" y="62" width="30" height="112" rx="15"/>
+  </g>
+</svg>

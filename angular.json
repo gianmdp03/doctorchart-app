@@ -164,6 +164,11 @@
               },
               {
                 "glob": "**/*",
+                "input": "public/brand",
+                "output": "/brand"
+              },
+              {
+                "glob": "**/*",
                 "input": "public/fonts",
                 "output": "/fonts"
               },

@@ -1,30 +1,11 @@
 :host {
   display: block;
   min-height: 100dvh;
-  background: var(--dc-bg, #f8fafc);
-  color: var(--dc-text, #0f172a);
-}
-
-:host-context(html.dark) {
-  --dc-bg: #0b1120;
-  --dc-paper: #111827;
-  --dc-subtle: #1e293b;
-  --dc-line: #334155;
-  --dc-text: #f1f5f9;
-  --dc-text-secondary: #94a3b8;
-  --dc-brand: #0f766e;
-  background: var(--dc-bg);
+  background: var(--dc-canvas);
   color: var(--dc-text);
 }
 
-:host-context(html.dark) select,
-:host-context(html.dark) input {
-  background: #0f172a;
-  color: #f1f5f9;
-  border-color: #334155;
-}
-
-/* Active workspace DemoChart bar */
+/* Active workspace DemoChart bar — inherits Precisión Clínica tokens cleanly in light & dark */
 .demo-bar {
   display: flex;
   flex-wrap: wrap;
@@ -32,9 +13,9 @@
   justify-content: space-between;
   gap: 0.5rem 1rem;
   padding: 0.45rem 1rem;
-  background: var(--dc-paper, #ffffff);
-  border-bottom: 1px solid var(--dc-line, #e2e8f0);
-  font-size: 0.85rem;
+  background: var(--dc-surface-subtle);
+  border-bottom: 1px solid var(--dc-line);
+  font-size: 0.83rem;
 }
 
 .demo-bar-left {
@@ -48,17 +29,17 @@
 .demo-brand-tag {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
-  background: var(--dc-brand, #0f766e);
-  color: #ffffff;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--dc-radius-pill);
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
   font-weight: 700;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   letter-spacing: 0.01em;
 }
 
 .demo-meta {
-  color: var(--dc-text-secondary, #475569);
+  color: var(--dc-text-secondary);
   font-weight: 500;
 }
 
@@ -66,20 +47,19 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.18rem 0.55rem;
-  border-radius: 6px;
-  border: 1px solid var(--dc-line, #cbd5e1);
-  background: var(--dc-subtle, #f1f5f9);
-  color: var(--dc-text, #0f172a);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--dc-radius-pill);
+  background: var(--dc-brand-soft);
+  color: var(--dc-brand-ink);
   font-weight: 600;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
 }
 
 .demo-bar-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 .demo-bar-btn {
@@ -87,18 +67,19 @@
   align-items: center;
   gap: 0.38rem;
   min-height: 36px;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid var(--dc-line, #cbd5e1);
-  border-radius: 8px;
-  background: var(--dc-paper, #ffffff);
-  color: var(--dc-text, #0f172a);
-  font-size: 0.8125rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--dc-tonal-btn);
+  color: var(--dc-text);
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--dc-dur-fast) ease;
 }
 
 .demo-bar-btn:hover:enabled {
-  border-color: var(--dc-brand, #0f766e);
+  background: var(--dc-tonal-btn-hover);
 }
 
 .demo-bar-btn:disabled {
@@ -108,6 +89,12 @@
 
 .demo-bar-btn--quiet {
   background: transparent;
+  color: var(--dc-text-secondary);
+}
+
+.demo-bar-btn--quiet:hover:enabled {
+  background: var(--dc-tonal-btn);
+  color: var(--dc-text);
 }
 
 .demo-mobile-menu {
@@ -230,29 +217,34 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.6rem 1.05rem;
-  border: 1px solid var(--dc-line, #cbd5e1);
-  border-radius: 10px;
-  background: var(--dc-paper, #ffffff);
-  color: var(--dc-text, #0f172a);
+  padding: 0.625rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-tonal-btn);
+  color: var(--dc-text);
   font-size: 0.9rem;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--dc-dur-fast) ease;
 }
 
 .demo-btn:hover:enabled {
-  border-color: var(--dc-brand, #0f766e);
+  background: var(--dc-tonal-btn-hover);
 }
 
 .demo-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: default;
 }
 
 .demo-btn--primary {
-  background: var(--dc-brand, #0f766e);
-  border-color: var(--dc-brand, #0f766e);
-  color: #ffffff;
+  background: var(--dc-cta-bg);
+  border-color: transparent;
+  color: var(--dc-cta-ink);
+}
+
+.demo-btn--primary:hover:enabled {
+  background: var(--dc-cta-hover);
 }
 
 .demo-alert {

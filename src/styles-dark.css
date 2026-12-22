@@ -1,75 +1,53 @@
-/* Dark component adaptations; palette is owned by design-tokens.css. */
-
+/* Dark component adaptations & print paper preservation; palette is owned by design-tokens.css. */
 
 @media print {
-  /* Prescriptions keep their paper palette even when the UI is dark. */
+  /* Clinical documents & prescriptions always print cleanly on paper even in dark mode. */
   :root.dark {
     color-scheme: light;
-    --md-sys-color-primary: #006874;
+    --dc-bg: #ffffff;
+    --dc-canvas: #ffffff;
+    --dc-paper: #ffffff;
+    --dc-surface: #ffffff;
+    --dc-subtle: #f4f8f7;
+    --dc-surface-subtle: #f4f8f7;
+    --dc-raised: #eaf2f1;
+    --dc-text: #0f262b;
+    --dc-text-secondary: #2e484f;
+    --dc-text-muted: #4b676e;
+    --dc-ink: #0f262b;
+    --dc-ink-secondary: #2e484f;
+    --dc-ink-muted: #4b676e;
+    --dc-line: rgba(15, 38, 43, 0.14);
+    --dc-outline: rgba(15, 38, 43, 0.14);
+    --dc-brand: #08767b;
+    --dc-brand-ink: #075b60;
+    --dc-brand-soft: #e1f4f1;
+    --dc-on-brand: #ffffff;
+    --dc-cta-bg: #103e42;
+    --dc-cta-ink: #ffffff;
+    --dc-positive: #0f6b45;
+    --dc-positive-soft: #e3f5ec;
+    --dc-danger: #b42336;
+    --dc-danger-soft: #fef1f2;
+    --dc-caution: #85520c;
+    --dc-caution-soft: #fef5e2;
+    --md-sys-color-primary: #08767b;
     --md-sys-color-on-primary: #ffffff;
-    --md-sys-color-primary-container: #9eeffd;
-    --md-sys-color-on-primary-container: #001f24;
-    --md-sys-color-secondary: #4a6267;
-    --md-sys-color-on-secondary: #ffffff;
-    --md-sys-color-secondary-container: #cce8ed;
-    --md-sys-color-on-secondary-container: #051f23;
-    --md-sys-color-tertiary: #525e7d;
-    --md-sys-color-on-tertiary: #ffffff;
-    --md-sys-color-tertiary-container: #dae2ff;
-    --md-sys-color-on-tertiary-container: #0e1b37;
-    --md-sys-color-error: #ba1a1a;
-    --md-sys-color-on-error: #ffffff;
-    --md-sys-color-error-container: #ffdad6;
-    --md-sys-color-on-error-container: #410002;
-    --md-sys-color-success: #146c2e;
-    --md-sys-color-on-success: #ffffff;
-    --md-sys-color-success-container: #bbf2c8;
-    --md-sys-color-on-success-container: #002108;
-    --md-sys-color-warning: #934b00;
-    --md-sys-color-warning-container: #ffdcbb;
-    --md-sys-color-on-warning-container: #2f1500;
-    --md-sys-color-background: #fbfdfd;
-    --md-sys-color-on-background: #191c1d;
-    --md-sys-color-surface: #fbfdfd;
-    --md-sys-color-on-surface: #191c1d;
-    --md-sys-color-surface-variant: #dbe4e6;
-    --md-sys-color-on-surface-variant: #3f484a;
+    --md-sys-color-background: #ffffff;
+    --md-sys-color-on-background: #0f262b;
+    --md-sys-color-surface: #ffffff;
+    --md-sys-color-on-surface: #0f262b;
+    --md-sys-color-surface-variant: #eaf2f1;
+    --md-sys-color-on-surface-variant: #2e484f;
     --md-sys-color-surface-container-lowest: #ffffff;
-    --md-sys-color-surface-container-low: #f4f8f8;
-    --md-sys-color-surface-container: #edf2f2;
-    --md-sys-color-surface-container-high: #e7ecec;
-    --md-sys-color-surface-container-highest: #e1e6e6;
-    --md-sys-color-outline: #6f797a;
-    --md-sys-color-outline-variant: #bfc8ca;
-    --md-sys-color-shadow: #000000;
-    --md-sys-color-scrim: #000000;
-    --dc-surface: initial;
-    --dc-surface-low: initial;
-    --dc-surface-high: initial;
-    --dc-ink: initial;
-    --dc-ink-secondary: initial;
-    --dc-ink-muted: initial;
-    --dc-outline: initial;
-    --dc-teal-surface: initial;
-    --dc-teal-ink: initial;
-    --dc-blue-surface: initial;
-    --dc-blue-ink: initial;
-    --dc-error-surface: initial;
-    --dc-error-ink: initial;
-    --dc-warning-surface: initial;
-    --dc-warning-ink: initial;
-    --dc-success-surface: initial;
-    --dc-success-ink: initial;
-    --dc-purple-surface: initial;
-    --dc-purple-ink: initial;
-    --dc-pink-surface: initial;
-    --dc-pink-ink: initial;
+    --md-sys-color-surface-container-low: #f4f8f7;
+    --md-sys-color-surface-container: #eaf2f1;
+    --md-sys-color-outline: #4b676e;
+    --md-sys-color-outline-variant: rgba(15, 38, 43, 0.14);
   }
 }
 
-/* Material overlays inherit the root theme, including the date picker. */
-
-/* Utility colors follow the theme unless a component supplies its own dark variant. */
+/* Tailwind utility colors follow the theme unless a component supplies its own dark variant. */
 :where(.dark) .text-slate-600:not([class*="dark:text-"]),
 :where(.dark) .text-slate-500:not([class*="dark:text-"]),
 :where(.dark) .text-slate-400:not([class*="dark:text-"]) { color: var(--dc-ink-secondary); }

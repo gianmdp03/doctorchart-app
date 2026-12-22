@@ -24,20 +24,20 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: var(--dc-surface-low, #f8fafc);
-  color: var(--dc-teal-ink, #0d9488);
-  border: 1px solid var(--dc-outline, #cbd5e1);
-  border-radius: 8px;
-  padding: 0.45rem 0.9rem;
+  background: var(--dc-tonal-btn);
+  color: var(--dc-ink);
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-pill, 999px);
+  padding: 0.5rem 1rem;
+  min-height: 40px;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
 
   &:hover {
-    background: var(--dc-surface-high, #f1f5f9);
-    border-color: var(--dc-brand);
-    color: var(--dc-teal-ink, #0f766e);
+    background: var(--dc-tonal-btn-hover);
+    color: var(--dc-brand-ink);
   }
 }
 
@@ -114,60 +114,48 @@
 
 .btn-cancel {
   padding: 0.65rem 1.4rem;
-  background: var(--dc-surface, #ffffff);
-  color: var(--dc-ink-secondary, #475569);
-  border: 1px solid var(--dc-outline, #cbd5e1);
+  background: var(--dc-tonal-btn);
+  color: var(--dc-ink);
+  border: 1px solid transparent;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   cursor: pointer;
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+  min-height: 44px;
+  border-radius: var(--dc-radius-pill, 999px);
 
   &:hover:not(:disabled) {
-    background: var(--dc-surface-low, #f8fafc);
-    border-color: var(--dc-text-muted);
-    color: var(--dc-ink, #1e293b);
+    background: var(--dc-tonal-btn-hover);
   }
 
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
-
-  min-height: 44px;
-
-  border-radius: var(--dc-radius-control)
 }
 
 .btn-submit {
-  padding: 0.65rem 1.6rem;
-  border: 1px solid var(--dc-brand-hover);
-  font-weight: 700;
-  font-size: 0.92rem;
+  padding: 0.65rem 1.65rem;
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.9rem;
   cursor: pointer;
-  box-shadow: var(--dc-shadow-sm);
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
+  border-radius: var(--dc-radius-pill, 999px);
+  min-height: var(--dc-control-height);
+  transition: background-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
 
   &:hover:not(:disabled) {
-    background: var(--dc-brand-hover);
-    box-shadow: var(--dc-shadow-sm);
+    background: var(--dc-cta-bg-hover);
   }
 
   &:disabled {
     opacity: 0.5;
-    background: var(--dc-text-muted);
-    border-color: var(--dc-text-muted);
+    background: var(--dc-surface-high);
+    color: var(--dc-text-muted);
     cursor: not-allowed;
   }
-
-  background: var(--dc-brand);
-
-  color: var(--dc-on-brand);
-
-  border-color: transparent;
-
-  border-radius: var(--dc-radius-control);
-
-  min-height: var(--dc-control-height)
 }
 
 .alert-banner {
@@ -318,36 +306,36 @@
 .dni-quick-lookup-field input {
   width: 100%;
   min-height: 44px;
-  padding: 0.55rem 0.85rem;
-  border: 1px solid var(--dc-outline, #cbd5e1);
-  border-radius: var(--dc-radius-control, 8px);
-  background: var(--dc-paper, #ffffff);
-  color: var(--dc-ink, var(--dc-text, #0f172a));
+  padding: 0.55rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-control, 11px);
+  background: var(--dc-paper);
+  color: var(--dc-ink);
   font-size: 1rem;
   box-sizing: border-box;
 }
 
-.dni-quick-lookup-field input:focus-visible {
-  outline: 2px solid var(--dc-brand);
-  outline-offset: 1px;
+.dni-quick-lookup-field input:focus {
+  outline: none;
   border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 
 .btn-dni-lookup {
   flex: none;
   min-height: 44px;
-  padding: 0.55rem 1.2rem;
-  border-radius: var(--dc-radius-control, 8px);
-  background: var(--dc-brand);
-  color: var(--dc-on-brand, #ffffff);
+  padding: 0.55rem 1.25rem;
+  border-radius: var(--dc-radius-pill, 999px);
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
   border: 1px solid transparent;
   font-size: 0.88rem;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .btn-dni-lookup:hover:not(:disabled) {
-  background: var(--dc-brand-hover);
+  background: var(--dc-cta-bg-hover);
 }
 
 .btn-dni-lookup:disabled {

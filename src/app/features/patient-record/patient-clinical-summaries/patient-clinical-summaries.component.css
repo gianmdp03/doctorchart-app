@@ -226,13 +226,22 @@
 .form-textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--dc-control-line);
+  border: 1px solid transparent;
   border-radius: var(--dc-radius-control);
-  background: var(--dc-paper);
+  background: var(--dc-tonal-field);
   color: var(--dc-text);
   font: inherit;
   font-size: 0.9375rem;
-  padding: 0.625rem 0.75rem;
+  padding: 0.625rem 0.85rem;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  background: var(--dc-paper);
+  border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 
 .form-input {

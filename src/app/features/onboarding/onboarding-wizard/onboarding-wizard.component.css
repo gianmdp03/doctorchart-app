@@ -5,13 +5,13 @@
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .brand-pill { color: var(--dc-text-secondary); font-size: .875rem; font-weight: 600; line-height: 1.5; }
 .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--dc-line); border-radius: var(--dc-radius-control); background: var(--dc-paper); color: var(--dc-text-secondary); font: inherit; font-size: .8125rem; font-weight: 550; cursor: pointer; }
-button:hover:not(:disabled) { border-color: var(--dc-brand); background: var(--dc-subtle); }
+button { min-height: 44px; padding: 10px 16px; border: 1px solid transparent; border-radius: var(--dc-radius-pill, 999px); background: var(--dc-tonal-btn); color: var(--dc-ink); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+button:hover:not(:disabled) { background: var(--dc-tonal-btn-hover); }
 button:disabled { opacity: .55; cursor: not-allowed; }
-button:focus-visible { outline: 2px solid var(--dc-focus); outline-offset: 3px; }
+button:focus-visible { outline: 2.5px solid var(--dc-focus); outline-offset: 2px; }
 .btn-reset-defaults { color: var(--dc-danger); background: var(--dc-danger-soft); border-color: transparent; }
-.primary-button { font-weight: 600; background: var(--dc-brand); color: var(--dc-on-brand); border-color: transparent; border-radius: var(--dc-radius-control); min-height: var(--dc-control-height); }
-.primary-button:hover:not(:disabled) { background: var(--dc-brand-hover); color: var(--dc-on-brand); border-color: transparent; border-radius: var(--dc-radius-control); min-height: var(--dc-control-height); }
+.primary-button { font-weight: 600; background: var(--dc-cta-bg); color: var(--dc-cta-ink); border-color: transparent; border-radius: var(--dc-radius-pill, 999px); min-height: var(--dc-control-height); }
+.primary-button:hover:not(:disabled) { background: var(--dc-cta-bg-hover); color: var(--dc-cta-ink); border-color: transparent; }
 .progress-section { margin-top: 24px; }
 .progress-copy { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .progress-step-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -26,7 +26,7 @@ button:focus-visible { outline: 2px solid var(--dc-focus); outline-offset: 3px; 
 .step-picker-mobile { display: none; }
 .step-navigation { display: flex; flex-direction: column; gap: 8px; padding: 24px 16px; margin: 0; list-style: none; }
 .step-item { min-width: 0; }
-.step-button { display: flex; align-items: center; gap: 12px; min-width: 0; width: 100%; padding: 12px; border-color: transparent; background: transparent; text-align: left; }
+.step-button { display: flex; align-items: center; gap: 12px; min-width: 0; width: 100%; padding: 11px 12px; border-radius: var(--dc-radius-control, 12px); border-color: transparent; background: transparent; text-align: left; }
 .step-button.active { border-color: var(--dc-brand); background: var(--dc-brand-soft); color: var(--dc-brand-ink); }
 .step-indicator { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border: 1px solid var(--dc-control-line); border-radius: 50%; font-size: .75rem; font-weight: 600; }
 .step-button.active .step-indicator { border-color: transparent; background: var(--dc-brand); color: var(--dc-on-brand); }

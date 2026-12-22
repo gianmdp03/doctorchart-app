@@ -1,79 +1,100 @@
 ---
 name: DoctorChart
-description: "Sistema visual implementado para el trabajo clínico y las reservas."
+description: "Sistema visual «Precisión Clínica» unificado con DoctorChart Landing para el trabajo clínico diario y la agenda."
 colors:
   dc-brand: "#08767b"
-  dc-brand-hover: "#06686d"
-  dc-brand-soft: "#e5f4f1"
-  dc-brand-ink: "#08666a"
-  dc-blue: "#285cd6"
-  dc-blue-soft: "#edf2ff"
-  dc-canvas: "#f3f6f8"
+  dc-brand-hover: "#066368"
+  dc-brand-soft: "#e3f4f0"
+  dc-brand-ink: "#076368"
+  dc-cta-bg: "#103e42"
+  dc-cta-bg-hover: "#0c2f32"
+  dc-cta-ink: "#f6faf8"
+  dc-contrast-bg: "#0c2b2f"
+  dc-contrast-surface: "#12383d"
+  dc-contrast-ink: "#f4faf8"
+  dc-contrast-muted: "#b9d3d0"
+  dc-contrast-accent: "#c8efd9"
+  dc-tonal-btn: "#e7f0ee"
+  dc-tonal-btn-hover: "#dbe7e5"
+  dc-tonal-field: "#eaf2f1"
+  dc-tonal-field-hover: "#e1ecea"
+  dc-blue: "#1f56c5"
+  dc-blue-soft: "#eaf0ff"
+  dc-canvas: "#f4f8f7"
   dc-paper: "#ffffff"
-  dc-subtle: "#f7f9fa"
-  dc-raised: "#edf2f5"
-  dc-text: "#19313f"
-  dc-text-secondary: "#4f6471"
-  dc-text-muted: "#5f7380"
-  dc-line: "#dce5ea"
-  dc-control-line: "#93a5af"
-  dc-danger: "#b63245"
-  dc-danger-soft: "#fff0f1"
+  dc-subtle: "#eef4f3"
+  dc-raised: "#e4eeec"
+  dc-text: "#0f262a"
+  dc-text-secondary: "#465f63"
+  dc-text-muted: "#5c7579"
+  dc-line: "#d8e5e3"
+  dc-control-line: "#9ab0ae"
+  dc-danger: "#b83333"
+  dc-danger-soft: "#fdeeee"
   dc-positive: "#16744d"
-  dc-positive-soft: "#e8f5ed"
-  dc-caution: "#865a13"
-  dc-caution-soft: "#fff5df"
-  dc-violet: "#7051a4"
-  dc-violet-soft: "#f1edfa"
+  dc-positive-soft: "#e6f5ed"
+  dc-caution: "#8a5a0f"
+  dc-caution-soft: "#fdf3de"
+  dc-violet: "#6b4fa1"
+  dc-violet-soft: "#f0ecfa"
   dc-pink: "#a63f6c"
   dc-pink-soft: "#fbeef4"
   dc-on-brand: "#ffffff"
-  dc-scrim: "rgb(16 35 47 / 46%)"
+  dc-scrim: "rgb(7 19 22 / 50%)"
   dc-brand-dark: "#79d5cd"
-  dc-brand-hover-dark: "#a1e3dd"
-  dc-brand-soft-dark: "#173d3e"
-  dc-brand-ink-dark: "#91dfd7"
-  dc-blue-dark: "#a5c0ff"
-  dc-blue-soft-dark: "#203650"
-  dc-canvas-dark: "#101c23"
-  dc-paper-dark: "#182830"
-  dc-subtle-dark: "#14232b"
-  dc-raised-dark: "#21343d"
-  dc-text-dark: "#e6eef1"
-  dc-text-secondary-dark: "#bbcbd2"
-  dc-text-muted-dark: "#a1b5bf"
-  dc-line-dark: "#344a55"
-  dc-control-line-dark: "#748e9c"
-  dc-danger-dark: "#ffb3bd"
-  dc-danger-soft-dark: "#452b34"
-  dc-positive-dark: "#96d7b0"
-  dc-positive-soft-dark: "#203d31"
+  dc-brand-hover-dark: "#9be3dc"
+  dc-brand-soft-dark: "#13363a"
+  dc-brand-ink-dark: "#96e2da"
+  dc-cta-bg-dark: "#c8efd9"
+  dc-cta-bg-hover-dark: "#b2e7c9"
+  dc-cta-ink-dark: "#082326"
+  dc-contrast-bg-dark: "#0b2428"
+  dc-contrast-surface-dark: "#12353b"
+  dc-tonal-btn-dark: "#163037"
+  dc-tonal-btn-hover-dark: "#1e3e46"
+  dc-tonal-field-dark: "#122930"
+  dc-tonal-field-hover-dark: "#18353d"
+  dc-blue-dark: "#9ec0ff"
+  dc-blue-soft-dark: "#192f4a"
+  dc-canvas-dark: "#071316"
+  dc-paper-dark: "#0d1f24"
+  dc-subtle-dark: "#132a30"
+  dc-raised-dark: "#18343c"
+  dc-text-dark: "#edf5f4"
+  dc-text-secondary-dark: "#b4cccb"
+  dc-text-muted-dark: "#8ba7a7"
+  dc-line-dark: "#1e3a42"
+  dc-control-line-dark: "#476973"
+  dc-danger-dark: "#ffadb7"
+  dc-danger-soft-dark: "#3b1e25"
+  dc-positive-dark: "#8ee0b5"
+  dc-positive-soft-dark: "#14352a"
   dc-caution-dark: "#f2ce85"
-  dc-caution-soft-dark: "#413621"
+  dc-caution-soft-dark: "#382b16"
   dc-violet-dark: "#d0b9f6"
-  dc-violet-soft-dark: "#342d46"
+  dc-violet-soft-dark: "#2b243d"
   dc-pink-dark: "#f2b3ce"
-  dc-pink-soft-dark: "#432e3c"
-  dc-on-brand-dark: "#102c30"
-  dc-scrim-dark: "rgb(0 9 15 / 68%)"
+  dc-pink-soft-dark: "#3d2534"
+  dc-on-brand-dark: "#082326"
+  dc-scrim-dark: "rgb(3 10 12 / 72%)"
 typography:
   display:
     fontFamily: "'Google Sans', sans-serif"
-    fontSize: "2.5rem"
+    fontSize: "2.25rem"
     fontWeight: 700
-    lineHeight: 1.16
-    letterSpacing: "-.035em"
+    lineHeight: 1.12
+    letterSpacing: "-.032em"
   headline:
     fontFamily: "'Google Sans', sans-serif"
     fontSize: "1.75rem"
     fontWeight: 700
-    lineHeight: 1.25
-    letterSpacing: "-.03em"
+    lineHeight: 1.2
+    letterSpacing: "-.028em"
   title:
     fontFamily: "'Google Sans', sans-serif"
     fontSize: "1rem"
     fontWeight: 650
-    lineHeight: 1.5
+    lineHeight: 1.45
   body:
     fontFamily: "'Google Sans', sans-serif"
     fontSize: ".9375rem"
@@ -82,11 +103,12 @@ typography:
     fontFamily: "'Google Sans', sans-serif"
     fontSize: ".8125rem"
     fontWeight: 600
-    lineHeight: 1.5
+    lineHeight: 1.45
 rounded:
-  dc-radius-sm: "6px"
-  dc-radius-control: "10px"
+  dc-radius-sm: "8px"
+  dc-radius-control: "11px"
   dc-radius-card: "16px"
+  dc-radius-xl: "18px"
   dc-radius-pill: "999px"
 spacing:
   dc-space-1: ".25rem"
@@ -99,30 +121,30 @@ spacing:
   dc-space-10: "2.5rem"
 components:
   button-primary:
-    backgroundColor: "{colors.dc-brand}"
-    textColor: "{colors.dc-on-brand}"
-    rounded: "{rounded.dc-radius-control}"
-    padding: ".625rem 1rem"
+    backgroundColor: "{colors.dc-cta-bg}"
+    textColor: "{colors.dc-cta-ink}"
+    rounded: "{rounded.dc-radius-pill}"
+    padding: ".625rem 1.125rem"
     height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.dc-brand-hover}"
+    backgroundColor: "{colors.dc-cta-bg-hover}"
   button-secondary:
-    backgroundColor: "{colors.dc-paper}"
+    backgroundColor: "{colors.dc-tonal-btn}"
     textColor: "{colors.dc-text}"
-    rounded: "{rounded.dc-radius-control}"
+    rounded: "{rounded.dc-radius-pill}"
     padding: ".625rem 1rem"
     height: "44px"
   button-quiet:
     backgroundColor: "transparent"
     textColor: "{colors.dc-brand-ink}"
-    rounded: "{rounded.dc-radius-control}"
+    rounded: "{rounded.dc-radius-pill}"
     padding: ".625rem 1rem"
     height: "44px"
   clinical-field:
-    backgroundColor: "{colors.dc-paper}"
+    backgroundColor: "{colors.dc-tonal-field}"
     textColor: "{colors.dc-text}"
     rounded: "{rounded.dc-radius-control}"
-    padding: "11px 12px"
+    padding: "11px 13px"
   navigation-active:
     backgroundColor: "{colors.dc-brand-soft}"
     textColor: "{colors.dc-brand-ink}"
@@ -132,7 +154,7 @@ components:
     backgroundColor: "{colors.dc-raised}"
     textColor: "{colors.dc-text}"
     rounded: "{rounded.dc-radius-pill}"
-    padding: "4px 8px"
+    padding: "4px 10px"
   panel:
     backgroundColor: "{colors.dc-paper}"
     textColor: "{colors.dc-text}"
@@ -140,21 +162,20 @@ components:
     padding: "{spacing.dc-space-6}"
 ---
 
-# Design System: DoctorChart
+# Design System: DoctorChart («Precisión Clínica»)
 
 ## Overview
 
-**Creative North Star: "Espacio clínico"**
+**Creative North Star: "Precisión Clínica"**
 
-Interfaz clínica precisa y tranquila: fondo gris azulado, superficies de lectura separadas por bordes suaves y acciones teal. La misma familia tipográfica sirve a navegación, datos y formularios; el tema oscuro conserva las funciones semánticas de cada color.
-
-El trabajo operativo domina la aplicación y las reservas. La superficie `/professionals` adopta el modo Persuade definido en el brief. Este documento describe código existente; no constituye una aprobación visual ni una certificación de cobertura.
+Identidad unificada entre `doctorchart-landing` y `doctorchart-app`: superficies minerales limpias en claro (`#f4f8f7` / `#ffffff`) y turno nocturno petrol profundo en oscuro (`#071316` / `#0d1f24`), bandas arquitectónicas de contraste (`#0c2b2f` / `#0b2428`) en encabezados de contexto clínico (panel de inicio, cabecera de paciente, paneles de acceso y ayuda), controles tonales sin bordes wireframe (`--dc-tonal-btn`, `--dc-tonal-field`) y tipografía geométrica autoalojada **`Google Sans`**.
 
 **Key Characteristics:**
 
-- Superficies neutrales con acciones y selección teal.
-- Tipografía única con escala en rem y ajuste de tamaño de letra.
-- Contexto clínico visible, formularios por categorías y estados con texto.
+- Misma familia visual y marca oficial SVG (`public/brand/`) que DoctorChart Landing, adaptada a alta densidad de trabajo clínico diario.
+- CTA primario en petrol profundo (`#103e42`) en modo claro y menta luminosa (`#c8efd9`) sobre tinta oscura (`#082326`) en modo oscuro, garantizando contraste WCAG AAA.
+- Controles secundarios e inputs tonales sin bordes ruidosos; foco nítido mediante `--dc-focus-ring`.
+- Escala tipográfica en `rem` compatible con el ajuste de tamaño de letra (`Normal` / `Grande` / `Muy grande`) y cifras tabulares en métricas, horarios y tablas.
 
 ## Colors
 

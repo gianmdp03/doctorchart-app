@@ -1,8 +1,8 @@
 :host { container: agenda / inline-size; }
 ng-icon { flex: none; font-size: 1rem; }
 button, select, summary { transition: background-color 160ms, border-color 160ms, box-shadow 160ms; }
-button:where(:not([type='submit'], .primary)), select { border-color: var(--agenda-rule); }
-button:focus-visible, select:focus-visible, .calendar-board:focus-visible { outline: 2px solid var(--agenda-accent); outline-offset: 2px; }
+button:where(:not([type='submit'], .primary)), select { border-color: transparent; }
+button:focus-visible, select:focus-visible, .calendar-board:focus-visible { outline: 2.5px solid var(--dc-focus); outline-offset: 2px; }
 .icon-button { display: inline-grid; place-items: center; inline-size: 44px; min-height: 44px; padding: 0; }
 
 .agenda {
@@ -23,9 +23,9 @@ button:focus-visible, select:focus-visible, .calendar-board:focus-visible { outl
 .date-range::first-letter { text-transform: uppercase; }
 .period-dates { margin: 4px 0 0; color: var(--agenda-muted); font-size: .765625rem; }
 .date-jump { width: 142px; --color-outline: var(--agenda-rule); --color-surface: var(--agenda-base); font-size: .84rem; }
-.view-switch { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--agenda-page); }
-.view-switch button { border: 0; background: transparent; min-height: 36px; padding: 5px 12px; color: var(--agenda-muted); }
-.view-switch button[aria-pressed='true'] { background: var(--dc-brand-soft); color: var(--dc-brand-ink); }
+.view-switch { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--dc-surface-subtle); }
+.view-switch button { border: 0; background: transparent; min-height: 36px; padding: 5px 13px; border-radius: 9px; color: var(--dc-text-secondary); font-weight: 600; }
+.view-switch button[aria-pressed='true'] { background: var(--dc-paper); color: var(--dc-brand-ink); font-weight: 700; box-shadow: var(--dc-shadow-sm); }
 
 .agenda-summary {
   display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px 16px;
@@ -78,7 +78,7 @@ button:focus-visible, select:focus-visible, .calendar-board:focus-visible { outl
   display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
   font-size: 1.4rem; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums;
 }
-.day-header.today strong { background: var(--agenda-accent); color: var(--dc-on-brand); }
+.day-header.today strong { background: var(--dc-cta-bg); color: var(--dc-cta-ink); }
 .single-day .day-header :is(button, div) { display: flex; justify-content: start; align-items: center; gap: 8px; padding-inline: 15px; }
 
 .hour-axis { position: sticky; left: 0; z-index: 3; background: var(--agenda-base); }

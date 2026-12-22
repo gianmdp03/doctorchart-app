@@ -8,8 +8,8 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <main class="plan-page">
       <section class="plan-card" aria-labelledby="plan-title">
-        <img src="/app/doctorchart-logo.svg" width="56" height="56" alt="DoctorChart" />
-        <p class="product">DoctorChart</p>
+        <img class="dc-img-light" src="/app/brand/dc-horizontal-color.svg" width="160" height="39" alt="DoctorChart" />
+        <img class="dc-img-dark" src="/app/brand/dc-horizontal-on-dark.svg" width="160" height="39" alt="DoctorChart" />
         <span class="plan-status">{{ hasPlan() ? 'Plan activo' : 'Sin plan activo' }}</span>
         <h1 id="plan-title">{{ hasPlan() ? 'Tu acceso ya está disponible' : 'Necesitás un plan para continuar' }}</h1>
         @if (!hasPlan()) {

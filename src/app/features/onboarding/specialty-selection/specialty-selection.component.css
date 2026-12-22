@@ -174,13 +174,12 @@
 }
 
 .specialty-card:hover {
-  border-color: var(--dc-blue-soft);
-  background: var(--dc-surface-low, #f8fafc);
-  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--dc-brand) 45%, var(--dc-outline));
+  background: var(--dc-surface-low);
 }
 
 .specialty-card.selected {
-  box-shadow: 0 0 0 1px #2563eb;
+  box-shadow: 0 0 0 1px var(--dc-brand);
   border-color: var(--dc-brand);
   background: var(--dc-brand-soft);
 }
@@ -190,7 +189,7 @@
   width: 1.125rem;
   height: 1.125rem;
   border-radius: 50%;
-  border: 2px solid var(--dc-outline, #cbd5e1);
+  border: 2px solid var(--dc-outline);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -199,7 +198,7 @@
 }
 
 .specialty-card.selected .card-radio {
-  border-color: var(--dc-blue);
+  border-color: var(--dc-brand);
 }
 
 .radio-circle {
@@ -211,7 +210,7 @@
 }
 
 .specialty-card.selected .radio-circle {
-  background: var(--dc-blue);
+  background: var(--dc-brand);
 }
 
 .card-body {
@@ -258,24 +257,27 @@
 .btn-confirm {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  background: var(--dc-blue);
-  color: var(--dc-on-brand);
+  min-height: 46px;
+  padding: 0.7rem 1.65rem;
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
   border: none;
-  border-radius: 0.625rem;
+  border-radius: var(--dc-radius-pill, 999px);
   font-weight: 600;
   font-size: 0.9375rem;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
 .btn-confirm:hover:not(:disabled) {
-  background: var(--dc-blue);
+  background: var(--dc-cta-bg-hover);
 }
 
 .btn-confirm:disabled {
-  background: var(--dc-text-muted);
+  background: var(--dc-surface-high);
+  color: var(--dc-text-muted);
   cursor: not-allowed;
   opacity: 0.7;
 }

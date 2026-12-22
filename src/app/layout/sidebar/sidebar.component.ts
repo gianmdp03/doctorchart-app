@@ -62,7 +62,11 @@ import { TurnosSetupService } from '../../features/scheduling/turnos-setup.servi
   },
 })
 export class SidebarComponent {
-  readonly logoSrc = environment.assetBasePath + '/doctorchart-logo.svg';
+  readonly logoSrc = environment.assetBasePath + '/brand/dc-glyph-color.svg';
+  readonly logoLight = environment.assetBasePath + '/brand/dc-horizontal-color.svg';
+  readonly logoDark = environment.assetBasePath + '/brand/dc-horizontal-on-dark.svg';
+  readonly glyphLight = environment.assetBasePath + '/brand/dc-glyph-color.svg';
+  readonly glyphDark = environment.assetBasePath + '/brand/dc-glyph-on-dark.svg';
   readonly specialtyService = inject(DoctorSpecialtyService);
   readonly authService = inject(AuthService);
   readonly workspace = inject(WorkspaceStore);

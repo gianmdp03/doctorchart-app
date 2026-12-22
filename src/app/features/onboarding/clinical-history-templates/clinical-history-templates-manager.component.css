@@ -235,13 +235,21 @@
 .tm-input {
   width: 100%;
   min-height: 44px;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--dc-control-line);
-  border-radius: var(--dc-radius-control, 10px);
-  background: var(--dc-paper);
+  padding: 0.55rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-control, 11px);
+  background: var(--dc-tonal-field);
   color: var(--dc-text);
   font-size: 0.9375rem;
   box-sizing: border-box;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.tm-input:focus {
+  outline: none;
+  background: var(--dc-paper);
+  border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 
 .tm-base-note {
@@ -311,8 +319,8 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0.5rem 1rem;
-  border-radius: var(--dc-radius-md, 0.5rem);
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--dc-radius-pill, 999px);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -333,14 +341,22 @@
 }
 
 .tm-btn-primary {
-  background: var(--dc-brand);
-  color: var(--dc-on-brand);
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
+}
+
+.tm-btn-primary:hover:not(:disabled) {
+  background: var(--dc-cta-bg-hover);
 }
 
 .tm-btn-secondary {
-  background: var(--dc-paper);
-  border-color: var(--dc-control-line);
+  background: var(--dc-tonal-btn);
+  border-color: transparent;
   color: var(--dc-text);
+}
+
+.tm-btn-secondary:hover:not(:disabled) {
+  background: var(--dc-tonal-btn-hover);
 }
 
 .tm-btn-ghost-danger {

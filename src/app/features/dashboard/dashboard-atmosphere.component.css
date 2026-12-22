@@ -5,8 +5,9 @@
   overflow: hidden;
   pointer-events: none;
   border-radius: inherit;
-  background: radial-gradient(ellipse at 100% 100%, rgb(64 131 107 / 10%), transparent 62%);
-  mask-image: linear-gradient(90deg, transparent 25%, #000 68%);
+  opacity: 0.42;
+  background: radial-gradient(ellipse at 96% 18%, rgb(200 239 217 / 12%), transparent 56%);
+  mask-image: linear-gradient(90deg, transparent 32%, #000 76%);
 }
 canvas {
   display: block;

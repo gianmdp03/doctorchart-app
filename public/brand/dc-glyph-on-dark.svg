@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">DoctorChart — Ascending Chart Glyph (On Dark)</title>
+  <g id="glyph">
+    <rect fill="#FFFFFF" x="44" y="128" width="36" height="54" rx="18"/>
+    <rect fill="#FFFFFF" x="110" y="90" width="36" height="92" rx="18"/>
+    <rect fill="#79D5CD" x="176" y="48" width="36" height="134" rx="18"/>
+    <rect fill="#FFFFFF" x="44" y="196" width="168" height="20" rx="10"/>
+  </g>
+</svg>

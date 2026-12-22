@@ -1,9 +1,11 @@
 .export-page {
   --account-accent: var(--dc-brand, #08767b);
-  --account-fill: var(--dc-brand, #08767b);
-  --account-soft: var(--dc-brand-soft, #e5f4f1);
-  --account-edge: var(--dc-outline, #dce5ea);
-  --account-muted: var(--dc-ink-secondary, #4f6471);
+  --account-fill: var(--dc-cta-bg, #103e42);
+  --account-fill-hover: var(--dc-cta-bg-hover, #0c2f32);
+  --account-on-accent: var(--dc-cta-ink, #f6faf8);
+  --account-soft: var(--dc-brand-soft, #e3f4f0);
+  --account-edge: var(--dc-outline, #d8e5e3);
+  --account-muted: var(--dc-ink-secondary, #465f63);
   max-width: 68rem;
   color-scheme: light dark;
 }
@@ -261,14 +263,14 @@
 }
 
 .export-actions .primary {
-  background: var(--dc-brand, #08767b);
-  border-color: var(--dc-brand, #08767b);
-  color: var(--dc-on-brand, #fff);
+  background: var(--dc-cta-bg, #103e42);
+  border-color: transparent;
+  color: var(--dc-cta-ink, #f6faf8);
 }
 
 .export-actions .primary:hover:not(:disabled) {
-  background: var(--dc-brand-hover, #06686d);
-  border-color: var(--dc-brand-hover, #06686d);
+  background: var(--dc-cta-bg-hover, #0c2f32);
+  border-color: transparent;
 }
 
 .export-aside {

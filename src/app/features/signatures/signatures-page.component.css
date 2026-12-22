@@ -73,12 +73,20 @@
 }
 
 .sig-field input {
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--dc-control-line);
-  border-radius: var(--dc-radius-control, 10px);
-  background: var(--dc-paper);
+  padding: 0.6rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-control, 11px);
+  background: var(--dc-tonal-field);
   color: var(--dc-text);
   font-size: 0.9375rem;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sig-field input:focus {
+  outline: none;
+  background: var(--dc-paper);
+  border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 
 .sig-checkbox {

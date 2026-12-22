@@ -1,8 +1,8 @@
-/* Active private-shell & directory M3 utility classes (dead prototype rules pruned). */
+/* Active private-shell & directory utility classes — aligned with Precisión Clínica tokens. */
 
 .search-icon {
-  color: var(--md-sys-color-on-surface-variant);
-  margin-right: 0.75rem;
+  color: var(--dc-text-muted);
+  margin-right: 0.65rem;
   display: flex;
   align-items: center;
 }
@@ -11,21 +11,21 @@
   flex: 1;
   border: none;
   background: transparent;
-  font-family: var(--md-ref-typeface-plain);
-  font-size: 0.95rem;
-  color: var(--md-sys-color-on-surface);
+  font-family: var(--dc-font);
+  font-size: 0.9375rem;
+  color: var(--dc-text);
   min-width: 140px;
 }
 
 .search-input::placeholder {
-  color: var(--md-sys-color-outline);
+  color: var(--dc-text-muted);
 }
 
 /* --- PATIENT QUICK BANNER --- */
 .patient-quick-banner {
-  background: linear-gradient(90deg, #e0f2f1 0%, var(--md-sys-color-surface-container) 100%);
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
-  padding: 0.85rem 1.75rem;
+  background: var(--dc-surface-subtle);
+  border-bottom: 1px solid var(--dc-line);
+  padding: 0.85rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -36,26 +36,25 @@
 .patient-identity {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.85rem;
 }
 
 .patient-avatar {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--md-shape-m);
-  background-color: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--dc-radius-control);
+  background-color: var(--dc-brand-soft);
+  color: var(--dc-brand-ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--md-ref-typeface-brand);
-  font-size: 1.25rem;
+  font-family: var(--dc-font);
+  font-size: 1.05rem;
   font-weight: 700;
-  box-shadow: var(--md-elevation-1);
 }
 
 .patient-titles h2 {
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -65,122 +64,119 @@
 .patient-meta {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  font-size: 0.82rem;
-  color: var(--md-sys-color-secondary);
+  gap: 0.85rem;
+  font-size: 0.8125rem;
+  color: var(--dc-text-secondary);
   margin-top: 0.15rem;
 }
 
 .patient-metrics-strip {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
 .metric-pill {
-  background-color: var(--md-sys-color-surface-container-lowest);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: var(--md-shape-full);
+  background-color: var(--dc-paper);
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-pill);
   padding: 0.35rem 0.85rem;
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .metric-pill .label {
   font-size: 0.72rem;
-  text-transform: uppercase;
-  color: var(--md-sys-color-secondary);
+  color: var(--dc-text-muted);
   font-weight: 600;
 }
 
 .metric-pill .val {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: var(--md-sys-color-primary);
+  color: var(--dc-brand-ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .metric-pill .sub {
   font-size: 0.72rem;
-  color: var(--md-sys-color-tertiary);
+  color: var(--dc-text-secondary);
   font-weight: 500;
 }
 
 .app-view {
   display: block;
-  animation: fadeIn 300ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* --- M3 BUTTONS --- */
+/* --- SHARED BUTTONS --- */
 .m3-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.6rem 1.35rem;
-  font-family: var(--md-ref-typeface-brand);
-  font-size: 0.9rem;
-  font-weight: 500;
+  padding: 0.6rem 1.15rem;
+  font-family: var(--dc-font);
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
   text-decoration: none;
-  border: none;
+  border: 1px solid transparent;
   user-select: none;
   border-radius: var(--dc-radius-control);
   min-height: 44px;
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-dur-fast) ease, transform var(--dc-dur-fast) var(--dc-ease-out);
 }
 
 .m3-button-tonal {
-  background-color: var(--dc-brand-soft);
-  color: var(--dc-brand-ink);
+  background-color: var(--dc-tonal-btn);
+  color: var(--dc-text);
 }
 
 .m3-button-tonal:hover {
-  background-color: var(--dc-raised);
+  background-color: var(--dc-tonal-btn-hover);
 }
 
-/* --- M3 CHIPS & BADGES --- */
+/* --- SHARED CHIPS & BADGES --- */
 .m3-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   padding: 0.35rem 0.8rem;
-  border-radius: var(--md-shape-s);
+  border-radius: var(--dc-radius-control);
   font-size: 0.8rem;
-  font-weight: 500;
-  background-color: var(--md-sys-color-surface-container-low);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  color: var(--md-sys-color-on-surface-variant);
+  font-weight: 600;
+  background-color: var(--dc-tonal-btn);
+  border: 1px solid transparent;
+  color: var(--dc-text-secondary);
 }
 
 .m3-chip.filter-active {
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-  border-color: transparent;
+  background-color: var(--dc-brand-soft);
+  color: var(--dc-brand-ink);
+  box-shadow: inset 0 0 0 1.5px var(--dc-brand-soft-border);
 }
 
 .m3-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--md-shape-full);
-  font-size: 0.75rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--dc-radius-pill);
+  font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .badge-success {
-  background-color: var(--md-sys-color-success-container);
-  color: var(--md-sys-color-on-success-container);
+  background-color: var(--dc-positive-soft);
+  color: var(--dc-positive);
 }
 
 .badge-info {
-  background-color: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+  background-color: var(--dc-brand-soft);
+  color: var(--dc-brand-ink);
 }
 
 /* --- PATIENT LIST DIRECTORY --- */
@@ -189,7 +185,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   flex-wrap: wrap;
 }
 
@@ -205,9 +201,53 @@
   }
 }
 
-.inline-confirmation { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 18px; margin: 16px 0; border: 1px solid var(--dc-outline, #dce7e9); border-radius: 12px; background: var(--dc-surface-high, #f1f5f9); color: var(--dc-ink, #0f172a); font-size: .8125rem; }
-.inline-confirmation p { flex: 1 1 220px; margin: 0; overflow-wrap: anywhere; }
-.inline-confirmation button { padding: 9px 14px; border: 1px solid var(--dc-outline, #dce7e9); border-radius: 8px; background: var(--dc-surface, #fff); color: var(--dc-teal-ink, #006874); font: inherit; cursor: pointer; }
-.inline-confirmation button:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 3px; }
-.inline-confirmation button:disabled { opacity: .55; cursor: default; }
-.workspace-shortcuts { display: flex; justify-content: flex-end; padding-bottom: 16px; color: var(--dc-teal-ink, #006874); font-size: .8125rem; }
+.inline-confirmation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  border: 1px solid color-mix(in srgb, var(--dc-danger) 30%, transparent);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-danger-soft);
+  color: var(--dc-danger);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.inline-confirmation p {
+  flex: 1 1 220px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.inline-confirmation button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inline-confirmation button:focus-visible {
+  outline: 2.5px solid var(--dc-focus);
+  outline-offset: 2px;
+}
+
+.inline-confirmation button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.workspace-shortcuts {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 12px;
+  color: var(--dc-brand-ink);
+  font-size: 0.8125rem;
+}

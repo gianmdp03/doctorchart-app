@@ -1,71 +1,143 @@
-/* DoctorChart: one palette shared by Material and clinical components. */
+/* ==========================================================================
+   DoctorChart App Design Tokens — "Precisión Clínica"
+   Unified with DoctorChart Landing:
+   Mineral Clinical Daylight (Light) & Deep Petrol Night Shift (Dark)
+   Brand Signature: Deep Petrol #103E42 · Clinical Teal #08767B / #79D5CD · Mint #C8EFD9
+   ========================================================================== */
 :root {
   color-scheme: light;
-  --dc-brand: #08767b;
-  --dc-brand-hover: #06686d;
-  --dc-brand-soft: #e5f4f1;
-  --dc-brand-ink: #08666a;
-  --dc-blue: #285cd6;
-  --dc-blue-soft: #edf2ff;
-  --dc-canvas: #f3f6f8;
+
+  /* Official Brand Core */
+  --dc-petrol: #103e42;
+  --dc-petrol-deep: #092629;
+  --dc-petrol-light: #18575c;
+  --dc-mint: #c8efd9;
+  --dc-mint-hover: #dcf6e7;
+  --dc-teal-luminous: #79d5cd;
+
+  /* Light Mode: Mineral Clinical Daylight */
+  --dc-bg: #f4f8f7;
+  --dc-canvas: #f4f8f7;
   --dc-paper: #ffffff;
-  --dc-subtle: #f7f9fa;
-  --dc-raised: #edf2f5;
-  --dc-text: #19313f;
-  --dc-text-secondary: #4f6471;
-  --dc-text-muted: #5f7380;
-  --dc-line: #dce5ea;
-  --dc-control-line: #738793;
-  --dc-danger: #b63245;
-  --dc-danger-soft: #fff0f1;
-  --dc-positive: #16744d;
-  --dc-positive-soft: #e8f5ed;
-  --dc-caution: #865a13;
-  --dc-caution-soft: #fff5df;
-  --dc-violet: #7051a4;
-  --dc-violet-soft: #f1edfa;
-  --dc-pink: #a63f6c;
-  --dc-pink-soft: #fbeef4;
-  --dc-on-brand: #ffffff;
-  --dc-scrim: rgb(16 35 47 / 46%);
+  --dc-surface: #ffffff;
+  --dc-subtle: #eaf2f1;
+  --dc-surface-subtle: #eaf2f1;
+  --dc-raised: #e1ecea;
+  --dc-surface-elevated: #ffffff;
+  --dc-header-bg: rgba(255, 255, 255, 0.92);
 
-  --dc-font: 'Google Sans', sans-serif;
-  --dc-font-display: 'Instrument Serif', Georgia, serif;
-  --dc-public-petrol: #103e42;
-  --dc-public-petrol-light: #1c5957;
-  --dc-public-mint: #c8efd9;
-  --dc-public-on-petrol: #f6faf7;
-  --dc-public-muted-on-petrol: #d3e5e0;
-  --dc-space-2: .5rem;
-  --dc-space-3: .75rem;
-  --dc-space-4: 1rem;
-  --dc-space-6: 1.5rem;
-  --dc-radius-sm: 6px;
-  --dc-radius-control: 10px;
-  --dc-radius-card: 16px;
-  --dc-radius-pill: 999px;
-  --dc-shadow-sm: 0 2px 5px rgb(25 49 63 / 5%);
-  --dc-shadow-panel: 0 8px 28px rgb(25 49 63 / 7%);
-  --dc-shadow-overlay: 0 18px 54px rgb(16 35 47 / 18%);
-  --dc-focus: var(--dc-blue);
-  --dc-motion: 160ms;
-  --dc-ease: cubic-bezier(.2, .8, .2, 1);
-  --dc-control-height: 44px;
-  --app-header-height: 72px;
-  --tonal-btn-bg: rgba(0, 0, 0, 0.05);
-  --tonal-btn-hover: rgba(0, 0, 0, 0.09);
-  --tonal-btn-active: rgba(0, 0, 0, 0.12);
-  --tonal-field-bg: rgba(0, 0, 0, 0.045);
-  --tonal-field-hover: rgba(0, 0, 0, 0.07);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2319313f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  /* Architectural Deep Petrol Contrast Band (Dashboard / Patient Banner / Auth Split) */
+  --dc-contrast-bg: #0c2b2f;
+  --dc-contrast-surface: #12393e;
+  --dc-contrast-surface-hover: #18474d;
+  --dc-contrast-ink: #f4faf8;
+  --dc-contrast-muted: #c6dedb;
+  --dc-contrast-subtle: #96b9b5;
+  --dc-contrast-line: rgba(200, 239, 217, 0.16);
 
-  /* Existing component vocabulary remains compatible during the migration. */
-  --dc-surface: var(--dc-paper);
-  --dc-surface-low: var(--dc-subtle);
-  --dc-surface-high: var(--dc-raised);
+  /* Inks (WCAG AA/AAA verified) */
+  --dc-text: #0f262b;
+  --dc-text-secondary: #2e484f;
+  --dc-text-muted: #4b676e;
   --dc-ink: var(--dc-text);
   --dc-ink-secondary: var(--dc-text-secondary);
   --dc-ink-muted: var(--dc-text-muted);
+
+  /* Interactive Brand Tokens */
+  --dc-brand: #08767b;
+  --dc-brand-hover: #065f63;
+  --dc-brand-ink: #075b60;
+  --dc-on-brand: #ffffff;
+  --dc-brand-on: #ffffff;
+  --dc-brand-soft: #e1f4f1;
+  --dc-brand-soft-border: rgba(8, 118, 123, 0.28);
+
+  /* Primary CTA (Committed Deep Petrol in Light, Luminous Mint in Dark) */
+  --dc-cta-bg: #103e42;
+  --dc-cta-hover: #0a2c2f;
+  --dc-cta-ink: #f6faf8;
+
+  /* Clinical Semantic Feedback */
+  --dc-blue: #1d56c4;
+  --dc-blue-soft: #ebf2ff;
+  --dc-positive: #0f6b45;
+  --dc-positive-soft: #e3f5ec;
+  --dc-danger: #b42336;
+  --dc-danger-soft: #fef1f2;
+  --dc-caution: #85520c;
+  --dc-caution-soft: #fef5e2;
+  --dc-violet: #6645a3;
+  --dc-violet-soft: #f2edfc;
+  --dc-pink: #a63a69;
+  --dc-pink-soft: #fceef4;
+  --dc-scrim: rgba(9, 38, 41, 0.48);
+
+  /* Structural Hairlines */
+  --dc-line: rgba(15, 38, 43, 0.1);
+  --dc-line-strong: rgba(15, 38, 43, 0.18);
+  --dc-control-line: rgba(15, 38, 43, 0.2);
+
+  /* Borderless Tonal Control Surfaces */
+  --dc-tonal-btn: rgba(15, 38, 43, 0.06);
+  --dc-tonal-btn-hover: rgba(15, 38, 43, 0.11);
+  --dc-tonal-btn-active: rgba(15, 38, 43, 0.15);
+  --dc-tonal-field: rgba(15, 38, 43, 0.055);
+  --dc-tonal-field-hover: rgba(15, 38, 43, 0.085);
+
+  --tonal-btn-bg: var(--dc-tonal-btn);
+  --tonal-btn-hover: var(--dc-tonal-btn-hover);
+  --tonal-btn-active: var(--dc-tonal-btn-active);
+  --tonal-field-bg: var(--dc-tonal-field);
+  --tonal-field-hover: var(--dc-tonal-field-hover);
+
+  /* Typography — Crisp Geometric Humanist Google Sans Everywhere */
+  --dc-font: 'Google Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --dc-font-display: var(--dc-font);
+
+  /* Legacy Public Aliases mapped to Official Brand Core */
+  --dc-public-petrol: var(--dc-petrol);
+  --dc-public-petrol-light: var(--dc-petrol-light);
+  --dc-public-mint: var(--dc-mint);
+  --dc-public-on-petrol: var(--dc-contrast-ink);
+  --dc-public-muted-on-petrol: var(--dc-contrast-muted);
+
+  /* Spacing & Shape Scale */
+  --dc-space-1: 0.25rem;
+  --dc-space-2: 0.5rem;
+  --dc-space-3: 0.75rem;
+  --dc-space-4: 1rem;
+  --dc-space-5: 1.25rem;
+  --dc-space-6: 1.5rem;
+  --dc-space-8: 2rem;
+  --dc-space-10: 2.5rem;
+
+  --dc-radius-sm: 6px;
+  --dc-radius-control: 12px;
+  --dc-radius-card: 16px;
+  --dc-radius-pill: 999px;
+
+  /* Elevation */
+  --dc-shadow-sm: 0 2px 6px -2px rgba(12, 43, 47, 0.06);
+  --dc-shadow-card: 0 12px 28px -18px rgba(12, 43, 47, 0.14);
+  --dc-shadow-panel: 0 14px 32px -20px rgba(12, 43, 47, 0.16);
+  --dc-shadow-popover: 0 20px 44px -14px rgba(12, 43, 47, 0.22);
+  --dc-shadow-overlay: 0 20px 44px -14px rgba(12, 43, 47, 0.22);
+
+  /* Focus & Motion Grammar */
+  --dc-focus: var(--dc-brand);
+  --dc-motion: 160ms;
+  --dc-dur-fast: 160ms;
+  --dc-dur-med: 260ms;
+  --dc-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dc-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dc-control-height: 44px;
+  --app-header-height: 64px;
+
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%232e484f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Component Vocabulary Aliases */
+  --dc-surface-low: var(--dc-subtle);
+  --dc-surface-high: var(--dc-raised);
   --dc-outline: var(--dc-line);
   --dc-teal-ink: var(--dc-brand-ink);
   --dc-teal-surface: var(--dc-brand-soft);
@@ -84,7 +156,7 @@
 
   --font-sans: var(--dc-font);
   --font-serif: var(--dc-font);
-  --font-mono: var(--dc-font);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --background: var(--dc-canvas);
   --foreground: var(--dc-text);
   --card: var(--dc-paper);
@@ -118,6 +190,7 @@
   --chart-4: var(--dc-caution);
   --chart-5: var(--dc-pink);
 
+  /* Material 3 System Aliases */
   --md-sys-color-primary: var(--dc-brand);
   --md-sys-color-on-primary: var(--dc-on-brand);
   --md-sys-color-primary-container: var(--dc-brand-soft);
@@ -151,11 +224,11 @@
   --md-sys-color-surface-container-low: var(--dc-subtle);
   --md-sys-color-surface-container: var(--dc-raised);
   --md-sys-color-surface-container-high: var(--dc-raised);
-  --md-sys-color-surface-container-highest: var(--dc-line);
+  --md-sys-color-surface-container-highest: var(--dc-line-strong);
   --md-sys-color-outline: var(--dc-control-line);
   --md-sys-color-outline-variant: var(--dc-line);
-  --md-sys-color-shadow: #10232f;
-  --md-sys-color-scrim: #10232f;
+  --md-sys-color-shadow: #092629;
+  --md-sys-color-scrim: #092629;
   --md-ref-typeface-brand: var(--dc-font);
   --md-ref-typeface-plain: var(--dc-font);
   --md-shape-xs: var(--dc-radius-sm);
@@ -169,7 +242,7 @@
   --md-elevation-3: var(--dc-shadow-overlay);
   --md-elevation-4: var(--dc-shadow-overlay);
   --md-sys-motion-standard: var(--dc-motion) var(--dc-ease);
-  --md-sys-motion-emphasized: 220ms var(--dc-ease);
+  --md-sys-motion-emphasized: 240ms var(--dc-ease);
 
   --md-surface-container-lowest: var(--md-sys-color-surface-container-lowest);
   --md-surface-container-low: var(--md-sys-color-surface-container-low);
@@ -190,7 +263,7 @@
   --dc-on-primary: var(--dc-on-brand);
   --dc-primary-surface: var(--dc-brand-soft);
 
-  /* Material controls and overlays use the same state vocabulary. */
+  /* Angular Material Controls & Overlays */
   --mat-sys-primary: var(--dc-brand);
   --mat-sys-on-primary: var(--dc-on-brand);
   --mat-sys-primary-container: var(--dc-brand-soft);
@@ -208,49 +281,90 @@
   --mat-sys-label-large-font: var(--dc-font);
 }
 
+/* ==========================================================================
+   Dark Mode: Deep Petrol Night Shift (1:1 aligned with DoctorChart Landing)
+   ========================================================================== */
 :root.dark {
   color-scheme: dark;
+
+  --dc-bg: #071316;
+  --dc-canvas: #071316;
+  --dc-paper: #0d1f24;
+  --dc-surface: #0d1f24;
+  --dc-subtle: #132a30;
+  --dc-surface-subtle: #132a30;
+  --dc-raised: #18343c;
+  --dc-surface-elevated: #142d34;
+  --dc-header-bg: rgba(13, 31, 36, 0.92);
+
+  --dc-contrast-bg: #091d22;
+  --dc-contrast-surface: #102a31;
+  --dc-contrast-surface-hover: #173841;
+  --dc-contrast-ink: #edf6f5;
+  --dc-contrast-muted: #c0d8d5;
+  --dc-contrast-subtle: #8eabaa;
+  --dc-contrast-line: rgba(121, 213, 205, 0.18);
+
+  --dc-text: #edf6f5;
+  --dc-text-secondary: #bdd6d3;
+  --dc-text-muted: #90b1ae;
+
   --dc-brand: #79d5cd;
-  --dc-brand-hover: #a1e3dd;
-  --dc-brand-soft: #173d3e;
-  --dc-brand-ink: #91dfd7;
-  --dc-blue: #a5c0ff;
-  --dc-blue-soft: #203650;
-  --dc-canvas: #101c23;
-  --dc-paper: #182830;
-  --dc-subtle: #14232b;
-  --dc-raised: #21343d;
-  --dc-text: #e6eef1;
-  --dc-text-secondary: #bbcbd2;
-  --dc-text-muted: #a1b5bf;
-  --dc-line: #344a55;
-  --dc-control-line: #748e9c;
-  --dc-danger: #ffb3bd;
-  --dc-danger-soft: #452b34;
-  --dc-positive: #96d7b0;
-  --dc-positive-soft: #203d31;
-  --dc-caution: #f2ce85;
-  --dc-caution-soft: #413621;
-  --dc-violet: #d0b9f6;
-  --dc-violet-soft: #342d46;
-  --dc-pink: #f2b3ce;
-  --dc-pink-soft: #432e3c;
-  --dc-on-brand: #102c30;
-  --dc-scrim: rgb(0 9 15 / 68%);
-  --dc-shadow-sm: 0 2px 5px rgb(0 0 0 / 12%);
-  --dc-shadow-panel: 0 8px 28px rgb(0 0 0 / 16%);
-  --dc-shadow-overlay: 0 18px 54px rgb(0 0 0 / 38%);
-  --tonal-btn-bg: rgba(255, 255, 255, 0.08);
-  --tonal-btn-hover: rgba(255, 255, 255, 0.14);
-  --tonal-btn-active: rgba(255, 255, 255, 0.18);
-  --tonal-field-bg: rgba(255, 255, 255, 0.06);
-  --tonal-field-hover: rgba(255, 255, 255, 0.09);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e6eef1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --dc-brand-hover: #9ce3dd;
+  --dc-brand-ink: #8ee2da;
+  --dc-on-brand: #061c1f;
+  --dc-brand-on: #061c1f;
+  --dc-brand-soft: rgba(121, 213, 205, 0.14);
+  --dc-brand-soft-border: rgba(121, 213, 205, 0.34);
+
+  /* Luminous Mint Primary CTA on Dark Surfaces */
+  --dc-cta-bg: #c8efd9;
+  --dc-cta-hover: #dcf6e7;
+  --dc-cta-ink: #082326;
+
+  --dc-blue: #93c5fd;
+  --dc-blue-soft: rgba(59, 130, 246, 0.18);
+  --dc-positive: #6ee7b7;
+  --dc-positive-soft: rgba(16, 185, 129, 0.15);
+  --dc-danger: #fda4af;
+  --dc-danger-soft: rgba(244, 63, 94, 0.16);
+  --dc-caution: #fcd34d;
+  --dc-caution-soft: rgba(245, 158, 11, 0.16);
+  --dc-violet: #d8b4fe;
+  --dc-violet-soft: rgba(168, 85, 247, 0.18);
+  --dc-pink: #f9a8d4;
+  --dc-pink-soft: rgba(236, 72, 153, 0.18);
+  --dc-scrim: rgba(0, 8, 12, 0.72);
+
+  --dc-line: rgba(189, 214, 211, 0.14);
+  --dc-line-strong: rgba(189, 214, 211, 0.24);
+  --dc-control-line: rgba(189, 214, 211, 0.28);
+
+  --dc-tonal-btn: rgba(255, 255, 255, 0.08);
+  --dc-tonal-btn-hover: rgba(255, 255, 255, 0.14);
+  --dc-tonal-btn-active: rgba(255, 255, 255, 0.19);
+  --dc-tonal-field: rgba(255, 255, 255, 0.065);
+  --dc-tonal-field-hover: rgba(255, 255, 255, 0.1);
+
+  --dc-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+  --dc-shadow-card: 0 18px 40px -22px rgba(0, 0, 0, 0.52);
+  --dc-shadow-panel: 0 18px 40px -22px rgba(0, 0, 0, 0.52);
+  --dc-shadow-popover: 0 24px 52px -12px rgba(0, 0, 0, 0.68);
+  --dc-shadow-overlay: 0 24px 52px -12px rgba(0, 0, 0, 0.68);
+
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23bdd6d3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dc-motion: 0ms; }
+  :root {
+    --dc-motion: 0ms;
+    --dc-dur-fast: 0ms;
+    --dc-dur-med: 0ms;
+  }
 }
+
 @media (max-width: 1024px), (max-width: 1200px) and (pointer: coarse) {
-  :root { --app-header-height: 55px; }
+  :root {
+    --app-header-height: 56px;
+  }
 }

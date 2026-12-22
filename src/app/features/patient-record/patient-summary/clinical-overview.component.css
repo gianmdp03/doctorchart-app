@@ -17,15 +17,16 @@
 .header-actions { gap: .5rem; flex-wrap: wrap; }
 .refresh-button, .edit-link {
   min-height: 44px;
-  border: 1px solid var(--dc-line);
-  border-radius: .6rem;
-  background: var(--dc-paper);
-  color: var(--dc-brand-ink);
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-pill, 999px);
+  background: var(--dc-tonal-btn);
+  color: var(--dc-ink);
   cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 .refresh-button { display: grid; place-items: center; width: 44px; }
-.edit-link { gap: .4rem; padding: .55rem .8rem; font-size: .8125rem; font-weight: 600; }
-.refresh-button:hover, .edit-link:hover { background: var(--dc-brand-soft); }
+.edit-link { gap: .4rem; padding: .55rem 1rem; font-size: .84rem; font-weight: 600; }
+.refresh-button:hover, .edit-link:hover { background: var(--dc-tonal-btn-hover); color: var(--dc-brand-ink); }
 button:disabled { opacity: .55; cursor: default; }
 .overview-grid, .source-panel, .loading-grid, .feedback {
   border: 1px solid var(--dc-line);

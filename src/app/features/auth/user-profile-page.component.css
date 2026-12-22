@@ -174,12 +174,20 @@ dd {
   min-width: 0;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid var(--dc-outline, #cbd5e1);
-  border-radius: 10px;
-  background: var(--dc-surface, #fff);
-  color: var(--dc-ink, #0f172a);
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-control, 11px);
+  background: var(--dc-tonal-field);
+  color: var(--dc-ink);
   font: inherit;
   font-size: 0.875rem;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.dc-input:focus {
+  outline: none;
+  background: var(--dc-surface);
+  border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 
 .dc-input:focus-visible {
@@ -316,10 +324,10 @@ dd {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
-  background: #fef2f2;
-  color: #991b1b;
+  border: 1px solid color-mix(in srgb, var(--dc-danger) 30%, transparent);
+  border-radius: 12px;
+  background: var(--dc-danger-soft);
+  color: var(--dc-danger);
   font-size: 0.8125rem;
 }
 
@@ -335,11 +343,11 @@ dd {
 }
 
 .inline-feedback--ok {
-  color: #0f766e;
+  color: var(--dc-positive);
 }
 
 .inline-feedback--error {
-  color: #b91c1c;
+  color: var(--dc-danger);
 }
 
 .letterhead-preview-wrap {
@@ -444,27 +452,37 @@ dd {
   align-items: center;
   justify-content: center;
   padding: 10px 16px;
-  border: 1px solid var(--dc-outline, #dce7e9);
-  border-radius: 10px;
-  background: var(--dc-surface, #fff);
-  color: var(--dc-teal-ink, #006874);
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-pill, 999px);
+  background: var(--dc-tonal-btn);
+  color: var(--dc-ink);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.84rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   min-height: 44px;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.profile-button:hover:not(:disabled) {
+  background: var(--dc-tonal-btn-hover);
 }
 
 .profile-button.profile-button--primary {
-  background: var(--md-sys-color-primary, #006874);
-  border-color: var(--md-sys-color-primary, #006874);
-  color: var(--md-sys-color-on-primary, #ffffff);
+  background: var(--dc-cta-bg);
+  border-color: transparent;
+  color: var(--dc-cta-ink);
+}
+
+.profile-button.profile-button--primary:hover:not(:disabled) {
+  background: var(--dc-cta-bg-hover);
 }
 
 .profile-button--danger {
-  color: #b91c1c;
-  border-color: #fecaca;
+  color: var(--dc-danger);
+  background: var(--dc-danger-soft);
+  border-color: transparent;
 }
 
 .profile-button:focus-visible {

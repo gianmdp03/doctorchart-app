@@ -1,13 +1,104 @@
+.switch-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--dc-scrim);
+}
 
-.switch-backdrop { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px; background: var(--dc-scrim); }
-.switch-backdrop section { width: min(100%, 520px); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 28px; border-radius: var(--dc-radius-card); background: var(--dc-paper); color: var(--dc-text); box-shadow: var(--dc-shadow-overlay); }
-h2 { margin: 0 0 12px; font-size: 1.25rem; font-weight: 650; letter-spacing: -.02em; }
-p { margin: 0 0 24px; font-size: .875rem; line-height: 1.65; color: var(--dc-text-secondary); }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
-button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--dc-control-line); border-radius: var(--dc-radius-control); background: var(--dc-paper); color: var(--dc-text); font: inherit; font-size: .8125rem; font-weight: 550; cursor: pointer; }
-.actions button:first-child { border-color: transparent; background: var(--dc-brand); color: var(--dc-on-brand); }
-button:hover { border-color: var(--dc-brand); }
-button:focus-visible { outline: 2px solid var(--dc-focus); outline-offset: 3px; }
-.switch-notice { position: fixed; inset-inline: 20px; bottom: 20px; z-index: 10001; padding: 16px 20px; border-radius: var(--dc-radius-card); background: var(--dc-paper); color: var(--dc-text); box-shadow: var(--dc-shadow-overlay); font-size: .875rem; }
-.switch-notice button { margin-left: 12px; }
-@media (max-width: 600px) { .switch-backdrop section { padding: 24px 20px; } .actions button { width: 100%; } .switch-notice { inset-inline: 12px; bottom: 12px; } }
+.switch-backdrop section {
+  width: min(100%, 520px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 28px;
+  border: 1px solid var(--dc-line);
+  border-radius: 18px;
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  box-shadow: var(--dc-shadow-popover);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+p {
+  margin: 0 0 22px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--dc-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-tonal-btn);
+  color: var(--dc-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dc-dur-fast) ease;
+}
+
+button:hover {
+  background: var(--dc-tonal-btn-hover);
+}
+
+.actions button:first-child {
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
+}
+
+.actions button:first-child:hover {
+  background: var(--dc-cta-hover);
+}
+
+button:focus-visible {
+  outline: 2.5px solid var(--dc-focus);
+  outline-offset: 2px;
+}
+
+.switch-notice {
+  position: fixed;
+  inset-inline: 20px;
+  bottom: 20px;
+  z-index: 10001;
+  padding: 14px 18px;
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-card);
+  background: var(--dc-paper);
+  color: var(--dc-text);
+  box-shadow: var(--dc-shadow-popover);
+  font-size: 0.875rem;
+}
+
+.switch-notice button {
+  margin-left: 12px;
+}
+
+@media (max-width: 600px) {
+  .switch-backdrop section {
+    padding: 24px 20px;
+  }
+  .actions button {
+    width: 100%;
+  }
+  .switch-notice {
+    inset-inline: 12px;
+    bottom: 12px;
+  }
+}

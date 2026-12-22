@@ -13,7 +13,8 @@ import { PdfPreviewModalComponent } from '../../shared/pdf-preview-modal/pdf-pre
 
 @Component({ selector: 'app-private-shell', imports: [ClinicalSwitchDialogComponent, PdfPreviewModalComponent, NoPlanComponent, RouterOutlet, HeaderComponent, SidebarComponent, LoginPageComponent], templateUrl: './private-shell.component.html', styleUrls: ['../../app.css', './material.scss', '../../../styles-m3-private.css'], encapsulation: ViewEncapsulation.None })
 export class PrivateShellComponent {
-  readonly logoSrc = environment.assetBasePath + '/doctorchart-logo.svg';
+  readonly logoSrc = environment.assetBasePath + '/brand/dc-glyph-color.svg';
+  readonly logoDarkSrc = environment.assetBasePath + '/brand/dc-glyph-on-dark.svg';
   readonly documents = inject(ClinicalDocumentPrintService);
   readonly authService = inject(AuthService);
   readonly coordinator = inject(SessionCoordinatorService);

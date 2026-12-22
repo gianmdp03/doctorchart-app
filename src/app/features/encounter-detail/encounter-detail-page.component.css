@@ -1,8 +1,8 @@
 :host { display: block; width: 100%; }
 .encounter-page { display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 0; max-width: 1200px; }
 .page-heading { display: grid; justify-items: start; gap: 12px; }
-.back-link { border-color: var(--dc-control-line); background: var(--dc-paper); color: var(--dc-brand-ink); }
-.back-link:hover { background: var(--dc-brand-soft); }
+.back-link { border-color: transparent; border-radius: var(--dc-radius-pill, 999px); background: var(--dc-tonal-btn); color: var(--dc-ink); }
+.back-link:hover { background: var(--dc-tonal-btn-hover); color: var(--dc-brand-ink); }
 h1 { margin: 0; color: var(--dc-ink, #0f172a); font-weight: 700; font-size: 1.75rem; letter-spacing: -.03em; line-height: 1.25; }
 .patient-heading p { margin: 0; color: var(--dc-ink-secondary, #52647a); font-size: .8125rem; line-height: 1.6; }
 .encounter-overview { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; padding: 24px; background: var(--dc-surface, #fff); border: 1px solid var(--dc-outline, #dce7e9); border-radius: 16px; }
@@ -11,16 +11,18 @@ h1 { margin: 0; color: var(--dc-ink, #0f172a); font-weight: 700; font-size: 1.75
 h2 { margin: 0 0 6px; color: var(--dc-ink, #0f172a); font-size: 1.125rem; font-weight: 650; overflow-wrap: anywhere; }
 .recorded-at { display: flex; flex-direction: column; gap: 6px; padding-right: 18px; color: var(--dc-ink, #0f172a); font-size: .8125rem; }
 .recorded-at span { font-size: .6875rem; color: var(--dc-ink-secondary, #52647a); }
-.page-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 10px 16px; border-radius: 10px; font: inherit; font-size: .8125rem; font-weight: 600; text-decoration: none; cursor: pointer; }
-.secondary { border: 1px solid var(--dc-outline, #dce7e9); background: var(--dc-surface, #fff); color: var(--dc-ink-secondary, #52647a); }
-.primary { border: 1px solid var(--md-sys-color-primary); background: var(--dc-brand); color: var(--dc-on-brand); border-color: transparent; border-radius: var(--dc-radius-control); min-height: var(--dc-control-height); }
+.page-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 16px; border-radius: var(--dc-radius-pill, 999px); font: inherit; font-size: .84rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
+.secondary { border: 1px solid transparent; background: var(--dc-tonal-btn); color: var(--dc-ink); }
+.secondary:hover:not(:disabled) { background: var(--dc-tonal-btn-hover); }
+.primary { border: 1px solid transparent; background: var(--dc-cta-bg); color: var(--dc-cta-ink); border-radius: var(--dc-radius-pill, 999px); min-height: var(--dc-control-height); }
+.primary:hover:not(:disabled) { background: var(--dc-cta-bg-hover); }
 .page-button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 3px; }
 .page-button:disabled { opacity: .55; cursor: default; }
 .consultation-metadata, .encounter-content.is-editing { padding: 24px; border: 1px solid var(--dc-outline, #dce7e9); border-radius: 14px; background: var(--dc-surface, #fff); }
 .consultation-metadata p { color: var(--dc-ink-secondary, #52647a); font-size: .8125rem; }
 .consultation-metadata label { display: flex; flex-direction: column; gap: 8px; max-width: 400px; margin-top: 16px; font-size: .8125rem; color: var(--dc-ink, #0f172a); }
 .consultation-metadata .height-position-confirmation { flex-direction: row; align-items: center; }
-select { padding: 10px; border-radius: 8px; border: 1px solid var(--dc-outline, #dce7e9); color: inherit; background: var(--dc-surface-low, #f8fafc); }
+select { padding: 10px 13px; border-radius: var(--dc-radius-control, 11px); border: 1px solid transparent; color: var(--dc-ink); background: var(--dc-tonal-field); }
 .page-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 12px; padding: 20px 0; border-top: 1px solid var(--dc-outline, #dce7e9); }
 .page-actions > span { margin-right: auto; color: var(--dc-ink-secondary, #52647a); font-size: .75rem; }
 .feedback { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 18px; border-radius: 12px; background: var(--dc-warning-surface, #fff7ed); color: var(--dc-warning-ink, #92400e); font-size: .8125rem; }

@@ -231,17 +231,24 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 
 .text-input {
   width: 100%;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--dc-outline, #cbd5e1);
-  border-radius: 8px;
-  font-size: 0.85rem;
-  color: var(--dc-ink, #0f172a);
-  transition: border-color 0.15s ease;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--dc-radius-control);
+  font-size: 0.9rem;
+  color: var(--dc-text);
+  background: var(--dc-tonal-field);
+  transition: background-color var(--dc-dur-fast) ease, border-color var(--dc-dur-fast) ease;
 }
 
-.text-input:focus {
-  border-color: var(--dc-brand);
-  box-shadow: 0 0 0 3px rgba(0, 104, 116, 0.1);
+.text-input:hover {
+  background: var(--dc-tonal-field-hover);
+}
+
+.text-input:focus-visible {
+  outline: 2.5px solid var(--dc-focus);
+  outline-offset: 2px;
+  background: var(--dc-paper);
 }
 
 .upload-actions {
@@ -253,27 +260,22 @@ textarea.form-input { resize: vertical; min-height: 90px; }
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  border: none;
-  padding: 0.55rem 1.25rem;
-  font-size: 0.85rem;
-  font-weight: 600;
+  border: 1px solid transparent;
+  padding: 0.55rem 1.2rem;
+  font-size: 0.875rem;
+  font-weight: 650;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--dc-dur-fast) ease, transform var(--dc-dur-fast) var(--dc-ease-out);
   box-shadow: none;
-  background: var(--dc-brand);
-  color: var(--dc-on-brand);
-  border-color: transparent;
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
   border-radius: var(--dc-radius-control);
   min-height: var(--dc-control-height);
 }
 
 .btn-primary:hover:not(:disabled) {
-  box-shadow: none;
-  background: var(--dc-brand-hover);
-  color: var(--dc-on-brand);
-  border-color: transparent;
-  border-radius: var(--dc-radius-control);
-  min-height: var(--dc-control-height);
+  background: var(--dc-cta-hover);
+  color: var(--dc-cta-ink);
 }
 
 .btn-primary:disabled {
@@ -432,14 +434,13 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 }
 
 .study-description {
-  font-size: 0.8rem;
-  color: var(--dc-ink-secondary, #334155);
-  background-color: var(--dc-surface-low, #f8fafc);
-  border-left: 1px solid var(--dc-brand);
-  padding: 0.35rem 0.5rem;
-  border-radius: 0 4px 4px 0;
+  font-size: 0.8125rem;
+  color: var(--dc-text-secondary);
+  background-color: var(--dc-surface-subtle);
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
   margin: 0.15rem 0;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .study-no-desc {
@@ -493,14 +494,14 @@ textarea.form-input { resize: vertical; min-height: 90px; }
 }
 
 .btn-download {
-  background-color: var(--dc-surface-high, #f1f5f9);
-  border-color: var(--dc-outline, #cbd5e1);
-  color: var(--dc-ink-secondary, #334155);
+  background-color: var(--dc-tonal-btn);
+  border-color: transparent;
+  color: var(--dc-text);
 }
 
 .btn-download:hover {
-  background-color: var(--dc-surface-high, #e2e8f0);
-  color: var(--dc-ink, #0f172a);
+  background-color: var(--dc-tonal-btn-hover);
+  color: var(--dc-text);
 }
 
 .btn-delete {

@@ -116,13 +116,15 @@ a { color: var(--dc-brand-ink); text-underline-offset: 3px; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 label, .picker-field { display: grid; gap: 7px; margin: 16px 0; min-width: 0; font-size: .8125rem; font-weight: 600; line-height: 1.5; }
 .picker-field > label { margin: 0; }
-input, select, button { max-width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--dc-control-line); border-radius: var(--dc-radius-control); background: var(--dc-paper); color: inherit; font: inherit; box-sizing: border-box; }
-input, select { width: 100%; min-width: 0; font-size: .9375rem; }
+input, select, button { max-width: 100%; min-height: 44px; padding: 10px 13px; border: 1.5px solid transparent; border-radius: var(--dc-radius-control); background: var(--dc-tonal-field); color: inherit; font: inherit; box-sizing: border-box; }
+input, select { width: 100%; min-width: 0; font-size: 0.9375rem; }
+input:hover:not(:disabled), select:hover:not(:disabled) { background: var(--dc-tonal-field-hover); }
+input:focus-visible, select:focus-visible { background: var(--dc-paper); }
 input[type='checkbox'] { width: 18px; min-height: 18px; flex: none; accent-color: var(--dc-brand); }
-button { cursor: pointer; font-size: .8125rem; font-weight: 550; transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease); }
-button:hover:not(:disabled) { background: var(--dc-subtle); border-color: var(--dc-brand); }
-button[type='submit'], .primary { border-color: transparent; background: var(--dc-brand); color: var(--dc-on-brand); font-weight: 600; }
-button[type='submit']:hover:not(:disabled), .primary:hover:not(:disabled) { border-color: transparent; background: var(--dc-brand-hover); }
+button { background: var(--dc-tonal-btn); cursor: pointer; font-size: 0.84rem; font-weight: 600; transition: background-color var(--dc-dur-fast) ease; }
+button:hover:not(:disabled) { background: var(--dc-tonal-btn-hover); }
+button[type='submit'], .primary { border-color: transparent; background: var(--dc-cta-bg); color: var(--dc-cta-ink); font-weight: 650; }
+button[type='submit']:hover:not(:disabled), .primary:hover:not(:disabled) { border-color: transparent; background: var(--dc-cta-hover); }
 button:disabled, fieldset:disabled button { opacity: .55; cursor: not-allowed; }
 :where(button, a, input, select, summary):focus-visible { outline: 2px solid var(--dc-focus); outline-offset: 3px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }

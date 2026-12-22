@@ -57,21 +57,22 @@
 .btn-back-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  background: var(--dc-surface-low, #f8fafc);
-  color: var(--dc-teal-ink, #0d9488);
-  border: 1px solid var(--dc-outline, #cbd5e1);
-  border-radius: 8px;
+  gap: 0.4rem;
+  background: var(--dc-tonal-btn);
+  color: var(--dc-ink);
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-pill, 999px);
   font-size: 0.85rem;
   font-weight: 600;
-  padding: 0.45rem 0.85rem;
+  padding: 0.5rem 1rem;
+  min-height: 40px;
   cursor: pointer;
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
   white-space: nowrap;
 
   &:hover {
-    background: var(--dc-surface-high, #f1f5f9);
-    border-color: var(--dc-brand);
+    background: var(--dc-tonal-btn-hover);
+    color: var(--dc-brand-ink);
   }
 }
 
@@ -91,11 +92,9 @@
 .metadata-legend {
   float: left;
   width: 100%;
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--dc-ink-secondary, #475569);
+  font-size: 0.84rem;
+  font-weight: 680;
+  color: var(--dc-ink-secondary);
   padding: 0;
   margin: 0 0 14px;
 }
@@ -332,20 +331,19 @@
 }
 
 .btn-secondary {
-  padding: 0.6rem 1.25rem;
-  background: var(--dc-surface, #ffffff);
-  color: var(--dc-ink-secondary, #475569);
-  border: 1px solid var(--dc-outline, #cbd5e1);
-  border-radius: 8px;
+  padding: 0.6rem 1.35rem;
+  min-height: 44px;
+  background: var(--dc-tonal-btn);
+  color: var(--dc-ink);
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-pill, 999px);
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
 
   &:hover:not(:disabled) {
-    background: var(--dc-surface-low, #f8fafc);
-    color: var(--dc-ink, #1e293b);
-    border-color: var(--dc-text-muted);
+    background: var(--dc-tonal-btn-hover);
   }
 
   &:disabled {
@@ -355,35 +353,27 @@
 }
 
 .btn-primary {
-  padding: 0.6rem 1.4rem;
-  border: 1px solid var(--dc-brand-hover);
-  font-weight: 700;
+  padding: 0.6rem 1.55rem;
+  border: 1px solid transparent;
+  font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  box-shadow: none;
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
+  border-radius: var(--dc-radius-pill, 999px);
+  min-height: var(--dc-control-height);
+  transition: background-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
 
   &:hover:not(:disabled) {
-    background: var(--dc-brand-hover);
-    box-shadow: var(--dc-shadow-sm);
+    background: var(--dc-cta-bg-hover);
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    background: var(--dc-text-muted);
-    border-color: var(--dc-text-muted);
+    background: var(--dc-surface-high);
+    color: var(--dc-text-muted);
   }
-
-  background: var(--dc-brand);
-
-  color: var(--dc-on-brand);
-
-  border-color: transparent;
-
-  border-radius: var(--dc-radius-control);
-
-  min-height: var(--dc-control-height)
 }
 
 .animate-fade-in {

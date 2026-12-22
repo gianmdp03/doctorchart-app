@@ -13,6 +13,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
+  --font-sans: var(--dc-font);
+  --font-display: var(--dc-font);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -32,6 +34,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 }
+
 @layer base {
   html,
   body {
@@ -52,6 +55,7 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
@@ -68,12 +72,22 @@
   }
 }
 
-/* Keep the two-color DoctorChart mark legible in both themes. */
+/* Official DoctorChart Light/Dark Brand Mark Swap (Zero white patch) */
+.dc-img-dark {
+  display: none !important;
+}
+
+html.dark .dc-img-light {
+  display: none !important;
+}
+
+html.dark .dc-img-dark {
+  display: block !important;
+}
+
 .doctorchart-logo {
   display: inline-block;
   flex-shrink: 0;
   object-fit: contain;
   box-sizing: border-box;
-  background: #fff;
-  border-radius: 6px;
 }

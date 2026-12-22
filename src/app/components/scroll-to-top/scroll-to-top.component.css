@@ -8,11 +8,11 @@
       width: 44px;
       height: 44px;
       padding: 0;
-      border: 1px solid var(--dc-outline, #e2e8f0);
-      border-radius: var(--dc-radius-control);
-      background: var(--dc-surface, #fff);
-      color: var(--md-sys-color-primary, #006874);
-      box-shadow: var(--dc-shadow-panel);
+      border: 1px solid var(--dc-outline);
+      border-radius: var(--dc-radius-pill, 999px);
+      background: var(--dc-surface);
+      color: var(--dc-brand-ink);
+      box-shadow: var(--dc-shadow-md);
       cursor: pointer;
       transition: background-color var(--dc-motion) var(--dc-ease);
     }

@@ -1,96 +1,255 @@
-/* Shared, low-specificity foundations. Component CSS owns layout and density. */
+/* ==========================================================================
+   DoctorChart Shared UI Foundations — "Precisión Clínica"
+   Borderless Tonal Controls · Accessible Focus · Refined Browser Surfaces
+   ========================================================================== */
+html {
+  font-family: var(--dc-font);
+  background-color: var(--dc-canvas);
+  color: var(--dc-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: rgba(8, 118, 123, 0.16);
+}
+
+@media (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dc-line-strong) transparent;
+  }
+}
+
 body {
   font-family: var(--dc-font);
-  font-size: .9375rem;
+  font-size: 0.9375rem;
   line-height: 1.55;
   background: var(--dc-canvas);
   color: var(--dc-text);
-  -webkit-font-smoothing: antialiased;
 }
 
-::selection { background: var(--dc-brand-soft); color: var(--dc-brand-ink); }
-:where(input, textarea) { caret-color: var(--dc-brand); }
-:where(input, textarea)::placeholder { color: var(--dc-text-muted); opacity: 1; }
-:where(button, input, textarea, select) { font-family: inherit; }
+::selection {
+  background-color: var(--dc-mint);
+  color: var(--dc-petrol-deep);
+}
+
+html.dark ::selection {
+  background-color: rgba(121, 213, 205, 0.34);
+  color: #ffffff;
+}
+
+:where(input, textarea, select) {
+  caret-color: var(--dc-brand);
+  font-family: inherit;
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--dc-text-muted);
+  opacity: 0.9;
+}
+
+:where(button) {
+  font-family: inherit;
+}
+
 :where(select) {
   appearance: none;
   -webkit-appearance: none;
+  -moz-appearance: none;
   background-image: var(--select-chevron);
   background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 1rem 1rem;
+  background-position: right 0.8rem center;
+  background-size: 1.05rem 1.05rem;
   padding-inline-end: 2.5rem;
 }
+
+:where(select)::picker-icon {
+  display: none;
+}
+
 :where(select option) {
   background-color: var(--dc-paper);
   color: var(--dc-text);
 }
+
 :where(button, input, textarea, select, a, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--dc-focus);
-  outline-offset: 3px;
+  outline: 2.5px solid var(--dc-focus);
+  outline-offset: 2px;
 }
-:where(input[type='checkbox'], input[type='radio']) { accent-color: var(--dc-brand); }
-:where(button, a, summary) { -webkit-tap-highlight-color: transparent; }
-:where(a) { text-underline-offset: .2em; }
-:where(button:disabled, input:disabled, select:disabled, textarea:disabled) { cursor: not-allowed; }
-:where(h1, h2, h3) { text-wrap: balance; }
-:where(th, td, time, .slots, .slot-list, .booking-time, .kpi-number) {
+
+/* Programmatic route-change focus on headings should announce to SR without flashing a mouse focus box. */
+:where(main, h1, h2, h3)[tabindex='-1']:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:where(input[type='checkbox'], input[type='radio']) {
+  accent-color: var(--dc-brand);
+}
+
+:where(button, a, summary) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(a) {
+  text-underline-offset: 0.22em;
+}
+
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  cursor: not-allowed;
+}
+
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+:where(p, dd) {
+  text-wrap: pretty;
+}
+
+:where(th, td, time, .slots, .slot-list, .booking-time, .kpi-number, .tabular-nums) {
   font-variant-numeric: tabular-nums;
 }
-:where(img, svg) { vertical-align: middle; }
 
-.dc-page { min-width: 0; width: 100%; }
+:where(img, svg) {
+  vertical-align: middle;
+}
+
+/* Shared Layout & Typography Primitives */
+.dc-page {
+  min-width: 0;
+  width: 100%;
+}
+
 .dc-page-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--dc-space-4);
-  margin-bottom: var(--dc-space-6);
+  margin-bottom: var(--dc-space-5);
 }
+
 .dc-page-title {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 1.625rem;
   font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -.03em;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
   color: var(--dc-text);
 }
+
 .dc-page-description {
-  margin-top: var(--dc-space-2);
-  max-width: 72ch;
+  margin-top: 0.35rem;
+  max-width: 70ch;
   color: var(--dc-text-secondary);
-  font-size: .9375rem;
-  line-height: 1.6;
+  font-size: 0.9375rem;
+  line-height: 1.55;
 }
+
+/* Unified Button Grammar (Landing-aligned Deep Petrol / Luminous Mint Primary + Borderless Tonal) */
 .dc-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--dc-space-2);
+  gap: 0.5rem;
   min-height: var(--dc-control-height);
-  padding: .625rem 1rem;
+  padding: 0.625rem 1.05rem;
   border: 1px solid transparent;
   border-radius: var(--dc-radius-control);
-  background: var(--tonal-btn-bg);
+  background: var(--dc-tonal-btn);
   color: var(--dc-text);
   font: inherit;
-  font-size: .875rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.25;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dc-motion) var(--dc-ease);
+  transition:
+    background-color var(--dc-dur-fast) ease,
+    color var(--dc-dur-fast) ease,
+    transform var(--dc-dur-fast) var(--dc-ease-out);
 }
-.dc-button:hover:not(:disabled) { background: var(--tonal-btn-hover); }
-.dc-button:active:not(:disabled) { background: var(--tonal-btn-active); }
-.dc-button--primary { background: var(--dc-brand); color: var(--dc-on-brand); border-color: transparent; }
-.dc-button--primary:hover:not(:disabled) { background: var(--dc-brand-hover); border-color: transparent; }
-.dc-button--primary:active:not(:disabled) { filter: brightness(0.94); }
-.dc-button--quiet { border-color: transparent; background: transparent; color: var(--dc-brand-ink); }
-.dc-button--quiet:hover:not(:disabled) { background: var(--tonal-btn-bg); }
-.dc-button:disabled { opacity: .55; cursor: not-allowed; }
-.dc-button ng-icon { flex-shrink: 0; font-size: 1.125rem; }
+
+.dc-button:hover:not(:disabled) {
+  background: var(--dc-tonal-btn-hover);
+}
+
+.dc-button:active:not(:disabled) {
+  background: var(--dc-tonal-btn-active);
+  transform: scale(0.985);
+}
+
+.dc-button--primary {
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
+  border-color: transparent;
+}
+
+.dc-button--primary:hover:not(:disabled) {
+  background: var(--dc-cta-hover);
+  color: var(--dc-cta-ink);
+  border-color: transparent;
+}
+
+.dc-button--primary:active:not(:disabled) {
+  background: var(--dc-cta-hover);
+  transform: scale(0.985);
+}
+
+.dc-button--quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--dc-brand-ink);
+}
+
+.dc-button--quiet:hover:not(:disabled) {
+  background: var(--dc-tonal-btn);
+}
+
+.dc-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.dc-button ng-icon {
+  flex-shrink: 0;
+  font-size: 1.125rem;
+}
+
+/* Shared Borderless Tonal Field */
+.dc-field {
+  width: 100%;
+  min-height: var(--dc-control-height);
+  padding: 0.625rem 0.9rem;
+  border-radius: var(--dc-radius-control);
+  border: 1.5px solid transparent;
+  background-color: var(--dc-tonal-field);
+  color: var(--dc-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  transition:
+    background-color var(--dc-dur-fast) ease,
+    border-color var(--dc-dur-fast) ease;
+}
+
+.dc-field:hover:not(:disabled) {
+  background-color: var(--dc-tonal-field-hover);
+}
+
+.dc-field:focus-visible {
+  outline: 2.5px solid var(--dc-brand);
+  outline-offset: 2px;
+  background-color: var(--dc-paper);
+}
+
+.dc-field[aria-invalid='true'] {
+  border-color: var(--dc-danger);
+  background-color: var(--dc-danger-soft);
+}
+
 .dc-audience-link {
   display: inline-flex;
   align-items: center;
@@ -101,61 +260,120 @@ body {
   border-radius: var(--dc-radius-control);
   background: var(--dc-brand-soft);
   color: var(--dc-brand-ink);
-  font-size: .8125rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
 }
-.dc-audience-link:hover { text-decoration: underline; }
-@media (max-width: 760px) {
-  .dc-audience-link { padding: 10px; font-size: .75rem; }
+
+.dc-audience-link:hover {
+  text-decoration: underline;
 }
 
-.dc-panel { padding: var(--dc-space-6); border: 1px solid var(--dc-line); border-radius: var(--dc-radius-card); background: var(--dc-paper); }
-.dc-feedback { padding: var(--dc-space-4); border: 1px solid var(--dc-line); border-radius: var(--dc-radius-control); background: var(--dc-subtle); }
-.dc-feedback--error { background: var(--dc-danger-soft); color: var(--dc-danger); border-color: currentColor; }
-.dc-feedback--success { background: var(--dc-positive-soft); color: var(--dc-positive); }
+@media (max-width: 760px) {
+  .dc-audience-link {
+    padding: 10px;
+    font-size: 0.75rem;
+  }
+}
+
+.dc-panel {
+  padding: var(--dc-space-6);
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-card);
+  background: var(--dc-paper);
+}
+
+.dc-feedback {
+  padding: var(--dc-space-4);
+  border: 1px solid var(--dc-line);
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-subtle);
+}
+
+.dc-feedback--error {
+  background: var(--dc-danger-soft);
+  color: var(--dc-danger);
+  border-color: color-mix(in srgb, var(--dc-danger) 35%, transparent);
+}
+
+.dc-feedback--success {
+  background: var(--dc-positive-soft);
+  color: var(--dc-positive);
+  border-color: color-mix(in srgb, var(--dc-positive) 30%, transparent);
+}
 
 .dc-skip-link {
   position: fixed;
   z-index: 10010;
-  top: .75rem;
+  top: 0.75rem;
   left: 1rem;
-  padding: .75rem 1rem;
+  padding: 0.75rem 1.15rem;
   border-radius: var(--dc-radius-control);
-  background: var(--dc-text);
-  color: var(--dc-paper);
-  transform: translateY(-180%);
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--dc-shadow-popover);
+  transform: translateY(-200%);
 }
-.dc-skip-link:focus { transform: translateY(0); }
 
-/* The existing Material date/select overlays remain in the CDK portal. */
-.mat-datepicker-content, .mat-mdc-select-panel {
+.dc-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Material Date Picker & Select Overlays */
+.mat-datepicker-content,
+.mat-mdc-select-panel {
   --mat-datepicker-calendar-container-background-color: var(--dc-paper);
   --mat-datepicker-calendar-container-text-color: var(--dc-text);
-  --mat-datepicker-calendar-date-selected-state-background-color: var(--dc-brand);
-  --mat-datepicker-calendar-date-selected-state-text-color: var(--dc-on-brand);
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--dc-cta-bg);
+  --mat-datepicker-calendar-date-selected-state-text-color: var(--dc-cta-ink);
+  --mat-datepicker-calendar-date-today-outline-color: var(--dc-brand);
   --mat-select-panel-background-color: var(--dc-paper);
+  border: 1px solid var(--dc-line);
   border-radius: var(--dc-radius-card);
-  box-shadow: var(--dc-shadow-overlay);
+  box-shadow: var(--dc-shadow-popover);
 }
 
 @media (max-width: 768px) {
-  .dc-page-title { font-size: 1.5rem; }
-  .dc-page-heading { align-items: flex-start; gap: var(--dc-space-3); }
-  .dc-panel { padding: var(--dc-space-4); }
+  .dc-page-title {
+    font-size: 1.45rem;
+  }
+  .dc-page-heading {
+    align-items: flex-start;
+    gap: var(--dc-space-3);
+  }
+  .dc-panel {
+    padding: var(--dc-space-4);
+  }
 }
+
 @media (pointer: coarse) {
-  :where(button, a, summary) { touch-action: manipulation; -webkit-tap-highlight-color: color-mix(in srgb, var(--dc-brand) 18%, transparent); }
-  :where(button:not(.mat-calendar-body-cell), summary) { min-height: 44px; }
-  :where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset']), textarea, select) { font-size: 1rem; }
+  :where(button, a, summary) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--dc-brand) 18%, transparent);
+  }
+  :where(button:not(.mat-calendar-body-cell), summary) {
+    min-height: 44px;
+  }
+  :where(
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset']),
+    textarea,
+    select
+  ) {
+    font-size: 1rem;
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
   :where(app-root *, .cdk-overlay-container *) {
-    animation-duration: .01ms !important;
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }

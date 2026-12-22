@@ -1,45 +1,49 @@
-:host { display: block; min-width: 0; color: var(--foreground, #172437); }
+:host { display: block; min-width: 0; color: var(--dc-ink, var(--foreground, #0f262a)); }
 .account-page {
-  --account-card: var(--card, #fff);
-  --account-edge: var(--border, #d9e1ec);
-  --account-muted: var(--dc-text-secondary, var(--muted-foreground, #465970));
-  --account-accent: var(--primary, #1859bd);
-  --account-fill: color-mix(in srgb, var(--account-accent) 85%, var(--foreground, #172437));
-  --account-on-accent: var(--dc-on-brand, var(--primary-foreground, #fff));
-  --account-soft: color-mix(in srgb, var(--account-accent) 9%, var(--account-card));
+  --account-card: var(--dc-surface, var(--card, #fff));
+  --account-edge: var(--dc-outline, var(--border, #d8e5e3));
+  --account-muted: var(--dc-ink-secondary, var(--muted-foreground, #465f63));
+  --account-accent: var(--dc-brand, var(--primary, #08767b));
+  --account-fill: var(--dc-cta-bg, #103e42);
+  --account-fill-hover: var(--dc-cta-bg-hover, #0c2f32);
+  --account-on-accent: var(--dc-cta-ink, #f6faf8);
+  --account-soft: var(--dc-brand-soft, #e3f4f0);
   width: min(100%, 72rem);
   margin: 0 auto;
   box-sizing: border-box;
-  padding: clamp(18px, 5vw, 48px);
+  padding: clamp(18px, 4vw, 40px);
 }
-.account-page > * + * { margin-top: 24px; }
-h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.85rem); line-height: 1.1; letter-spacing: -.035em; font-weight: 750; text-wrap: balance; }
-h2 { margin: 0; font-size: 1.2rem; line-height: 1.35; letter-spacing: -.018em; font-weight: 700; }
-h3 { margin: 0; font-weight: 680; }
+.account-page > * + * { margin-top: 22px; }
+h1 { margin: 0; font-family: var(--dc-font-display, var(--dc-font)); font-size: clamp(1.75rem, 4vw, 2.45rem); line-height: 1.12; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; color: var(--dc-ink); }
+h2 { margin: 0; font-size: 1.15rem; line-height: 1.35; letter-spacing: -.018em; font-weight: 680; color: var(--dc-ink); }
+h3 { margin: 0; font-weight: 660; color: var(--dc-ink); }
 p { margin: 0; overflow-wrap: anywhere; }
 .muted, small, .field-help { color: var(--account-muted); }
 .field-help, small { font-size: .875rem; font-weight: 450; }
 .page-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; }
-.page-top p { margin-top: 8px; max-width: 55ch; }
-.account-nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 7px; border: 1px solid var(--account-edge); border-radius: 12px; background: var(--account-card); }
-.account-nav .button { border-color: transparent; }
+.page-top p { margin-top: 6px; max-width: 56ch; color: var(--account-muted); }
+.account-nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px; border: 1px solid var(--account-edge); border-radius: var(--dc-radius-lg, 14px); background: var(--dc-surface-low, var(--account-card)); }
+.account-nav .button { border-color: transparent; background: transparent; }
+.account-nav .button:hover:not(:disabled) { background: var(--dc-tonal-btn-hover); }
 .account-nav button { margin-inline-start: auto; }
-.panel { display: grid; gap: 18px; min-width: 0; background: var(--account-card); border: 1px solid var(--account-edge); border-radius: 16px; padding: clamp(16px, 4vw, 28px); }
+.panel { display: grid; gap: 18px; min-width: 0; background: var(--account-card); border: 1px solid var(--account-edge); border-radius: var(--dc-radius-xl, 18px); padding: clamp(16px, 3.5vw, 26px); box-shadow: var(--dc-shadow-xs); }
 form { min-width: 0; display: grid; gap: 15px; }
-label { display: grid; gap: 6px; min-width: 0; font-size: .925rem; font-weight: 650; }
+label { display: grid; gap: 6px; min-width: 0; font-size: .9rem; font-weight: 620; color: var(--dc-ink); }
 label small { margin-inline-start: 4px; }
-input, textarea, select { box-sizing: border-box; width: 100%; padding: 10px 12px; min-height: 46px; border: 1px solid color-mix(in srgb, var(--foreground, #172437) 28%, var(--account-edge)); border-radius: 10px; color: inherit; background: var(--account-card); font: inherit; font-weight: 400; }
+input, textarea, select { box-sizing: border-box; width: 100%; padding: 10px 14px; min-height: 46px; border: 1px solid transparent; border-radius: var(--dc-radius-md, 11px); color: var(--dc-ink); background: var(--dc-tonal-field, #eaf2f1); font: inherit; font-weight: 450; transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+input:hover:not(:disabled), textarea:hover:not(:disabled), select:hover:not(:disabled) { background: var(--dc-tonal-field-hover, #e1ecea); }
+input:focus, textarea:focus, select:focus { outline: none; background: var(--account-card); border-color: var(--account-accent); box-shadow: 0 0 0 3px var(--dc-focus-ring); }
 textarea { resize: vertical; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--account-edge); border-radius: 10px; background: var(--account-card); padding: 8px 13px; color: inherit; font: inherit; font-size: .92rem; font-weight: 650; text-align: center; text-decoration: none; cursor: pointer; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; border: 1px solid transparent; border-radius: var(--dc-radius-pill, 999px); background: var(--dc-tonal-btn, #e7f0ee); padding: 9px 16px; color: var(--dc-ink); font: inherit; font-size: .9rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 150ms ease; }
 .quiet { background: transparent; border-color: transparent; color: var(--account-muted); }
-.button:hover:not(:disabled) { border-color: var(--account-edge); background: var(--account-soft); }
-.primary, .primary:hover:not(:disabled) { border-color: var(--account-fill); background: var(--account-fill); color: var(--account-on-accent); }
-.primary:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--account-on-accent); }
-.button:disabled { background: var(--account-soft); border-color: var(--account-edge); color: var(--account-muted); cursor: default; }
-:is(input, textarea, select, .button):focus-visible { outline: 3px solid var(--account-accent); outline-offset: 2px; }
-.notice { border: 1px solid var(--account-edge); border-radius: 10px; padding: 14px; background: var(--account-soft); }
-.error { border-color: var(--destructive, #ad2525); color: var(--destructive, #ad2525); }
+.button:hover:not(:disabled) { background: var(--dc-tonal-btn-hover, #dbe7e5); }
+.primary, .primary:hover:not(:disabled) { border-color: transparent; background: var(--account-fill); color: var(--account-on-accent); }
+.primary:hover:not(:disabled) { background: var(--account-fill-hover); }
+.button:disabled { background: var(--dc-surface-low); border-color: transparent; color: var(--account-muted); opacity: .72; cursor: default; }
+:is(input, textarea, select, .button):focus-visible { outline: 2.5px solid var(--account-accent); outline-offset: 2px; }
+.notice { border: 1px solid var(--account-edge); border-radius: var(--dc-radius-md, 12px); padding: 14px 16px; background: var(--account-soft); color: var(--dc-ink); }
+.error { border-color: color-mix(in srgb, var(--dc-danger, #b83333) 38%, transparent); background: var(--dc-danger-soft); color: var(--dc-danger, #b83333); }
 .form-submit { border-top: 1px solid var(--account-edge); padding-top: 14px; }
 @media (max-width: 560px) {
   .account-nav button { margin-inline-start: 0; }

@@ -8,10 +8,9 @@
 
 .active-plan {
   align-content: start;
-  border-color: var(--dc-page-edge, var(--account-edge));
-  background:
-    radial-gradient(ellipse at 100% 0%, var(--dc-page-haze, var(--account-soft)), transparent 65%),
-    var(--account-card);
+  border-color: color-mix(in srgb, var(--dc-brand) 30%, var(--account-edge));
+  background: var(--account-card);
+  box-shadow: var(--dc-shadow-sm);
 }
 
 .plan-status { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }

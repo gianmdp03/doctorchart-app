@@ -2,7 +2,10 @@
 @for (session of sessionViews(); track session.key) {
   @if (isCustomerAccount()) {
     <header class="customer-top">
-      <a href="/"><img src="/app/doctorchart-logo.svg" width="35" height="35" alt="">DoctorChart</a>
+      <a href="/" aria-label="DoctorChart — Ir al inicio">
+        <img class="dc-img-light" src="/app/brand/dc-horizontal-color.svg" width="144" height="35" alt="">
+        <img class="dc-img-dark" src="/app/brand/dc-horizontal-on-dark.svg" width="144" height="35" alt="">
+      </a>
       <app-theme-toggle />
     </header>
     <main><router-outlet /></main>

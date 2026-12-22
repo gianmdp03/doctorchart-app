@@ -100,21 +100,20 @@
   gap: 0.45rem;
   height: 44px;
   min-height: 44px;
-  padding: 0 0.95rem;
-  border: 1px solid var(--dc-brand-soft);
-  border-radius: var(--dc-radius-control);
-  background: var(--dc-brand-surface, #f0fdfa);
-  color: var(--dc-brand-ink);
+  padding: 0 1.05rem;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-pill, 999px);
+  background: var(--dc-tonal-btn);
+  color: var(--dc-ink);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
 }
 
 .use-now-btn:hover:not(:disabled) {
-  background: var(--dc-brand);
-  border-color: var(--dc-brand);
-  color: var(--dc-on-brand, #ffffff);
+  background: var(--dc-tonal-btn-hover);
+  color: var(--dc-brand-ink);
 }
 
 .whatsapp-form {
@@ -180,15 +179,16 @@
 .form-textarea,
 .form-input {
   width: 100%;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--dc-control-line);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid transparent;
   border-radius: var(--dc-radius-control);
-  background: var(--dc-paper);
+  background: var(--dc-tonal-field);
   color: var(--dc-text);
   font: inherit;
   font-size: 0.92rem;
   line-height: 1.5;
   box-sizing: border-box;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .form-textarea {
@@ -199,8 +199,9 @@
 .form-textarea:focus,
 .form-input:focus {
   outline: none;
+  background: var(--dc-paper);
   border-color: var(--dc-brand);
-  box-shadow: 0 0 0 3px var(--dc-brand-soft);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 
 .textarea-meta {

@@ -38,8 +38,8 @@ h4 {
   margin: 0.5rem 0;
 }
 .category-row.selected {
-  border-color: var(--dc-blue-soft);
-  background: var(--dc-blue-surface, #eff6ff);
+  border-color: var(--dc-brand);
+  background: var(--dc-brand-soft);
 }
 .category-row.inactive .category-name {
   color: var(--dc-ink-muted, #64748b);
@@ -67,12 +67,18 @@ h4 {
   margin-top: 0.6rem;
 }
 button {
-  border: 1px solid var(--dc-outline, #cbd5e1);
-  border-radius: 0.55rem;
-  padding: 0.45rem 0.7rem;
-  background: var(--dc-surface, #fff);
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-pill, 999px);
+  padding: 0.45rem 0.9rem;
+  background: var(--dc-tonal-btn);
+  color: var(--dc-ink);
   font-size: 0.8125rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+button:hover:not(:disabled) {
+  background: var(--dc-tonal-btn-hover);
 }
 button:disabled {
   opacity: 0.45;
@@ -81,15 +87,18 @@ button:disabled {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--dc-blue);
+  outline: 2.5px solid var(--dc-focus);
   outline-offset: 2px;
 }
 .primary {
-  background: var(--dc-brand);
-  color: var(--dc-on-brand);
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
   border-color: transparent;
-  border-radius: var(--dc-radius-control);
+  border-radius: var(--dc-radius-pill, 999px);
   min-height: var(--dc-control-height);
+}
+.primary:hover:not(:disabled) {
+  background: var(--dc-cta-bg-hover);
 }
 .danger {
   color: var(--dc-error-ink, #b91c1c);
@@ -105,12 +114,19 @@ select:focus-visible {
 input:not([type='checkbox']),
 select {
   width: 100%;
-  padding: 0.6rem 0.7rem;
-  border: 1px solid var(--dc-outline, #cbd5e1);
-  border-radius: 0.5rem;
-  background: var(--color-surface, white);
-  color: inherit;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-control, 11px);
+  background: var(--dc-tonal-field);
+  color: var(--dc-ink);
   min-height: 2.5rem;
+}
+input:not([type='checkbox']):focus,
+select:focus {
+  outline: none;
+  background: var(--dc-surface);
+  border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 .panel-header {
   display: flex;
@@ -278,20 +294,19 @@ fieldset {
 }
 
 .field-editor-page .primary {
-  background: var(--dc-primary, #006874);
-  border-color: var(--dc-primary, #006874);
-  color: var(--dc-on-primary, #fff);
+  background: var(--dc-cta-bg);
+  border-color: transparent;
+  color: var(--dc-cta-ink);
 }
 
 .health-system-note {
   padding: 16px 18px;
-  border: 1px solid var(--dc-outline, #dce5e8);
-  border-left: 1px solid var(--dc-teal-ink, #0f766e);
-  border-radius: 10px;
-  background: var(--dc-teal-surface, #effaf8);
-  color: var(--dc-ink-secondary, #526773);
-  font-size: 0.8rem;
-  line-height: 1.8;
+  border: 1px solid color-mix(in srgb, var(--dc-brand) 24%, var(--dc-outline));
+  border-radius: 12px;
+  background: var(--dc-brand-soft);
+  color: var(--dc-ink-secondary);
+  font-size: 0.82rem;
+  line-height: 1.65;
   margin: 16px 0;
 }
 

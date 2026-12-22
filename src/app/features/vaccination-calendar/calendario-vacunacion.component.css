@@ -41,11 +41,11 @@
   --chip-risk-bg: var(--dc-danger-soft);
   --chip-risk-text: var(--dc-danger);
   --chip-risk-border: var(--dc-line);
-  background: var(--surface);
+  background: transparent;
   color: var(--on-surface);
-  padding: 32px 24px;
+  padding: 0;
   line-height: 1.5;
-  gap: 24px;
+  gap: 20px;
 }
 
 .header-card,
@@ -57,23 +57,24 @@
 }
 
 .header-card {
-  background: var(--header-surface);
-  border-color: var(--header-border);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--outline-variant);
+  border-radius: 0;
   display: flex;
-  gap: 24px;
+  gap: 16px;
   justify-content: space-between;
-  margin-bottom: 24px;
-  border-radius: var(--dc-radius-card);
-  padding: 24px;
+  margin-bottom: 20px;
+  padding: 0 0 18px;
   box-shadow: none;
 }
 
 h1, h2, h3, p { margin: 0; }
 
-.header-copy h1 { color: var(--header-text); font-size: 1.85rem; font-weight: 700; letter-spacing: -.02em; }
-.header-copy p { color: var(--on-surface-variant); font-size: .95rem; margin: 6px 0 16px; }
-.header-meta { border-top: 1px solid var(--header-border); display: flex; flex-wrap: wrap; gap: 10px; padding-top: 14px; }
-.header-meta span { background: var(--surface-container); border: 1px solid var(--outline-variant); border-radius: 999px; color: var(--header-text); font-size: .82rem; font-weight: 500; padding: 6px 14px; }
+.header-copy h1 { color: var(--on-surface); font-size: clamp(1.45rem, 2.2vw, 1.85rem); font-weight: 700; letter-spacing: -0.028em; }
+.header-copy p { color: var(--on-surface-variant); font-size: 0.92rem; margin: 6px 0 14px; }
+.header-meta { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+.header-meta span { background: var(--dc-surface-subtle); border: 0; border-radius: 999px; color: var(--dc-text-secondary); font-size: 0.8rem; font-weight: 600; padding: 5px 12px; }
 
 .table-scrollbar-container {
   align-items: center;
@@ -180,15 +181,15 @@ tbody td { border-bottom: 1px solid var(--row-divider); border-right: 1px solid 
 
 .mobile-vaccine-calendar { display: none; }
 @media (max-width: 768px) {
- .vaccination-calendar { padding: 0; } .header-card { padding: 14px; border-radius: 12px; } .header-copy h1 { font-size: 17px; } .header-copy p { font-size: 11px; } .header-meta { gap: 5px; } .header-meta > span { font-size: 9px; padding: 4px 6px; }
- .table-scrollbar-container, .table-wrapper { display: none; } .mobile-vaccine-calendar { display: grid; gap: 8px; margin: 12px 0; }
- .mobile-vaccine-calendar > label { font-size: 12px; font-weight: 600; color: var(--on-surface); }
- .mobile-vaccine-calendar > select { width: 100%; padding: 10px; min-height: 42px; border: 1px solid var(--outline); border-radius: 8px; background: var(--surface-container); color: var(--on-surface); font: inherit; font-size: 13px; }
- .mobile-vaccine-count { margin: 2px 0; font-size: 11px; color: var(--on-surface-variant); }
- .mobile-vaccine-row { padding: 12px; border: 1px solid var(--outline-variant); border-radius: 10px; background: var(--surface-container); }
- .mobile-vaccine-heading { display: flex; justify-content: space-between; align-items: start; gap: 8px; font-size: 13px; } .mobile-dose { font-size: 12px; margin: 6px 0; color: var(--on-surface-variant); }
- .mobile-risk { font-size: 9px; color: var(--risk-text); } .mobile-vaccine-row details { font-size: 11px; line-height: 1.5; } .mobile-vaccine-row summary { cursor: pointer; color: var(--on-surface-variant); } .mobile-vaccine-row details p { margin: 7px 0 0; }
- .notes-container { padding: 14px; } .notes-container h2 { font-size: 14px; margin-bottom: 12px; padding-bottom: 8px; } .notes-grid { grid-template-columns: minmax(0,1fr); gap: 12px; } .notes-grid h3 { font-size: 12px; margin-bottom: 8px; } .notes-list li { font-size: 11px; }
+ .vaccination-calendar { padding: 0; } .header-card { padding: 0 0 14px; } .header-copy h1 { font-size: 1.4rem; } .header-copy p { font-size: 0.875rem; } .header-meta { gap: 6px; } .header-meta > span { font-size: 0.75rem; padding: 4px 10px; }
+ .table-scrollbar-container, .table-wrapper { display: none; } .mobile-vaccine-calendar { display: grid; gap: 10px; margin: 14px 0; }
+ .mobile-vaccine-calendar > label { font-size: 0.85rem; font-weight: 600; color: var(--on-surface); }
+ .mobile-vaccine-calendar > select { width: 100%; padding: 10px 38px 10px 12px; min-height: 44px; border: 1.5px solid transparent; border-radius: var(--dc-radius-control); background-color: var(--dc-tonal-field); color: var(--on-surface); font: inherit; font-size: 1rem; }
+ .mobile-vaccine-count { margin: 2px 0; font-size: 0.8125rem; color: var(--on-surface-variant); }
+ .mobile-vaccine-row { padding: 14px; border: 1px solid var(--outline-variant); border-radius: 12px; background: var(--surface-container); }
+ .mobile-vaccine-heading { display: flex; justify-content: space-between; align-items: start; gap: 8px; font-size: 0.9rem; } .mobile-dose { font-size: 0.84rem; margin: 6px 0; color: var(--on-surface-variant); }
+ .mobile-risk { font-size: 0.75rem; font-weight: 600; color: var(--risk-text); } .mobile-vaccine-row details { font-size: 0.8125rem; line-height: 1.5; } .mobile-vaccine-row summary { cursor: pointer; color: var(--dc-brand-ink); font-weight: 600; } .mobile-vaccine-row details p { margin: 7px 0 0; }
+ .notes-container { padding: 16px; } .notes-container h2 { font-size: 1rem; margin-bottom: 12px; padding-bottom: 8px; } .notes-grid { grid-template-columns: minmax(0,1fr); gap: 14px; } .notes-grid h3 { font-size: 0.9rem; margin-bottom: 8px; } .notes-list li { font-size: 0.8125rem; }
 }
 h1 {
   font-size: 1.75rem;

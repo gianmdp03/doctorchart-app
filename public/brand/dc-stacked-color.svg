@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 340" width="540" height="340" role="img" aria-labelledby="title">
+  <title id="title">DoctorChart — Stacked Logo (Color)</title>
+  <g id="symbol" transform="translate(174, 18) scale(0.75)">
+    <path fill="#103E42" fill-rule="evenodd"
+          d="M 72 16 H 184 A 56 56 0 0 1 240 72 V 184 A 56 56 0 0 1 184 240 H 72 A 56 56 0 0 1 16 184 V 72 A 56 56 0 0 1 72 16 Z
+             M 74 128 A 15 15 0 0 1 89 143 V 159 A 15 15 0 0 1 59 159 V 143 A 15 15 0 0 1 74 128 Z
+             M 128 96 A 15 15 0 0 1 143 111 V 159 A 15 15 0 0 1 113 159 V 111 A 15 15 0 0 1 128 96 Z
+             M 67 182 H 189 A 8 8 0 0 1 189 198 H 67 A 8 8 0 0 1 67 182 Z"/>
+    <rect fill="#79D5CD" x="167" y="62" width="30" height="112" rx="15"/>
+  </g>
+  <g id="wordmark" fill="#19313F" transform="translate(46, 188) scale(0.56)">
+    <path fill-rule="evenodd" d="M 0 76 H 32 A 48 48 0 0 1 32 172 H 0 Z M 16 91 H 31 A 33 33 0 0 1 31 157 H 16 Z"/>
+    <path fill-rule="evenodd" d="M 128 102 A 35 35 0 1 1 127.99 102 Z M 128 117 A 20 20 0 1 0 128.01 117 Z"/>
+    <path d="M 232 112 A 35 35 0 1 0 232 162 L 221 151 A 20 20 0 1 1 221 123 Z"/>
+    <path d="M 262 82 H 277 V 104 H 294 V 118 H 277 V 150 A 8 8 0 0 0 285 158 H 294 V 172 H 281 A 19 19 0 0 1 262 153 V 118 H 251 V 104 H 262 Z"/>
+    <path fill-rule="evenodd" d="M 346 102 A 35 35 0 1 1 345.99 102 Z M 346 117 A 20 20 0 1 0 346.01 117 Z"/>
+    <path d="M 398 104 H 413 V 116 A 24 24 0 0 1 436 102 H 442 V 118 H 433 A 18 18 0 0 0 413 136 V 172 H 398 Z"/>
+    <path fill="#08767B" d="M 526 91 A 48 48 0 1 0 526 157 L 514 146 A 33 33 0 1 1 514 102 Z"/>
+    <path fill="#08767B" d="M 546 76 H 561 V 113 A 26 26 0 0 1 606 132 V 172 H 591 V 134 A 14 14 0 0 0 561 134 V 172 H 546 Z"/>
+    <path fill="#08767B" fill-rule="evenodd" d="M 656 102 A 35 35 0 0 1 691 137 V 172 H 676 V 162 A 31 31 0 0 1 652 172 A 35 35 0 0 1 656 102 Z M 656 117 A 20 20 0 1 0 656 157 A 20 20 0 0 0 656 117 Z"/>
+    <path fill="#08767B" d="M 710 104 H 725 V 116 A 24 24 0 0 1 748 102 H 754 V 118 H 745 A 18 18 0 0 0 725 136 V 172 H 710 Z"/>
+    <path fill="#08767B" d="M 776 82 H 791 V 104 H 808 V 118 H 791 V 150 A 8 8 0 0 0 799 158 H 808 V 172 H 795 A 19 19 0 0 1 776 153 V 118 H 765 V 104 H 776 Z"/>
+  </g>
+</svg>

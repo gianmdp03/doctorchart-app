@@ -49,11 +49,17 @@ h3 {
 }
 .document-actions input {
   width: 100%;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--dc-control-line);
+  padding: 0.55rem 0.8rem;
+  border: 1px solid transparent;
   border-radius: var(--dc-radius-control);
-  background: var(--dc-paper);
+  background: var(--dc-tonal-field);
   color: var(--dc-text);
+}
+.document-actions input:focus {
+  outline: none;
+  background: var(--dc-paper);
+  border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 .export-title {
   margin-top: 0.5rem;

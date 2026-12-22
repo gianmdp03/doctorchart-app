@@ -14,12 +14,21 @@ app-phone-input input.dc-phone-placeholder {
   min-block-size: var(--dc-control-height);
   padding-block: 9px;
   padding-inline-end: 12px;
-  border: 1px solid var(--dc-control-line);
+  border: 1px solid transparent;
   border-radius: var(--dc-radius-control);
-  background: var(--dc-paper);
+  background: var(--dc-tonal-field);
   color: var(--dc-text);
   font: inherit;
   font-size: 1rem;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+app-phone-input .iti input.iti__tel-input[type='tel']:focus,
+app-phone-input input.dc-phone-placeholder:focus {
+  outline: none;
+  background: var(--dc-paper);
+  border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 
 app-phone-input .iti input.iti__tel-input[aria-invalid='true'] {

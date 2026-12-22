@@ -1,34 +1,188 @@
+.app-layout-shell {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  min-height: 100dvh;
+  width: 100%;
+  background: var(--dc-canvas);
+}
 
-.app-layout-shell { display: flex; flex: 1; align-items: stretch; min-height: 100dvh; width: 100%; background: var(--dc-canvas); }
-.app-main-viewport { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 100dvh; }
-.app-main-content { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1560px; margin-inline: auto; padding: 32px; box-sizing: border-box; min-width: 0; }
-.workspace-shortcuts { margin-bottom: 16px; font-size: .875rem; color: var(--dc-brand-ink); }
-.app-splash-screen { min-height: 100dvh; width: 100%; display: grid; place-items: center; padding: 24px; background: var(--dc-canvas); }
-.splash-content { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 420px; text-align: center; }
-.splash-logo { width: 64px; height: 64px; display: grid; place-items: center; border-radius: var(--dc-radius-card); background: var(--dc-paper); }
-.splash-title { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; color: var(--dc-text); }
-.splash-text { margin: 0; font-size: .9375rem; color: var(--dc-text-secondary); }
-.splash-spinner { width: 24px; height: 24px; border: 2px solid var(--dc-line); border-top-color: var(--dc-brand); border-radius: 50%; animation: spin .9s linear infinite; }
-.splash-content button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--dc-control-line); border-radius: var(--dc-radius-control); background: var(--dc-paper); color: var(--dc-text); font: inherit; cursor: pointer; }
+.app-main-viewport {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+}
+
+.app-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+  padding: 24px 32px 36px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.workspace-shortcuts {
+  margin-bottom: 16px;
+  font-size: 0.875rem;
+  color: var(--dc-brand-ink);
+}
+
+.app-splash-screen {
+  min-height: 100dvh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--dc-canvas);
+}
+
+.splash-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 420px;
+  text-align: center;
+}
+
+.splash-logo {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  border: 1px solid var(--dc-line);
+  background: var(--dc-paper);
+  box-shadow: var(--dc-shadow-sm);
+}
+
+.splash-logo img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.splash-title {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  color: var(--dc-text);
+}
+
+.splash-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--dc-text-secondary);
+}
+
+.splash-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid var(--dc-line);
+  border-top-color: var(--dc-brand);
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
+}
+
+.splash-content button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-tonal-btn);
+  color: var(--dc-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.splash-content button:first-of-type {
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
+}
+
 @media (max-width: 1024px), (max-width: 1200px) and (pointer: coarse) {
-  .app-layout-shell { flex-direction: column; }
-  .app-main-viewport { min-height: 0; }
-  .app-main-content { padding: 24px clamp(16px, 3vw, 32px) calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .app-layout-shell {
+    flex-direction: column;
+  }
+  .app-main-viewport {
+    min-height: 0;
+  }
+  .app-main-content {
+    padding: 20px clamp(16px, 3vw, 28px) calc(24px + env(safe-area-inset-bottom, 0px));
+  }
 }
+
 @media (max-width: 768px) {
-  .onboarding-content { padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .onboarding-content {
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
 }
+
 @media (max-width: 600px) {
-  .app-main-content { padding-block: 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .app-main-content {
+    padding-block: 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
 }
-@media (prefers-reduced-motion: reduce) { .splash-spinner { animation-duration: 2s; } }
-@media print { .app-layout-shell, .app-splash-screen { display: none !important; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-spinner {
+    animation-duration: 2s;
+  }
+}
+
+@media print {
+  .app-layout-shell,
+  .app-splash-screen {
+    display: none !important;
+  }
+}
 
 /* Keep native focus scrolling clear of the sticky workspace header. */
 .app-main-content :where(h1, h2, h3, [id], button, a, input, select, textarea, summary, [tabindex]) {
   scroll-margin-block-start: calc(var(--app-header-height) + 12px);
   scroll-margin-block-end: 12px;
 }
-.customer-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px clamp(16px, 4vw, 32px); border-bottom: 1px solid var(--border); background: var(--card); }
-.customer-top a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 750; color: var(--foreground); text-decoration: none; }
-.customer-top a:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+.customer-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px clamp(16px, 4vw, 32px);
+  border-bottom: 1px solid var(--dc-line);
+  background: var(--dc-header-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.customer-top a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--dc-text);
+  text-decoration: none;
+}
+
+.customer-top a img {
+  height: 30px;
+  width: auto;
+}
+
+.customer-top a:focus-visible {
+  outline: 2.5px solid var(--dc-focus);
+  outline-offset: 2px;
+}

@@ -56,7 +56,8 @@
     <section class="transfer-sheet transfer-page transfer-payment" [attr.data-status]="order.status" aria-labelledby="transfer-title" [attr.aria-busy]="transferLoading()">
       <div class="transfer-summary">
         <div class="transfer-payment-identity">
-          <img src="/app/doctorchart-logo.svg" width="32" height="32" alt="">
+          <img class="dc-img-light" src="brand/dc-glyph-color.svg" width="32" height="32" alt="">
+          <img class="dc-img-dark" src="brand/dc-glyph-on-dark.svg" width="32" height="32" alt="">
           <div>
             <h1 class="transfer-title" id="transfer-title" tabindex="-1">Pagá por transferencia</h1>
             @for (item of order.items; track item.module) {

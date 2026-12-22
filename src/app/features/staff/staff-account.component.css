@@ -9,21 +9,20 @@
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 5px 12px 5px 6px;
-  border: 1px solid var(--dc-line);
-  border-radius: var(--dc-radius-control);
-  background: var(--dc-paper);
+  padding: 5px 13px 5px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-pill, 999px);
+  background: var(--dc-tonal-btn);
   color: var(--dc-text);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-motion) var(--dc-ease);
 }
 
 .account-trigger:hover:not(:disabled) {
-  background: var(--dc-subtle);
-  border-color: var(--dc-control-line);
+  background: var(--dc-tonal-btn-hover);
 }
 
 .account-trigger:focus-visible {
@@ -172,12 +171,18 @@
   width: 100%;
   min-height: 44px;
   margin-bottom: 9px;
-  padding: 8px 12px;
+  padding: 8px 13px;
   border-radius: var(--dc-radius-control);
-  border: 1px solid var(--dc-control-line);
-  background: var(--dc-paper);
+  border: 1px solid transparent;
+  background: var(--dc-tonal-field);
   color: inherit;
   font: inherit;
+}
+.password-dialog input:focus {
+  outline: none;
+  background: var(--dc-paper);
+  border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 
 #staff-password-help {

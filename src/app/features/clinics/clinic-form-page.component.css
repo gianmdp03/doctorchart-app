@@ -23,7 +23,7 @@
 }
 
 .back-link:hover {
-  color: var(--color-primary, #1f6feb);
+  color: var(--dc-brand-ink);
 }
 
 .page-header {
@@ -229,13 +229,21 @@
   width: 100%;
   box-sizing: border-box;
   min-height: var(--dc-control-height);
-  padding: 0.6rem 0.8rem;
+  padding: 0.6rem 0.85rem;
   border-radius: var(--dc-radius-control);
-  border: 1px solid var(--dc-control-line);
-  background: var(--dc-paper);
+  border: 1px solid transparent;
+  background: var(--dc-tonal-field);
   font-size: 0.9375rem;
   color: var(--dc-text);
-  transition: border-color var(--dc-motion) var(--dc-ease), box-shadow var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), box-shadow var(--dc-motion) var(--dc-ease);
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: none;
+  background: var(--dc-paper);
+  border-color: var(--dc-brand);
+  box-shadow: 0 0 0 3px var(--dc-focus-ring);
 }
 
 .form-field input:focus-visible,
@@ -308,17 +316,27 @@
 .btn-primary {
   border: 1px solid transparent;
   box-shadow: none;
-  background: var(--dc-brand);
-  color: var(--dc-on-brand);
-  border-color: transparent;
-  border-radius: var(--dc-radius-control);
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
+  border-radius: var(--dc-radius-pill, 999px);
+  padding-inline: 18px;
   min-height: var(--dc-control-height);
 }
 
+.btn-primary:hover:not(:disabled) {
+  background: var(--dc-cta-bg-hover);
+}
+
 .btn-secondary {
-  background: var(--dc-paper);
-  color: var(--text-main, #0f172a);
-  border: 1px solid var(--border-subtle, #cbd5e1);
+  background: var(--dc-tonal-btn);
+  color: var(--dc-text);
+  border: 1px solid transparent;
+  border-radius: var(--dc-radius-pill, 999px);
+  padding-inline: 16px;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--dc-tonal-btn-hover);
 }
 
 .btn-danger-outline {
@@ -355,10 +373,10 @@
   min-width: 0;
   min-height: var(--dc-control-height);
   box-sizing: border-box;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--dc-control-line);
+  padding: 0.6rem 0.85rem;
+  border: 1px solid transparent;
   border-radius: var(--dc-radius-control);
-  background: var(--dc-paper);
+  background: var(--dc-tonal-field);
   color: var(--dc-text);
   font: inherit;
   font-size: .9375rem;

@@ -1,6 +1,6 @@
 :host { display: block; min-width: 0; }
-.time-field { display: flex; align-items: center; border: 1px solid var(--md-sys-color-outline, #87959d); border-radius: 10px; background: var(--md-surface-container-lowest, #fff); overflow: hidden; }
-.time-field:focus-within { outline: 2px solid var(--md-sys-color-primary, #006874); outline-offset: 2px; }
+.time-field { display: flex; align-items: center; border: 1px solid transparent; border-radius: var(--dc-radius-control, 11px); background: var(--dc-tonal-field); overflow: hidden; transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+.time-field:focus-within { background: var(--dc-paper); border-color: var(--dc-brand); box-shadow: 0 0 0 3px var(--dc-focus-ring); outline: none; }
 .time-field input { width: 100%; min-width: 0; padding: 13px 14px; border: 0; outline: 0; color: var(--md-sys-color-on-surface, #172338); background: transparent; font: inherit; font-variant-numeric: tabular-nums; }
 .time-field button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--md-sys-color-primary, #006874); cursor: pointer; }
 .time-field svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
@@ -17,7 +17,7 @@ button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; color: i
 .options label:hover > span { background: var(--md-surface-container-low, #eef5f6); }
 .options input:focus-visible + span { outline: 2px solid currentColor; outline-offset: -4px; }
 button:hover { background: var(--md-surface-container-low, #eef5f6); }
-.options input:checked + span, .confirm { background: var(--md-sys-color-primary, #006874); color: var(--md-sys-color-on-primary, #fff); font-weight: 600; }
+.options input:checked + span, .confirm { background: var(--dc-cta-bg); color: var(--dc-cta-ink); font-weight: 600; }
 button:focus-visible { outline: 2px solid var(--md-sys-color-primary, #006874); outline-offset: -3px; }
 .time-panel-actions { padding: 10px 16px 14px; border-top: 1px solid var(--md-sys-color-outline-variant, #dce4e9); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

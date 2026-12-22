@@ -1,12 +1,12 @@
 .transfer-page.transfer-payment {
-  --checkout-surface: var(--plan-card, var(--card));
-  --checkout-text: var(--plan-text, var(--foreground));
-  --checkout-muted: var(--plan-muted, var(--muted-foreground));
-  --checkout-line: var(--plan-edge, var(--border));
-  --checkout-action: var(--plan-accent, var(--primary));
-  --checkout-on-action: var(--plan-ink, var(--primary-foreground));
+  --checkout-surface: var(--plan-card, var(--dc-surface, var(--card)));
+  --checkout-text: var(--plan-text, var(--dc-ink, var(--foreground)));
+  --checkout-muted: var(--plan-muted, var(--dc-ink-secondary, var(--muted-foreground)));
+  --checkout-line: var(--plan-edge, var(--dc-outline, var(--border)));
+  --checkout-action: var(--dc-brand, var(--primary));
+  --checkout-on-action: var(--dc-cta-ink, #f6faf8);
   --checkout-padding: clamp(1rem, 4vw, 2rem);
-  --checkout-inset: color-mix(in srgb, var(--checkout-action) 5%, var(--checkout-surface));
+  --checkout-inset: var(--dc-surface-low, #eaf2f1);
   display: grid;
   width: min(100%, 48rem);
   max-width: none;
@@ -15,7 +15,8 @@
   color: var(--checkout-text);
   background: var(--checkout-surface);
   border: 1px solid var(--checkout-line);
-  border-radius: 1rem;
+  border-radius: var(--dc-radius-xl, 18px);
+  box-shadow: var(--dc-shadow-sm);
 }
 .transfer-payment .transfer-summary {
   display: grid;

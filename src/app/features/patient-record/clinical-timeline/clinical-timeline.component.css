@@ -63,24 +63,27 @@
 
 .preset-chip {
   min-height: 44px;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--dc-line);
+  padding: 0.45rem 0.85rem;
+  border: 1px solid transparent;
   border-radius: var(--dc-radius-control);
-  background: var(--dc-paper);
+  background: var(--dc-tonal-btn);
   color: var(--dc-text-secondary);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--dc-dur-fast) ease, color var(--dc-dur-fast) ease, box-shadow var(--dc-dur-fast) ease;
 }
 
 .preset-chip[aria-pressed='true'] {
   background: var(--dc-brand-soft);
-  border-color: var(--dc-brand);
   color: var(--dc-brand-ink);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px var(--dc-brand-soft-border);
 }
 
 .preset-chip:hover:not([aria-pressed='true']) {
-  border-color: var(--dc-control-line);
+  background: var(--dc-tonal-btn-hover);
+  color: var(--dc-text);
 }
 
 .date-range {

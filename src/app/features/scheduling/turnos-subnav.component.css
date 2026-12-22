@@ -22,21 +22,20 @@
   align-items: center;
   gap: 7px;
   min-height: 40px;
-  padding: 6px 12px 6px 8px;
+  padding: 6px 13px 6px 9px;
   border-radius: var(--dc-radius-control);
-  border: 1px solid var(--dc-line);
-  background: var(--dc-paper);
+  border: 1px solid transparent;
+  background: var(--dc-tonal-btn);
   color: var(--dc-text);
-  font-size: .875rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-dur-fast) ease, color var(--dc-dur-fast) ease;
 }
 
 .turnos-back-link:hover {
-  border-color: var(--dc-brand);
-  background: var(--dc-brand-soft);
-  color: var(--dc-brand-ink);
+  background: var(--dc-tonal-btn-hover);
+  color: var(--dc-text);
 }
 
 .turnos-back-link:focus-visible,
@@ -63,12 +62,12 @@
   max-width: 100%;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   overflow-x: auto;
   padding: 4px;
-  border: 1px solid var(--dc-line);
-  border-radius: 12px;
-  background: var(--dc-subtle);
+  border: 0;
+  border-radius: 14px;
+  background: var(--dc-surface-subtle);
   scrollbar-width: thin;
 }
 
@@ -78,26 +77,27 @@
   gap: 7px;
   flex: 0 0 auto;
   min-height: 40px;
-  padding: 7px 13px;
-  border-radius: 9px;
+  padding: 7px 14px;
+  border-radius: 10px;
   border: 1px solid transparent;
   color: var(--dc-text-secondary);
-  font-size: .875rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color var(--dc-motion) var(--dc-ease), color var(--dc-motion) var(--dc-ease), border-color var(--dc-motion) var(--dc-ease);
+  transition: background-color var(--dc-dur-fast) ease, color var(--dc-dur-fast) ease, box-shadow var(--dc-dur-fast) ease;
 }
 
 .turnos-tab:hover {
-  background: var(--dc-paper);
+  background: var(--dc-tonal-btn);
   color: var(--dc-text);
 }
 
 .turnos-tab.is-active {
   background: var(--dc-paper);
-  border-color: var(--dc-line);
+  border-color: transparent;
   color: var(--dc-brand-ink);
+  font-weight: 700;
   box-shadow: var(--dc-shadow-sm);
 }
 
@@ -107,40 +107,39 @@
 
 .turnos-tab--setup {
   color: var(--dc-brand-ink);
-  border-color: color-mix(in srgb, var(--dc-brand) 28%, transparent);
-  background: color-mix(in srgb, var(--dc-brand-soft) 55%, transparent);
+  border-color: transparent;
+  background: transparent;
 }
 
 .turnos-tab--setup:hover {
   background: var(--dc-brand-soft);
-  border-color: var(--dc-brand);
   color: var(--dc-brand-ink);
 }
 
 .turnos-tab--setup.is-active {
   background: var(--dc-paper);
-  border-color: var(--dc-brand);
+  border-color: transparent;
   color: var(--dc-brand-ink);
+  box-shadow: var(--dc-shadow-sm);
 }
 
 .turnos-tab--setup.is-pending:not(.is-active) {
-  background: var(--dc-brand);
-  border-color: var(--dc-brand);
-  color: var(--dc-on-brand);
+  background: var(--dc-cta-bg);
+  border-color: transparent;
+  color: var(--dc-cta-ink);
 }
 
 .turnos-tab--setup.is-pending:not(.is-active):hover {
-  background: var(--dc-brand-hover);
-  border-color: var(--dc-brand-hover);
-  color: var(--dc-on-brand);
+  background: var(--dc-cta-hover);
+  color: var(--dc-cta-ink);
 }
 
 .setup-pending-dot {
   padding: 2px 7px;
   border-radius: var(--dc-radius-pill);
-  background: color-mix(in srgb, var(--dc-on-brand) 20%, transparent);
-  color: var(--dc-on-brand);
-  font-size: .6875rem;
+  background: color-mix(in srgb, var(--dc-cta-ink) 20%, transparent);
+  color: var(--dc-cta-ink);
+  font-size: 0.6875rem;
   font-weight: 700;
 }
 

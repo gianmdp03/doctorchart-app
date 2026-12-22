@@ -1,19 +1,18 @@
-/* Shared presentation for clinical, account and public routes. */
+/* ==========================================================================
+   DoctorChart Shared Page Composition — "Precisión Clínica"
+   Clean architectural headers (zero bloated gradient boxes, zero editorial serif)
+   High-density Operate rhythm matching DoctorChart Landing's identity.
+   ========================================================================== */
 :root {
-  --dc-page-field: #edf4f1;
-  --dc-page-haze: #dcece5;
-  --dc-page-edge: #cddfd8;
-  --dc-page-radius: 1.25rem;
-  --dc-page-inset: clamp(1rem, 2.8vw, 2rem);
-}
-:root.dark {
-  --dc-page-field: #172b2d;
-  --dc-page-haze: #254441;
-  --dc-page-edge: #36534f;
+  --dc-page-field: var(--dc-surface-subtle);
+  --dc-page-haze: var(--dc-brand-soft);
+  --dc-page-edge: var(--dc-line);
+  --dc-page-radius: 1rem;
+  --dc-page-inset: clamp(0.875rem, 2vw, 1.35rem);
 }
 
 .app-layout-shell .app-main-viewport {
-  background: linear-gradient(165deg, var(--dc-page-field), var(--dc-canvas) 24rem);
+  background: var(--dc-canvas);
 }
 
 :is(
@@ -21,144 +20,141 @@
   .app-layout-shell .sidebar-container,
   .public-header
 ) {
-  background: color-mix(in srgb, var(--dc-paper) 93%, var(--dc-page-field));
+  background: var(--dc-paper);
 }
 
-.app-layout-shell .specialty-switch {
-  border-color: var(--dc-page-edge);
-  background: var(--dc-page-field);
-}
-
-.app-layout-shell .sidebar-nav .nav-item.active {
-  box-shadow: inset 3px 0 var(--dc-brand);
-}
-
-.app-layout-shell .workspace-label {
-  background: var(--dc-page-field);
-  border: 1px solid var(--dc-page-edge);
-  color: var(--dc-brand-ink);
-  border-radius: var(--dc-radius-pill);
-  padding: .3rem .65rem;
-  display: inline-block;
-}
-
+/* Compact, high-craft clinical page headers — zero wasted vertical real estate */
 :is(
-  .directory-heading, .patient-form-header, .consultas-header,
-  app-encounter-detail-page .page-heading, app-my-specialties .page-heading,
-  app-clinics-page .page-header, app-clinic-form-page .page-header,
-  app-schedule-page .page-heading, app-calendar-page .agenda-heading,
-  app-publication-page .page-heading, app-secretaries .secretaries-heading,
-  app-user-profile-page .page-heading, app-signatures-page .page-heading,
-  app-admin-specialties .page-header, app-vaccination-calendar .header-card,
-  app-practice-export-page .page-top, app-help-page .help-hero,
-  app-help-page .guide-header, .account-page > .page-top,
-  .account-page > header, .dashboard-heading, .onboarding-header,
-  .pricing > header, .legal-header
+  .directory-heading,
+  .patient-form-header,
+  .consultas-header,
+  app-encounter-detail-page .page-heading,
+  app-my-specialties .page-heading,
+  app-clinics-page .page-header,
+  app-clinic-form-page .page-header,
+  app-schedule-page .page-heading,
+  app-calendar-page .agenda-heading,
+  app-publication-page .page-heading,
+  app-secretaries .secretaries-heading,
+  app-user-profile-page .page-heading,
+  app-signatures-page .page-heading,
+  app-admin-specialties .page-header,
+  app-vaccination-calendar .header-card,
+  app-practice-export-page .page-top,
+  app-help-page .guide-header,
+  .account-page > .page-top,
+  .account-page > header,
+  .onboarding-header,
+  .pricing > header,
+  .legal-header
 ):has(h1) {
-  background:
-    radial-gradient(ellipse at 97% 110%, var(--dc-page-haze), transparent 70%),
-    linear-gradient(115deg, var(--dc-paper), var(--dc-page-field));
-  border: 1px solid var(--dc-page-edge);
-  border-radius: var(--dc-page-radius);
-  padding: var(--dc-page-inset);
-  box-shadow: var(--dc-shadow-sm);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--dc-line);
+  border-radius: 0;
+  padding: 0 0 1rem;
+  box-shadow: none;
 }
 
+/* Crisp Geometric Google Sans Headings across all Operate & Account surfaces */
 :is(
-  .directory-heading, .patient-form-header, .consultas-header,
-  .app-main-content .page-heading, .app-main-content .page-header,
-  app-calendar-page .agenda-heading, app-vaccination-calendar .header-card,
-  .account-page, .page-top, .help-hero, .guide-header, .onboarding-header,
-  .dashboard-heading, .register-card, .plan-card, .confirmation, .not-found,
-  .staff-page, .legal-header, .pricing > header, .onboarding-card
+  .directory-heading,
+  .patient-form-header,
+  .consultas-header,
+  .app-main-content .page-heading,
+  .app-main-content .page-header,
+  app-calendar-page .agenda-heading,
+  app-vaccination-calendar .header-card,
+  .account-page,
+  .page-top,
+  .guide-header,
+  .onboarding-header,
+  .dashboard-heading,
+  .register-card,
+  .plan-card,
+  .confirmation,
+  .not-found,
+  .staff-page,
+  .legal-header,
+  .pricing > header,
+  .onboarding-card,
+  app-patient-administration-page,
+  app-basic-booking-notice,
+  app-customer-account-recovery
 ) h1 {
   color: var(--dc-text);
-  font-family: var(--dc-font-display);
-  font-size: clamp(2rem, 3.5vw, 3.125rem);
-  font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -.015em;
+  font-family: var(--dc-font);
+  font-size: clamp(1.45rem, 2.2vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
   overflow-wrap: anywhere;
 }
 
+/* Unified elevated card & panel grammar (single elevation declaration: crisp hairline) */
 :is(
-  app-patient-administration-page, app-basic-booking-notice,
-  app-customer-account-recovery
-) h1 {
-  font-family: var(--dc-font-display);
-  font-weight: 400;
-  letter-spacing: -.015em;
-}
-
-:is(
-  .account-page .panel, .patient-form-page .form-card, .clinic-form-page .form-card,
-  .pricing .plan-card, .register-card, .specialty-card, .publication-page .panel,
-  .secretaries .team-list, .agenda-card, .appointment-card
+  .account-page .panel,
+  .patient-form-page .form-card,
+  .clinic-form-page .form-card,
+  .pricing .plan-card,
+  .register-card,
+  .specialty-card,
+  .publication-page .panel,
+  .secretaries .team-list,
+  .agenda-card,
+  .appointment-card
 ) {
-  border-radius: var(--dc-page-radius);
-  box-shadow: var(--dc-shadow-sm);
+  border-radius: var(--dc-radius-card);
+  box-shadow: none;
 }
 
 .app-main-content :is(.dc-button, .flat-tab-btn):focus-visible,
 .account-page :is(.button, input, select, textarea):focus-visible {
-  outline: 2px solid var(--dc-focus);
-  outline-offset: 3px;
+  outline: 2.5px solid var(--dc-focus);
+  outline-offset: 2px;
 }
 
+/* Patient Record section headings: clean geometric hierarchy */
 .patient-record-page :is(.timeline-heading, .overview-header) h2 {
-  font-family: var(--dc-font-display);
-  font-size: clamp(1.625rem, 2.7vw, 2.125rem);
-  font-weight: 400;
-  letter-spacing: -.01em;
-}
-
-.patient-record-page :is(.timeline-filters, .overview-header) {
-  padding-block: .5rem;
-}
-
-:is(
-  .register-card, .plan-card, .not-found,
-  app-customer-account-recovery .panel
-) {
-  border-color: var(--dc-page-edge);
-  box-shadow: var(--dc-shadow-panel);
-}
-
-/* A short entrance in supporting sections, without delaying visibility. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    :is(.patient-months-card, .notes-card, .help-hero + section) {
-      animation: dc-section-arrival linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
-}
-
-@keyframes dc-section-arrival {
-  from { opacity: .86; translate: 0 .35rem; }
-  to { opacity: 1; translate: 0 0; }
-}
-
-@media (max-width: 600px) {
-  :root { --dc-page-radius: 1rem; }
-}
-
-.patient-record-page .tab-panel-toolbar {
-  border-color: var(--dc-page-edge);
-  background: var(--dc-page-field);
-  box-shadow: var(--dc-shadow-sm);
-}
-
-:is(.patient-form-page, .patient-record-page, .encounter-page) .form-category > :is(h2, h3),
-:is(.patient-form-page, .patient-record-page, .encounter-page) .health-header {
-  border-radius: .625rem;
-  border: 1px solid var(--dc-page-edge);
-  background: var(--dc-page-field);
-  padding: .625rem .875rem;
+  font-family: var(--dc-font);
+  font-size: clamp(1.25rem, 1.9vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.024em;
   color: var(--dc-text);
 }
 
+.patient-record-page :is(.timeline-filters, .overview-header) {
+  padding-block: 0.35rem;
+}
+
+:is(
+  .register-card,
+  .plan-card,
+  .not-found,
+  app-customer-account-recovery .panel
+) {
+  border-color: var(--dc-line);
+  box-shadow: var(--dc-shadow-card);
+}
+
+.patient-record-page .tab-panel-toolbar {
+  border-color: var(--dc-line);
+  background: var(--dc-paper);
+  box-shadow: none;
+}
+
+/* Clinical Form Category Dividers — Clean mineral band */
+:is(.patient-form-page, .patient-record-page, .encounter-page) .form-category > :is(h2, h3),
+:is(.patient-form-page, .patient-record-page, .encounter-page) .health-header {
+  border-radius: 0.75rem;
+  border: 0;
+  background: var(--dc-surface-subtle);
+  padding: 0.625rem 0.9rem;
+  color: var(--dc-text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 .patient-record-page .is-readonly .form-category {
-  border-radius: var(--dc-page-radius);
+  border-radius: var(--dc-radius-card);
 }

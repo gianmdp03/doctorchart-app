@@ -159,35 +159,37 @@ h2 {
 }
 
 .primary {
-  background: var(--dc-brand);
-  color: var(--dc-on-brand);
+  background: var(--dc-cta-bg);
+  color: var(--dc-cta-ink);
   border-color: transparent;
-  border-radius: var(--dc-radius-control);
+  border-radius: var(--dc-radius-pill, 999px);
+  padding-inline: 18px;
   min-height: var(--dc-control-height);
 }
 
 .primary:hover:not(:disabled) {
-  filter: brightness(0.9);
-  background: var(--dc-brand-hover);
-  color: var(--dc-on-brand);
+  background: var(--dc-cta-bg-hover);
+  color: var(--dc-cta-ink);
   border-color: transparent;
-  border-radius: var(--dc-radius-control);
-  min-height: var(--dc-control-height);
 }
 
 .secondary,
 .picker-option {
-  border-color: var(--dc-outline, #dce3ed);
-  color: var(--dc-teal-ink, #006874);
+  border-color: transparent;
+  border-radius: var(--dc-radius-pill, 999px);
+  background: var(--dc-tonal-btn);
+  color: var(--dc-ink);
+  padding-inline: 15px;
 }
 
 .text-action {
-  color: var(--dc-ink-secondary, #475569);
+  color: var(--dc-ink-secondary);
+  border-radius: var(--dc-radius-pill, 999px);
 }
 
 :is(.secondary, .text-action, .picker-option):hover:not(:disabled) {
-  background: var(--dc-teal-surface, #e6f6f8);
-  color: var(--dc-teal-ink, #006874);
+  background: var(--dc-tonal-btn-hover);
+  color: var(--dc-brand-ink);
 }
 
 :is(.action, .picker-option):focus-visible {

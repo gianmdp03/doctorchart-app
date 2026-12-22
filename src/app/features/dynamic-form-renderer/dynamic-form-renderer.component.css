@@ -14,14 +14,34 @@
 .field :is(label, .saved-label) { color: var(--dc-text-secondary); font-size: .8125rem; font-weight: 600; line-height: 1.5; }
 .field :is(label, .saved-label) > .required-mark { color: var(--dc-danger); margin-left: 2px; }
 .field :is(label, .saved-label) > .optional-mark { color: var(--dc-text-muted); font-weight: 400; font-size: .75rem; margin-left: 4px; }
-.field input, .field textarea, .field select { width: 100%; min-height: var(--dc-control-height); padding: 11px 12px; border: 1px solid var(--dc-control-line); border-radius: var(--dc-radius-control); background: var(--dc-paper); color: var(--dc-text); font: inherit; font-size: .9375rem; line-height: 1.5; box-sizing: border-box; }
+.field input, .field textarea, .field select {
+  width: 100%;
+  min-height: var(--dc-control-height);
+  padding: 10px 13px;
+  border: 1.5px solid transparent;
+  border-radius: var(--dc-radius-control);
+  background: var(--dc-tonal-field);
+  color: var(--dc-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  box-sizing: border-box;
+  transition: background-color var(--dc-dur-fast) ease, border-color var(--dc-dur-fast) ease;
+}
 .field textarea { resize: vertical; min-height: 108px; }
-.field input:hover, .field textarea:hover, .field select:hover { border-color: var(--dc-brand); }
+.field input:hover, .field textarea:hover, .field select:hover { background: var(--dc-tonal-field-hover); }
 @media (pointer: coarse) {
   .field :is(input, textarea, select) { font-size: 1rem; }
 }
-.field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--dc-focus); outline-offset: 2px; }
-.field.has-error input, .field.has-error textarea, .field.has-error select { border-color: var(--dc-danger); }
+.field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible {
+  outline: 2.5px solid var(--dc-focus);
+  outline-offset: 2px;
+  background: var(--dc-paper);
+}
+.field.has-error input, .field.has-error textarea, .field.has-error select {
+  border-color: var(--dc-danger);
+  background: var(--dc-danger-soft);
+}
 .number-with-unit { display: flex; align-items: center; gap: 10px; }
 .number-with-unit span { flex-shrink: 0; min-width: 24px; color: var(--dc-text-secondary); font-size: .8125rem; }
 .saved-value { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--dc-text); font-size: .9375rem; line-height: 1.6; }

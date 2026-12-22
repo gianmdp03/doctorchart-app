@@ -17,23 +17,24 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(24px, 5vw, 60px);
-  border-radius: 24px;
-  border: 1px solid var(--dc-line);
-  background: linear-gradient(118deg, var(--dc-paper) 12%, var(--dc-brand-soft) 100%);
+  padding: clamp(24px, 4.5vw, 48px);
+  border-radius: var(--dc-radius-xl, 22px);
+  border: 1px solid var(--dc-contrast-border);
+  background: var(--dc-contrast-bg);
+  color: var(--dc-contrast-ink);
 }
 .help-hero::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -5rem -4rem auto auto;
-  width: 22rem;
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--dc-brand-ink) 20%, transparent);
-  border-radius: 50%;
-  box-shadow: 0 0 0 32px color-mix(in srgb, var(--dc-brand-ink) 4%, transparent),
-    0 0 0 64px color-mix(in srgb, var(--dc-brand-ink) 4%, transparent);
-  pointer-events: none;
+  content: none;
+}
+.help-hero h1 {
+  color: var(--dc-contrast-ink);
+}
+.help-hero .hero-copy p {
+  color: var(--dc-contrast-muted);
+}
+.help-hero .hero-icon {
+  background: var(--dc-contrast-surface);
+  color: var(--dc-contrast-accent);
 }
 .hero-copy { max-width: 36rem; }
 .hero-icon, .topic-icon {
