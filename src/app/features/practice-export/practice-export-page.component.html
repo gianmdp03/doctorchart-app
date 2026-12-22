@@ -5,7 +5,7 @@
       <h1 id="export-title">Copia de seguridad</h1>
       <p class="muted">Descargá los datos de tu práctica en un ZIP cifrado, incluidos los PDFs emitidos y los adjuntos que conserva DoctorChart.</p>
     </div>
-    <a class="button quiet back-link" routerLink="/account">
+    <a class="button quiet back-link" routerLink="/app/account">
       <ng-icon name="lucideArrowLeft" size="16" aria-hidden="true" />
       <span>Volver a Mi cuenta</span>
     </a>
@@ -156,7 +156,7 @@
     <section class="panel signed-out-panel">
       <p class="notice" role="status">Iniciá sesión para acceder a tus copias.</p>
       <div class="actions">
-        <a class="button primary" routerLink="/login" [queryParams]="{ returnUrl: '/account/backup' }">Iniciar sesión</a>
+        <a class="button primary" routerLink="/app/login" [queryParams]="{ returnUrl: '/app/account/backup' }">Iniciar sesión</a>
       </div>
     </section>
   }

@@ -1,8 +1,8 @@
 <main class="register-page">
   <div class="register-shell" [class.status-shell]="fromConfirmationLink || awaitingConfirmation()">
     <header class="register-header">
-      <a class="brand" routerLink="/professionals">
-        <img src="/doctorchart-logo.svg" alt="" width="32" height="32" />
+      <a class="brand" href="/">
+        <img src="/app/doctorchart-logo.svg" alt="" width="32" height="32" />
         <span>DoctorChart</span>
       </a>
     </header>
@@ -21,12 +21,12 @@
           <p class="mail-help">Si el mensaje no aparece, revisá el correo no deseado.</p>
         }
         <nav class="status-actions" aria-label="Acceso">
-          <a class="primary-action" routerLink="/login">
+          <a class="primary-action" routerLink="/app/login">
             Iniciar sesión <ng-icon name="lucideArrowRight" aria-hidden="true" />
           </a>
-          @if (fromConfirmationLink) { <a class="text-action" routerLink="/register">Volver al registro</a> }
+          @if (fromConfirmationLink) { <a class="text-action" routerLink="/app/register">Volver al registro</a> }
           @else {
-            <a class="text-action" routerLink="/forgot-password">Recuperar contraseña</a>
+            <a class="text-action" routerLink="/app/forgot-password">Recuperar contraseña</a>
             <a class="text-action" routerLink="/pricing">Ver planes</a>
           }
         </nav>
@@ -90,9 +90,9 @@
                 />
                 <span>
                   Acepto los
-                  <a routerLink="/terms" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>
+                  <a href="/terms" target="_blank" rel="noopener noreferrer">Términos y condiciones</a>
                   y la
-                  <a routerLink="/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad</a>.
+                  <a href="/privacy" target="_blank" rel="noopener noreferrer">Política de privacidad</a>.
                 </span>
               </label>
               @if (fieldError('acceptTerms'); as message) { <small class="field-error" id="signup-terms-error">{{ message }}</small> }
@@ -103,7 +103,7 @@
               @if (!submitting()) { <ng-icon name="lucideArrowRight" aria-hidden="true" /> }
             </button>
           </form>
-          <p class="signin-note">¿Ya tenés cuenta? <a routerLink="/login">Iniciar sesión</a></p>
+          <p class="signin-note">¿Ya tenés cuenta? <a routerLink="/app/login">Iniciar sesión</a></p>
           <a class="text-action mobile-plans" routerLink="/pricing">Ver planes</a>
         </div>
       </section>

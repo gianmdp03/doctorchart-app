@@ -36,11 +36,6 @@
             <h2 id="embedded-live-heading">Tu página pública de turnos está activa</h2>
             <p class="muted">
               Tus pacientes ya pueden consultar tus horarios disponibles y reservar turnos online.
-              @if (publicVerification() === 'verified') {
-                Perfil verificado en el portal público.
-              } @else if (publicVerification() === 'failed') {
-                No pudimos confirmar el acceso público en este momento; revisá que tengas al menos una agenda con horarios activos.
-              }
             </p>
           </div>
           <div class="actions">
@@ -48,7 +43,7 @@
               <ng-icon [name]="copiedTarget() === 'main' ? 'lucideCheck' : 'lucideCopy'" aria-hidden="true" />
               <span>{{ copiedTarget() === 'main' ? 'Enlace copiado' : 'Copiar enlace' }}</span>
             </button>
-            <a class="dc-button dc-button--secondary" [routerLink]="['/appointments', publicId]" target="_blank" rel="noopener">
+            <a class="dc-button dc-button--secondary" [href]="publicLinkHref(publicId)" target="_blank" rel="noopener noreferrer">
               <ng-icon name="lucideExternalLink" aria-hidden="true" />
               <span>Ver como paciente</span>
             </a>
@@ -334,7 +329,7 @@
               <ng-icon [name]="copiedTarget() === 'main' ? 'lucideCheck' : 'lucideCopy'" aria-hidden="true" />
               <span>{{ copiedTarget() === 'main' ? 'Enlace copiado' : 'Copiar enlace' }}</span>
             </button>
-            <a id="publication-link" class="dc-button dc-button--secondary" [routerLink]="['/appointments', publicId]" target="_blank" rel="noopener">
+            <a id="publication-link" class="dc-button dc-button--secondary" [href]="publicLinkHref(publicId)" target="_blank" rel="noopener noreferrer">
               <ng-icon name="lucideExternalLink" aria-hidden="true" />
               <span>Ver como paciente</span>
             </a>
@@ -509,7 +504,7 @@
                 <p class="muted">Todavía no hay agendas configuradas.</p>
               }
             </div>
-            <a class="inline-link" routerLink="/clinics" [queryParams]="{ returnTo: '/booking-publication' }">
+            <a class="inline-link" routerLink="/app/clinics" [queryParams]="{ returnTo: '/app/booking-publication' }">
               Gestionar consultorios y horarios
             </a>
           </fieldset>
@@ -675,7 +670,7 @@
         <strong>{{ row.name }}</strong>
         @if (!row.configured) {
           <span class="muted">Configuración pendiente</span>
-          <a routerLink="/specialties">Mis especialidades</a>
+          <a routerLink="/app/specialties">Mis especialidades</a>
         }
         @for (item of row.ready; track item.id) {
           <span class="offer-chip" [class.is-tele]="isVirtual(item.id)">
@@ -695,8 +690,8 @@
           </span>
           <a
             class="fix-hours-link"
-            [routerLink]="['/clinics', item.id, 'schedule']"
-            [queryParams]="isVirtual(item.id) ? { specialtyContextId: row.id, teleconsultationContextId: row.id, returnTo: '/booking-publication' } : { returnTo: '/booking-publication' }"
+            [routerLink]="['/app/clinics', item.id, 'schedule']"
+            [queryParams]="isVirtual(item.id) ? { specialtyContextId: row.id, teleconsultationContextId: row.id, returnTo: '/app/booking-publication' } : { returnTo: '/app/booking-publication' }"
             (click)="onFixScheduleClick($event, item.id, isVirtual(item.id) ? row.id : undefined)"
           >
             Configurar horarios de {{ clinicName(item.id) }}

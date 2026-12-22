@@ -61,16 +61,16 @@
         </div>
         <div class="specialty-actions">
           @if (context.ready) {
-            <a class="action text-action" [routerLink]="['/onboarding/setup']"
+            <a class="action text-action" [routerLink]="['/app/onboarding/setup']"
               [attr.aria-label]="'Personalizar ficha de ' + context.specialty.name"
               [queryParams]="{ specialtyContextId: context.id }">Personalizar ficha</a>
-            <a class="dc-button action secondary" [routerLink]="['/dashboard']" [queryParams]="{ specialtyContextId: context.id }"
+            <a class="dc-button action secondary" [routerLink]="['/app/dashboard']" [queryParams]="{ specialtyContextId: context.id }"
               [attr.aria-label]="'Entrar a ' + context.specialty.name">
               Entrar
               <ng-icon name="lucideArrowRight" aria-hidden="true" />
             </a>
           } @else {
-            <a class="dc-button action secondary" [routerLink]="['/onboarding/setup']"
+            <a class="dc-button action secondary" [routerLink]="['/app/onboarding/setup']"
               [queryParams]="{ specialtyContextId: context.id }">
               Continuar configuración
               <ng-icon name="lucideArrowRight" aria-hidden="true" />
@@ -82,7 +82,7 @@
       @if (!loading() && !error() && !(adding() && available().length)) {
         <div class="empty-state">
           <p>Todavía no configuraste una especialidad.</p>
-          <a class="dc-button action secondary" routerLink="/onboarding/select-specialty">Empezar configuración</a>
+          <a class="dc-button action secondary" routerLink="/app/onboarding/select-specialty">Empezar configuración</a>
         </div>
       }
     }

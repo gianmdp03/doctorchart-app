@@ -653,7 +653,7 @@ export class SecretariesComponent {
           ),
         );
         if (this.destroy.destroyed) return;
-        const url = new URL('/staff/activate', this.document.location.origin);
+        const url = new URL('/app/staff/activate', this.document.location.origin);
         url.hash = new URLSearchParams({ invite: result.invitationCode }).toString();
         this.copied.set(false);
         this.invitation.set({

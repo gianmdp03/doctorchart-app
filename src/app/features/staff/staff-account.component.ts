@@ -68,7 +68,7 @@ export class StaffAccountComponent {
     try {
       await this.api.logout();
       this.portal.reset();
-      await this.router.navigateByUrl('/staff/login');
+      await this.router.navigateByUrl('/app/staff/login');
     } catch (error) {
       this.logoutError.set(staffError(error));
     } finally {

@@ -12,8 +12,8 @@ import {
   GoogleMeetStatus,
 } from '../../core/services/google-meet.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
-import { Publication } from '../appointments/appointments.models';
-import { AppointmentsService } from '../appointments/appointments.service';
+import { Publication } from '../../core/models/booking-publication.model';
+import { BookingPublicationService } from './booking-publication.service';
 import {
   Clinic,
   ClinicCapabilities,
@@ -71,9 +71,9 @@ export class TurnosSetupService {
     }
   }
 
-  private get appointmentsApi(): AppointmentsService | null {
+  private get publicationApi(): BookingPublicationService | null {
     try {
-      return this.injector.get(AppointmentsService, null);
+      return this.injector.get(BookingPublicationService, null);
     } catch {
       return null;
     }
@@ -335,7 +335,7 @@ export class TurnosSetupService {
         this.localProgress.set(savedProgress);
 
         const isBasic = this.auth?.doctorchartPlanTier?.() === 'BASIC';
-        const appointmentsApi = this.appointmentsApi;
+        const publicationApi = this.publicationApi;
         const clinicsApi = this.clinicsApi!;
 
         const [capsRes, clinicsRes, teleRes, googleRes, pubRes, staffRes] = await Promise.allSettled([
@@ -349,8 +349,8 @@ export class TurnosSetupService {
           FEATURE_FLAGS.SCHEDULES_ENABLED && this.googleMeetApi && typeof this.googleMeetApi.getStatus === 'function'
             ? firstValueFrom(this.googleMeetApi.getStatus())
             : Promise.resolve(DISCONNECTED_GOOGLE_MEET_STATUS),
-          FEATURE_FLAGS.PUBLIC_APPOINTMENTS_ENABLED && !isBasic && appointmentsApi && typeof appointmentsApi.publication === 'function'
-            ? firstValueFrom(appointmentsApi.publication())
+          FEATURE_FLAGS.PUBLIC_APPOINTMENTS_ENABLED && !isBasic && publicationApi && typeof publicationApi.publication === 'function'
+            ? firstValueFrom(publicationApi.publication())
             : Promise.resolve<Publication | null>(null),
           FEATURE_FLAGS.STAFF_ENABLED && !isBasic && this.http
             ? firstValueFrom(
@@ -563,7 +563,7 @@ export class TurnosSetupService {
   saveGoogleOAuthReturn(step: TurnosSetupStepKey = 'teleconsultation'): void {
     const owner = this.auth?.currentUser?.()?.id ?? null;
     if (!owner) return;
-    this.storage?.writeGoogleOAuthReturn(owner, `/scheduling/setup?step=${step}`);
+    this.storage?.writeGoogleOAuthReturn(owner, `/app/scheduling/setup?step=${step}`);
   }
 
   clearGoogleOAuthReturn(): void {

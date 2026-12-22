@@ -744,7 +744,7 @@ export class ClinicsPageComponent implements OnInit {
     if (!this.canCreate()) {
       return;
     }
-    void this.router.navigate(['/clinics/new'], { queryParams: { returnTo: '/clinics' } });
+    void this.router.navigate(['/app/clinics/new'], { queryParams: { returnTo: '/app/clinics' } });
   }
 
   canEdit(clinic: Clinic): boolean {

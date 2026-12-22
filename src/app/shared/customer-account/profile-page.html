@@ -4,10 +4,10 @@
     <a class="button quiet" [routerLink]="homePath">Volver al inicio</a>
   </div>
   <nav class="account-nav" aria-label="Opciones de cuenta">
-    <a class="button" routerLink="/account/security">Seguridad</a>
-    <a class="button" routerLink="/account/backup">Copia de seguridad</a>
-    <a class="button" routerLink="/account/plan">Mi plan</a>
-    <a class="button" routerLink="/support">Soporte</a>
+    <a class="button" routerLink="/app/account/security">Seguridad</a>
+    <a class="button" routerLink="/app/account/backup">Copia de seguridad</a>
+    <a class="button" routerLink="/app/account/plan">Mi plan</a>
+    <a class="button" routerLink="/app/support">Soporte</a>
     <button class="button quiet" type="button" [disabled]="busy()" (click)="signOut()">Cerrar sesión</button>
   </nav>
   @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
@@ -64,7 +64,7 @@
               {{ googleBusy() ? 'Redirigiendo a Google…' : g.needsReauth ? 'Reconectar cuenta de Google' : 'Vincular cuenta de Google' }}
             </button>
           }
-          <a class="button" routerLink="/clinics">
+          <a class="button" routerLink="/app/clinics">
             {{ g.connected ? 'Gestionar en Consultorios y teleconsulta' : 'Ir a Consultorios y teleconsulta' }}
           </a>
         </div>

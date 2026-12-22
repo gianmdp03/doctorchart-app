@@ -15,7 +15,7 @@ export class ClinicalNavigationService {
    const element=event.target as HTMLElement|null;if(!element?.closest)return;
    const path=(this.router?.url??'').split('?')[0];if(!/^\/(patients|records|encounters|onboarding\/setup|dashboard)(\/|$)/.test(path))return;
    if(event.type==='click'&&!/^(Agregar|Añadir|Quitar|Eliminar|Restaurar|Duplicar|Aplicar campo)/i.test(element.closest('button')?.textContent?.trim()??''))return;
-   const editor=element.closest('app-patient-form-page,app-patient-form')?'patient':element.closest('app-encounter-form,app-encounter-form-page')?'encounter':element.closest('app-onboarding-wizard')?'wizard':path==='/dashboard'&&element.tagName==='TEXTAREA'?'notes':element.closest('form,app-patient-record')?'record':null;
+   const editor=element.closest('app-patient-form-page,app-patient-form')?'patient':element.closest('app-encounter-form,app-encounter-form-page')?'encounter':element.closest('app-onboarding-wizard')?'wizard':path==='/app/dashboard'&&element.tagName==='TEXTAREA'?'notes':element.closest('form,app-patient-record')?'record':null;
    if(editor){this.revision++;this.dirtyEditors.add(editor);this.dirty.set(true);}
   };
   this.document.addEventListener('input',changed,true);this.document.addEventListener('change',changed,true);this.destroy.onDestroy(()=>{this.document.removeEventListener('input',changed,true);this.document.removeEventListener('change',changed,true);this.decision?.(false);});

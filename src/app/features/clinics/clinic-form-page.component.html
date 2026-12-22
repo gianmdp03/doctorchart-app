@@ -47,8 +47,8 @@
           @if (!embedded() && current.status !== 'ARCHIVED') {
             <a
               class="dc-button btn-secondary btn-sm"
-              [routerLink]="['/clinics', current.id, 'schedule']"
-              [queryParams]="{ returnTo: '/clinics/' + current.id + '/edit' }"
+              [routerLink]="['/app/clinics', current.id, 'schedule']"
+              [queryParams]="{ returnTo: '/app/clinics/' + current.id + '/edit' }"
             >
               <ng-icon name="lucideClock" size="15" aria-hidden="true"></ng-icon>
               <span>Horarios de esta sede</span>
@@ -414,7 +414,7 @@
         @if (embedded()) {
           <button type="button" class="dc-button btn-secondary" [disabled]="isSubmitting()" (click)="cancelled.emit()">Cancelar</button>
         } @else {
-          <a routerLink="/clinics" class="dc-button btn-secondary">Cancelar</a>
+          <a routerLink="/app/clinics" class="dc-button btn-secondary">Cancelar</a>
         }
         <button
           type="submit"

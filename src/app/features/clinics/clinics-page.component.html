@@ -14,7 +14,7 @@
     </div>
     <div class="header-actions">
       @if (schedulesEnabled) {
-        <a class="dc-button btn-secondary" routerLink="/schedules" [queryParams]="{ overview: '1' }">
+        <a class="dc-button btn-secondary" routerLink="/app/schedules" [queryParams]="{ overview: '1' }">
           <ng-icon name="lucideCalendarRange" size="16" aria-hidden="true" />
           <span>Mapa semanal</span>
         </a>
@@ -308,8 +308,8 @@
             @if (item.clinicId) {
               <a
                 class="btn-row btn-row-accent"
-                [routerLink]="['/clinics', item.clinicId, 'schedule']"
-                [queryParams]="{ specialtyContextId: item.specialtyContextId, teleconsultationContextId: item.specialtyContextId, returnTo: '/clinics' }"
+                [routerLink]="['/app/clinics', item.clinicId, 'schedule']"
+                [queryParams]="{ specialtyContextId: item.specialtyContextId, teleconsultationContextId: item.specialtyContextId, returnTo: '/app/clinics' }"
                 [attr.aria-label]="'Horarios de teleconsulta de ' + item.specialty"
               >
                 <ng-icon name="lucideClock" size="15" aria-hidden="true" />
@@ -399,7 +399,7 @@
                 Ver todos los consultorios
               </button>
             } @else if (canCreate()) {
-              <a class="dc-button dc-button--primary btn-primary" routerLink="/scheduling/setup">
+              <a class="dc-button dc-button--primary btn-primary" routerLink="/app/scheduling/setup">
                 <span>Configurar turnos</span>
               </a>
               <button type="button" class="dc-button btn-secondary" (click)="navigateToCreate()">
@@ -512,7 +512,7 @@
             [schedulesByClinic]="schedulesByClinic()"
             [specialties]="readySpecialties()"
             [loading]="loadingSchedules()"
-            returnTo="/clinics"
+            returnTo="/app/clinics"
             [compact]="true"
           />
         </div>
@@ -526,8 +526,8 @@
     @if (schedulesEnabled && clinic.status !== 'ARCHIVED') {
       <a
         class="btn-row btn-row-accent"
-        [routerLink]="['/clinics', clinic.id, 'schedule']"
-        [queryParams]="{ returnTo: '/clinics' }"
+        [routerLink]="['/app/clinics', clinic.id, 'schedule']"
+        [queryParams]="{ returnTo: '/app/clinics' }"
       >
         <ng-icon name="lucideClock" size="15" aria-hidden="true" />
         <span>Horarios</span>
@@ -535,8 +535,8 @@
     }
     <a
       class="btn-row"
-      [routerLink]="['/clinics', clinic.id, 'edit']"
-      [queryParams]="{ returnTo: '/clinics' }"
+      [routerLink]="['/app/clinics', clinic.id, 'edit']"
+      [queryParams]="{ returnTo: '/app/clinics' }"
       [attr.data-testid]="'edit-link-' + clinic.id"
     >
       <ng-icon name="lucidePencil" size="15" aria-hidden="true" />

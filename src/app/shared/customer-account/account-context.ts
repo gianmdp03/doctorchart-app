@@ -21,5 +21,5 @@ export const customerAccountGuard: CanActivateFn = async (_, state) => {
   const router = inject(Router);
   if (!isPlatformBrowser(inject(PLATFORM_ID))) return true;
   await context.ready();
-  return context.owner() ? true : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  return context.owner() ? true : router.createUrlTree(['/app/login'], { queryParams: { returnUrl: state.url } });
 };

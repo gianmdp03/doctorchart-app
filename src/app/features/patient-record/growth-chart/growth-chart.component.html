@@ -427,7 +427,7 @@
     @if (!usesStandardDeviations() && definition().indicator === 'HEIGHT') {
       @if (latestMeasurement(); as latest) {
         @if (latest.encounterId && latest.measurementMode === 'RECUMBENT' && !latest.evaluation) {
-          <a class="position-review-link" [routerLink]="['/encounters', latest.encounterId]"
+          <a class="position-review-link" [routerLink]="['/app/encounters', latest.encounterId]"
             >Revisar postura en la consulta</a
           >
         }
@@ -536,7 +536,7 @@
                       !point.evaluation &&
                       definition().indicator === 'HEIGHT'
                     ) {
-                      <a [routerLink]="['/encounters', point.encounterId]">Revisar consulta</a>
+                      <a [routerLink]="['/app/encounters', point.encounterId]">Revisar consulta</a>
                     }
                     @if (point.adjustmentCm) {
                       {{ point.adjustmentCm }} cm. Original: {{ point.heightCm }} cm.

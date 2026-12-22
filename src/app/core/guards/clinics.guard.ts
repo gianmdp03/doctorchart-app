@@ -10,16 +10,16 @@ export const clinicsGuard: CanActivateFn = async () => {
   const router = inject(Router);
 
   if (!authService.isLoggedIn()) {
-    return router.createUrlTree(['/login']);
+    return router.createUrlTree(['/app/login']);
   }
 
   if (authService.isSuperAdmin()) {
-    return router.createUrlTree(['/admin/specialties']);
+    return router.createUrlTree(['/app/admin/specialties']);
   }
 
   const enabled = workspaceStore.clinicsEnabled?.() ?? FEATURE_FLAGS.CLINICS_ENABLED;
   if (!enabled) {
-    return router.createUrlTree(['/dashboard']);
+    return router.createUrlTree(['/app/dashboard']);
   }
 
   try {
@@ -28,7 +28,7 @@ export const clinicsGuard: CanActivateFn = async () => {
     const setup = await workspaceStore.loadSetup();
     if (!setup?.onboardingCompleted) {
       return router.createUrlTree([
-        setup?.specialty ? '/onboarding/setup' : '/onboarding/select-specialty',
+        setup?.specialty ? '/app/onboarding/setup' : '/app/onboarding/select-specialty',
       ]);
     }
     return true;

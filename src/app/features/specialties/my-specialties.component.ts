@@ -71,7 +71,7 @@ export class MySpecialtiesComponent implements OnInit {
     this.error.set('');
     try {
       const context = await this.store.addContext(id);
-      await this.router.navigate(['/onboarding/setup'], {
+      await this.router.navigate(['/app/onboarding/setup'], {
         queryParams: { specialtyContextId: context.specialtyContextId },
       });
     } catch (error) {

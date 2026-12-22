@@ -28,13 +28,14 @@ import { AuthService } from '../../core/services/auth.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
 import { Clinic, TeleconsultationSetting, modalityLabel, parseClinicHttpError } from '../clinics/clinics.models';
 import { ClinicsService } from '../clinics/clinics.service';
-import { Publication } from './appointments.models';
-import { AppointmentsService } from './appointments.service';
+import { Publication } from '../../core/models/booking-publication.model';
+import { buildPublicBookingUrl } from '../../core/config/public-booking.config';
+import { BookingPublicationService } from './booking-publication.service';
 import { SchedulesService } from '../schedules/schedules.service';
 import { ClinicSchedule } from '../schedules/schedules.models';
 import { civilDate } from '../calendar/bookings.models';
-import { TurnosReadinessBannerComponent } from '../scheduling/turnos-readiness-banner.component';
-import { TurnosSubnavComponent } from '../scheduling/turnos-subnav.component';
+import { TurnosReadinessBannerComponent } from './turnos-readiness-banner.component';
+import { TurnosSubnavComponent } from './turnos-subnav.component';
 
 const emptyPublication = (): Publication => ({
   version: '0',
@@ -81,7 +82,7 @@ export class PublicationPageComponent {
   readonly fixScheduleRequested = output<{ clinicId: string; teleconsultationContextId?: string }>();
 
   readonly workspace = inject(WorkspaceStore);
-  private readonly api = inject(AppointmentsService);
+  private readonly api = inject(BookingPublicationService);
   private readonly clinicsApi = inject(ClinicsService);
   private readonly auth = inject(AuthService);
   private readonly schedules = inject(SchedulesService);
@@ -107,7 +108,6 @@ export class PublicationPageComponent {
   readonly feedback = signal('');
   readonly conflict = signal(false);
   readonly copiedTarget = signal<string | null>(null);
-  readonly publicVerification = signal<'idle' | 'checking' | 'verified' | 'failed'>('idle');
   readonly confirmingPause = signal(false);
   draft = emptyPublication();
 
@@ -127,7 +127,6 @@ export class PublicationPageComponent {
       this.publicLinkId.set(null);
       this.published.set(false);
       this.hasPublication.set(false);
-      this.publicVerification.set('idle');
       this.confirmingPause.set(false);
       this.stage.set('overview');
       this.saved = emptyPublication();
@@ -180,11 +179,6 @@ export class PublicationPageComponent {
       this.confirmingPause.set(false);
       this.loaded.set(true);
       this.notifyDirty();
-      if (publication.published && publication.publicId) {
-        void this.verifyPublicEndpoint(publication.publicId, generation);
-      } else {
-        this.publicVerification.set('idle');
-      }
     } catch (err) {
       if (isCurrent()) {
         this.error.set(parseClinicHttpError(err, 'No pudimos cargar la configuración de reservas.').userMessage);
@@ -195,9 +189,7 @@ export class PublicationPageComponent {
   }
 
   publicLinkHref(id: string, specialtyId?: string): string {
-    const url = new URL('/appointments/' + encodeURIComponent(id), 'https://turnosmedicos.bycode.com.ar');
-    if (specialtyId) url.searchParams.set('specialtyContextId', specialtyId);
-    return url.href;
+    return buildPublicBookingUrl(id, specialtyId);
   }
 
   readinessChecks(target: Publication = this.saved) {
@@ -241,20 +233,6 @@ export class PublicationPageComponent {
       clinicId,
       ...(teleconsultationContextId ? { teleconsultationContextId } : {}),
     });
-  }
-
-  private async verifyPublicEndpoint(publicId: string, generation: number): Promise<void> {
-    if (typeof this.api.profile !== 'function') return;
-    this.publicVerification.set('checking');
-    try {
-      const profile = await firstValueFrom(this.api.profile(publicId));
-      if (!this.isCurrent(generation)) return;
-      this.publicVerification.set(profile?.id ? 'verified' : 'idle');
-    } catch (error) {
-      if (!this.isCurrent(generation)) return;
-      const status = (error as { status?: number } | null)?.status;
-      this.publicVerification.set(status === 404 ? 'failed' : 'idle');
-    }
   }
 
   isProfileInvalid(): boolean {
@@ -377,10 +355,9 @@ export class PublicationPageComponent {
   async copyLink(id: string, specialtyId?: string) {
     const browser = this.document.defaultView;
     if (!browser) return;
-    const url = new URL('/appointments/' + encodeURIComponent(id), 'https://turnosmedicos.bycode.com.ar');
-    if (specialtyId) url.searchParams.set('specialtyContextId', specialtyId);
+    const href = this.publicLinkHref(id, specialtyId);
     try {
-      await browser.navigator.clipboard.writeText(url.href);
+      await browser.navigator.clipboard.writeText(href);
       this.copiedTarget.set(specialtyId ?? 'main');
       this.feedback.set('Enlace copiado.');
     } catch {
@@ -429,11 +406,6 @@ export class PublicationPageComponent {
       this.setStage('overview');
       this.notifyDirty();
       this.publicationChanged.emit(publication);
-      if (publication.published && publication.publicId) {
-        void this.verifyPublicEndpoint(publication.publicId, generation);
-      } else {
-        this.publicVerification.set('idle');
-      }
       this.feedback.set(
         publication.published ? 'Reservas online activas.' : 'Cambios guardados. Las reservas online están pausadas.',
       );

@@ -11,7 +11,7 @@ import { ClinicalRevisionsComponent } from '../patient-record/clinical-revisions
   providers: [provideIcons({ lucideArrowLeft })],
   template: `
     <section class="administration-page" aria-labelledby="administration-heading">
-      <a routerLink="/patients" class="dc-button back-action">
+      <a routerLink="/app/patients" class="dc-button back-action">
         <ng-icon name="lucideArrowLeft" aria-hidden="true" />
         Volver a pacientes
       </a>

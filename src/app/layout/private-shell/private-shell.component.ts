@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { NoPlanComponent } from '../../features/auth/no-plan.component';
 import { Component, inject, ViewEncapsulation } from '@angular/core';
 import { ClinicalDocumentPrintService } from '../../core/services/clinical-document-print.service';
@@ -12,6 +13,7 @@ import { PdfPreviewModalComponent } from '../../shared/pdf-preview-modal/pdf-pre
 
 @Component({ selector: 'app-private-shell', imports: [ClinicalSwitchDialogComponent, PdfPreviewModalComponent, NoPlanComponent, RouterOutlet, HeaderComponent, SidebarComponent, LoginPageComponent], templateUrl: './private-shell.component.html', styleUrls: ['../../app.css', './material.scss', '../../../styles-m3-private.css'], encapsulation: ViewEncapsulation.None })
 export class PrivateShellComponent {
+  readonly logoSrc = environment.assetBasePath + '/doctorchart-logo.svg';
   readonly documents = inject(ClinicalDocumentPrintService);
   readonly authService = inject(AuthService);
   readonly coordinator = inject(SessionCoordinatorService);

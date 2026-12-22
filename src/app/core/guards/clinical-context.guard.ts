@@ -8,16 +8,16 @@ export const clinicalContextGuard:CanActivateFn=async(route,state)=>{
  const navigation=inject(ClinicalNavigationService);
  const store=inject(WorkspaceStore),router=inject(Router),auth=inject(AuthService);await auth.authReady;
  store.bindSession(auth.currentUser()?.id ?? null, auth.isSuperAdmin(), auth.hasDoctorchartPlan());
- if(!auth.isLoggedIn())return true;if(auth.isSuperAdmin())return router.createUrlTree(['/admin/specialties']);
+ if(!auth.isLoggedIn())return true;if(auth.isSuperAdmin())return router.createUrlTree(['/app/admin/specialties']);
  try{
-  const contexts=await store.loadContexts();const values=route.queryParamMap.getAll('specialtyContextId');if(values.length>1)return router.createUrlTree(['/specialties']);
-  const explicit=values[0];if(values.length && !/^[1-9]\d*$/.test(explicit))return router.createUrlTree(['/specialties']);let id=explicit?Number(explicit):store.specialtyContextId();
+  const contexts=await store.loadContexts();const values=route.queryParamMap.getAll('specialtyContextId');if(values.length>1)return router.createUrlTree(['/app/specialties']);
+  const explicit=values[0];if(values.length && !/^[1-9]\d*$/.test(explicit))return router.createUrlTree(['/app/specialties']);let id=explicit?Number(explicit):store.specialtyContextId();
   if(!id&&!explicit){await store.loadSetup();id=store.specialtyContextId();}
-  if(!id){return route.data['clinicalContext']?router.createUrlTree([contexts.length?'/specialties':'/onboarding/select-specialty']):true;}
-  if(!contexts.some(c=>c.id===id)||!Number.isSafeInteger(id))return router.createUrlTree(['/specialties']);
+  if(!id){return route.data['clinicalContext']?router.createUrlTree([contexts.length?'/app/specialties':'/app/onboarding/select-specialty']):true;}
+  if(!contexts.some(c=>c.id===id)||!Number.isSafeInteger(id))return router.createUrlTree(['/app/specialties']);
   if(!explicit&&route.data['clinicalContext']){const tree=router.parseUrl(state.url);tree.queryParams={...tree.queryParams,specialtyContextId:id};return tree;}
   await store.activateContext(id);
-  if(route.data['clinicalContext']&&!route.data['allowPending']&&!store.isOnboardingCompleted())return router.createUrlTree(['/onboarding/setup'],{queryParams:{specialtyContextId:id}});
+  if(route.data['clinicalContext']&&!route.data['allowPending']&&!store.isOnboardingCompleted())return router.createUrlTree(['/app/onboarding/setup'],{queryParams:{specialtyContextId:id}});
   return true;
  }catch{
   if(route.data['allowPending'])navigation.notice.set('No pudimos abrir la configuración de esta especialidad. Volvé a intentar.');

@@ -134,7 +134,7 @@ export class PatientGrowthComponent {
   goToPatientPerinatalSection(): void {
     const id = this.growth.activePatientService.patientId();
     if (!id || !this.router) return;
-    void this.router.navigate(['/patients', id, 'edit'], {
+    void this.router.navigate(['/app/patients', id, 'edit'], {
       queryParamsHandling: 'merge',
       fragment: 'perinatal-history',
     });

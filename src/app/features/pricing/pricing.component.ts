@@ -451,7 +451,8 @@ export class PricingComponent {
   }
 
   protected cardCheckout(planId?: number): string {
-    const url = new URL('/dashboard', environment.bycodePlansUrl || 'https://bycode.com.ar');
+    const bycodeBase = (environment as { bycodeAppBasePath?: string }).bycodeAppBasePath ?? '';
+    const url = new URL(`${bycodeBase}/dashboard`, environment.bycodePlansUrl || 'https://bycode.com.ar');
     url.searchParams.set('mobbexProduct', 'doctorchart');
     if (planId) url.searchParams.set('mobbexPlan', String(planId));
     url.hash = 'card-renewal';

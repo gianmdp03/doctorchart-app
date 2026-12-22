@@ -14,7 +14,7 @@
 
   <nav class="turnos-tabs" aria-label="Secciones del módulo de turnos">
     <a
-      routerLink="/scheduling/setup"
+      routerLink="/app/scheduling/setup"
       class="turnos-tab turnos-tab--setup"
       [class.is-active]="active() === 'setup'"
       [class.is-pending]="setupIncomplete()"
@@ -30,7 +30,7 @@
 
     @if (calendarEnabled()) {
       <a
-        routerLink="/calendar"
+        routerLink="/app/calendar"
         class="turnos-tab"
         [class.is-active]="active() === 'calendar'"
         [attr.aria-current]="active() === 'calendar' ? 'page' : null"
@@ -42,7 +42,7 @@
     }
 
     <a
-      routerLink="/scheduling/overview"
+      routerLink="/app/scheduling/overview"
       class="turnos-tab"
       [class.is-active]="isOverviewActive()"
       [attr.aria-current]="isOverviewActive() ? 'page' : null"

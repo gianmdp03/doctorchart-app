@@ -2,7 +2,7 @@
 @for (session of sessionViews(); track session.key) {
   @if (isCustomerAccount()) {
     <header class="customer-top">
-      <a routerLink="/professionals"><img src="/doctorchart-logo.svg" width="35" height="35" alt="">DoctorChart</a>
+      <a href="/"><img src="/app/doctorchart-logo.svg" width="35" height="35" alt="">DoctorChart</a>
       <app-theme-toggle />
     </header>
     <main><router-outlet /></main>

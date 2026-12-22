@@ -41,11 +41,11 @@ export class SpecialtySelectionComponent implements OnInit {
     try {
       const setup = await this.workspaceStore.loadSetup(force);
       if (setup?.onboardingCompleted) {
-        await this.router.navigate(['/dashboard']);
+        await this.router.navigate(['/app/dashboard']);
         return;
       }
       if (setup && setup.currentStepKey !== 'specialty') {
-        await this.router.navigate(['/onboarding/setup']);
+        await this.router.navigate(['/app/onboarding/setup']);
         return;
       }
       const list = await firstValueFrom(this.specialtyService.getSpecialties());
@@ -75,7 +75,7 @@ export class SpecialtySelectionComponent implements OnInit {
     try {
       await this.workspaceStore.selectSpecialty(specialty.id, this.expectedVersion());
       this.interaction.notifySuccess('La especialidad se seleccionó correctamente.');
-      await this.router.navigate(['/onboarding/setup']);
+      await this.router.navigate(['/app/onboarding/setup']);
     } catch (error: unknown) {
       const response = error as { status?: number; error?: { code?: string } } | null;
       if (response?.status === 409 && response.error?.code === 'VERSION_CONFLICT') {

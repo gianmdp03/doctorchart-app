@@ -23,7 +23,7 @@ const redirectDemoClinicScheduleToSetup: RedirectFunction = (route) => {
   const teleContextId =
     route.queryParamMap.get('teleconsultationContextId') ?? route.queryParamMap.get('specialtyContextId');
   const returnTo = route.queryParamMap.get('returnTo');
-  return router.createUrlTree(['/scheduling/setup'], {
+  return router.createUrlTree(['/app/scheduling/setup'], {
     queryParams: {
       step: 'schedules',
       ...(clinicId ? { clinicId } : {}),
@@ -247,7 +247,6 @@ const baseDemoRoutes: Routes = [
   { path: 'help/secretaries', title: 'Guía de secretaría | DemoChart', loadComponent: loadHelp, data: { helpGuide: 'secretaries' } },
   { path: 'help/account', title: 'Guía de cuenta | DemoChart', loadComponent: loadHelp, data: { helpGuide: 'account' } },
   { path: 'help/clinical', title: 'Guía de clínica | DemoChart', loadComponent: loadHelp, data: { helpGuide: 'clinical' } },
-  { path: '**', redirectTo: 'dashboard' },
 ];
 
 const clinicalPaths = new Set([
@@ -267,7 +266,7 @@ const clinicalPaths = new Set([
   'onboarding/setup',
 ]);
 
-export const demoRoutes: Routes = baseDemoRoutes.map((route) => {
+const demoChildRoutes: Routes = baseDemoRoutes.map((route) => {
   const clinical = clinicalPaths.has(route.path ?? '');
   if (clinical) {
     route.data = { ...route.data, clinicalContext: true, allowPending: route.path === 'onboarding/setup' };
@@ -284,3 +283,9 @@ export const demoRoutes: Routes = baseDemoRoutes.map((route) => {
   }
   return route;
 });
+
+export const demoRoutes: Routes = [
+  { path: 'app', children: demoChildRoutes },
+  { path: '', pathMatch: 'full', redirectTo: '/app/dashboard' },
+  { path: '**', redirectTo: '/app/dashboard' },
+];

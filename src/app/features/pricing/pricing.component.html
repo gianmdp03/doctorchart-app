@@ -2,7 +2,11 @@
   @if (!checkoutOpen()) {
   <header>
     <div class="actions">
-      <a class="dc-button button secondary" [routerLink]="isLoggedIn() ? (fromAccountPlan ? '/account/plan' : '/dashboard') : '/professionals'">{{ isLoggedIn() && fromAccountPlan ? 'Volver a Mi plan' : 'Volver a DoctorChart' }}</a>
+      @if (isLoggedIn()) {
+        <a class="dc-button button secondary" [routerLink]="fromAccountPlan ? '/app/account/plan' : '/app/dashboard'">{{ fromAccountPlan ? 'Volver a Mi plan' : 'Volver a DoctorChart' }}</a>
+      } @else {
+        <a class="dc-button button secondary" href="/">Volver a DoctorChart</a>
+      }
       <app-theme-toggle />
     </div>
     <div class="intro">
@@ -18,7 +22,7 @@
     <section class="notice" aria-label="Consulta de transferencia">
       <p>Iniciá sesión con la cuenta que generó la transferencia para consultar su estado.</p>
       <div class="actions">
-        <a class="button" routerLink="/login" [queryParams]="{ returnUrl: '/pricing?rayaOrder=' + transferReturn }">Consultar mi transferencia</a>
+        <a class="button" routerLink="/app/login" [queryParams]="{ returnUrl: '/pricing?rayaOrder=' + transferReturn }">Consultar mi transferencia</a>
       </div>
     </section>
   }
@@ -52,7 +56,7 @@
     <section class="transfer-sheet transfer-page transfer-payment" [attr.data-status]="order.status" aria-labelledby="transfer-title" [attr.aria-busy]="transferLoading()">
       <div class="transfer-summary">
         <div class="transfer-payment-identity">
-          <img src="/doctorchart-logo.svg" width="32" height="32" alt="">
+          <img src="/app/doctorchart-logo.svg" width="32" height="32" alt="">
           <div>
             <h1 class="transfer-title" id="transfer-title" tabindex="-1">Pagá por transferencia</h1>
             @for (item of order.items; track item.module) {
@@ -157,8 +161,8 @@
   } @else if (cycles().length) {
     @if (!isLoggedIn()) {
       <nav class="actions" aria-label="Acceso para contratar">
-        <a class="button" routerLink="/login" [queryParams]="{ returnUrl: '/pricing' }">Iniciar sesión</a>
-        <a class="dc-button button secondary" routerLink="/register">Crear cuenta</a>
+        <a class="button" routerLink="/app/login" [queryParams]="{ returnUrl: '/pricing' }">Iniciar sesión</a>
+        <a class="dc-button button secondary" routerLink="/app/register">Crear cuenta</a>
       </nav>
     }
     <div class="plan-controls">
@@ -222,7 +226,7 @@
               @if (isLoggedIn() && plan.action && plan.action !== 'LOCKED') {
                 <button class="button secondary" type="button" (click)="select(plan)" [disabled]="checking()" [attr.aria-pressed]="selected()?.id === plan.id">{{ selected()?.id === plan.id ? 'Plan seleccionado' : actionLabel(plan) + ' ' + tierName(plan.tier) }}</button>
               } @else if (!isLoggedIn() && plan.action !== 'LOCKED') {
-                <a class="button secondary" routerLink="/login" [queryParams]="{ returnUrl: '/pricing' }">
+                <a class="button secondary" routerLink="/app/login" [queryParams]="{ returnUrl: '/pricing' }">
                   Iniciar sesión para elegir {{ tierName(plan.tier) }}
                 </a>
               }

@@ -1,4 +1,4 @@
-import type { Publication } from '../appointments/appointments.models';
+import type { Publication } from '../../core/models/booking-publication.model';
 import { civilDate } from '../calendar/bookings.models';
 import type {
   AppointmentModality,

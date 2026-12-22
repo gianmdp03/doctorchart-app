@@ -14,6 +14,7 @@ import { environment } from '../../../environments/environment';
 import { InteractionStatusService } from './interaction-status.service';
 import { createAuthFetch } from './auth-fetch';
 import { ServerClockService } from './server-clock.service';
+import { SessionHintService } from './session-hint.service';
 
 export const SUPABASE_CLIENT = new InjectionToken<SupabaseClient | null>('SUPABASE_CLIENT');
 
@@ -26,8 +27,8 @@ export function forwardDoctorchartMailCallback(
   location: Pick<Location, 'hash' | 'pathname' | 'search' | 'replace'>,
   history: Pick<History, 'replaceState'>,
 ): boolean {
-  if (['/reset-password', '/email-change-success'].includes(location.pathname)) return true;
-  if (location.pathname === '/register/confirmed') {
+  if (['/app/reset-password', '/app/email-change-success', '/reset-password', '/email-change-success'].includes(location.pathname)) return true;
+  if (location.pathname === '/app/register/confirmed' || location.pathname === '/register/confirmed') {
     if (location.hash || location.search) history.replaceState(null, '', location.pathname);
     return true;
   }
@@ -80,6 +81,7 @@ function sameUserSnapshot(a: User | null, b: User | null): boolean {
 export class AuthService {
   private readonly interaction = inject(InteractionStatusService);
   private readonly serverClock = inject(ServerClockService, { optional: true });
+  private readonly sessionHint = inject(SessionHintService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly destroyRef = inject(DestroyRef);
@@ -242,12 +244,17 @@ export class AuthService {
       window.addEventListener('online', this.onPlanOnline);
       document.addEventListener('visibilitychange', this.onPlanVisibility);
       effect(() => {
-        this.currentUser();
+        const user = this.currentUser();
+        const initialized = this.isAuthInitialized();
+        const admin = this.isSuperAdmin();
         this.serverClock?.offsetMs();
         untracked(() => {
           this.entitlementClock.set(Date.now());
           this.scheduleEntitlementClock();
           this.schedulePlanRefresh();
+          if (initialized) {
+            this.sessionHint.syncDoctorSession(user ? (admin ? 'admin' : 'doctor') : null);
+          }
         });
       });
     }
@@ -386,7 +393,7 @@ export class AuthService {
       password: params.password,
       options: {
         ...params.options,
-        emailRedirectTo: params.options?.emailRedirectTo || (this.isBrowser ? window.location.origin : environment.appUrl) + '/register/confirmed',
+        emailRedirectTo: params.options?.emailRedirectTo || (this.isBrowser ? window.location.origin : environment.appUrl) + '/app/register/confirmed',
       },
     });
     if (response.data?.session) {
@@ -407,7 +414,7 @@ export class AuthService {
     return await this.supabaseClient.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: this.isBrowser ? window.location.origin : undefined,
+        redirectTo: this.isBrowser ? window.location.origin + '/app/dashboard' : undefined,
       },
     });
   }

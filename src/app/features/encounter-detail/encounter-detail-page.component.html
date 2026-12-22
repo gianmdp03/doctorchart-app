@@ -3,7 +3,7 @@
     @if (encounter(); as record) {
       <a
         class="dc-button page-button back-link"
-        [routerLink]="['/patients', record.patientId]"
+        [routerLink]="['/app/patients', record.patientId]"
         [queryParams]="{ tab: 'history', specialtyContextId: record.specialtyContextId }"
       >
         <ng-icon name="lucideArrowLeft" aria-hidden="true" /> Volver a Historia Clínica

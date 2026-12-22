@@ -25,7 +25,7 @@
 
       <a
         class="dc-button dc-button--primary"
-        routerLink="/scheduling/setup"
+        routerLink="/app/scheduling/setup"
         [queryParams]="primarySetupQueryParams()"
         data-testid="overview-primary-setup-cta"
       >
@@ -135,7 +135,7 @@
                     </button>
                     <a
                       class="dc-button dc-button--secondary"
-                      [routerLink]="['/appointments', pubId]"
+                      [href]="publicUrl()"
                       target="_blank"
                       rel="noopener noreferrer"
                       data-testid="overview-view-as-patient"
@@ -186,7 +186,7 @@
               </span>
               <a
                 class="dc-button dc-button--primary"
-                routerLink="/scheduling/setup"
+                routerLink="/app/scheduling/setup"
                 [queryParams]="{ step: 'publication', returnTo: currentOverviewReturnUrl() }"
               >
                 <span>{{ readiness().onlineBookingReadiness === 'paused_by_user' ? 'Reactivar publicación' : 'Publicar reservas online' }}</span>
@@ -312,7 +312,7 @@
         <span>
           Este mapa muestra tus franjas habituales. Hacé clic en cualquier bloque para editarlo en
           <strong>Configurar turnos</strong>; los turnos ya tomados y bloqueos por fecha se consultan en
-          <a routerLink="/calendar">Agenda de turnos</a>.
+          <a routerLink="/app/calendar">Agenda de turnos</a>.
         </span>
       </p>
     </section>
@@ -350,7 +350,7 @@
 
             <a
               class="dc-button dc-button--secondary"
-              routerLink="/scheduling/setup"
+              routerLink="/app/scheduling/setup"
               [queryParams]="{ step: 'teleconsultation', returnTo: currentOverviewReturnUrl() }"
               data-testid="overview-edit-tele-link"
             >
@@ -482,7 +482,7 @@
                   @if (clinic.status === 'ACTIVE') {
                     <a
                       class="dc-button dc-button--quiet"
-                      routerLink="/scheduling/setup"
+                      routerLink="/app/scheduling/setup"
                       [queryParams]="{ step: 'schedules', clinicId: clinic.id, returnTo: currentOverviewReturnUrl() }"
                     >
                       <ng-icon name="lucideClock" size="14" aria-hidden="true" />
@@ -491,7 +491,7 @@
                   }
                   <a
                     class="dc-button dc-button--secondary"
-                    routerLink="/scheduling/setup"
+                    routerLink="/app/scheduling/setup"
                     [queryParams]="{ step: 'modalities', editClinic: clinic.id, returnTo: currentOverviewReturnUrl() }"
                   >
                     <span>Editar en asistente</span>
@@ -512,7 +512,7 @@
             </p>
             <a
               class="dc-button dc-button--primary"
-              routerLink="/scheduling/setup"
+              routerLink="/app/scheduling/setup"
               [queryParams]="{ step: 'modalities', newClinic: '1', returnTo: currentOverviewReturnUrl() }"
             >
               <span>Crear consultorio en Configurar turnos</span>

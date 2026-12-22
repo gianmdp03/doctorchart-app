@@ -2,91 +2,9 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
-/
-  Cache-Control: no-cache
-
-/index.html
-  Cache-Control: no-cache
-
 /index.csr.html
   Cache-Control: no-cache
-
-/*.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/*.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/theme-init.js
-  Cache-Control: no-cache
-
-/login
   X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/sin-plan
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/dashboard
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/consultas
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/consultas/*
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/asistente
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/perfil
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/calendario-vacunacion
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/calculadoras
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/pacientes
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/pacientes/nuevo
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/pacientes/*
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/ficha
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/ficha/*
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/admin/especialidades
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/onboarding/select-specialty
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/onboarding/setup
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
 
 /index.csr
   X-Robots-Tag: noindex, follow
@@ -95,138 +13,93 @@
 /404.html
   X-Robots-Tag: noindex, follow
 
-/plan-required
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
+/app/*.js
+  Cache-Control: public, max-age=31536000, immutable
 
-/encounters
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
+/app/*.css
+  Cache-Control: public, max-age=31536000, immutable
 
-/encounters/*
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/assistant
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/profile
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/vaccination-calendar
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/calculators
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/patients
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/patients/new
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/patients/*
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/records
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/records/*
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/admin/help
-  X-Robots-Tag: noindex, nofollow
-
-/help/*
-  X-Robots-Tag: noindex, nofollow
-
-/specialties
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/calendar
-  X-Robots-Tag: noindex, nofollow
-/clinics
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-/schedules
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-/clinics/*
-  X-Robots-Tag: noindex, nofollow
-/clinics/google-callback
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: no-store
-  Referrer-Policy: no-referrer
-
-/appointments
-  X-Robots-Tag: noindex, nofollow
-  Referrer-Policy: no-referrer
-/appointments/*
-  X-Robots-Tag: noindex, nofollow
-  Referrer-Policy: no-referrer
-/booking-publication
-  X-Robots-Tag: noindex, nofollow
-
-/staff/*
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: no-store, private
-  Referrer-Policy: no-referrer
-
-/signatures
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: no-store
-  Referrer-Policy: no-referrer
-/signatures/*
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: no-store
-  Referrer-Policy: no-referrer
-
-/secretaries
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: no-store, private
-
-/specialties
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-store
-
-/register
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
-
-/register/confirmed
-  X-Robots-Tag: noindex, follow
+/app/theme-init.js
   Cache-Control: no-cache
 
 /pricing
   X-Robots-Tag: noindex, follow
   Cache-Control: no-cache
-/account*
+
+/app
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-cache
+
+/app/*
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-cache
+
+/app/account*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
-/account/backup
+
+/app/account/backup
   Referrer-Policy: no-referrer
-/account/plan
+
+/app/account/plan
   Referrer-Policy: no-referrer
-/support*
+
+/app/support*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
-/forgot-password
+
+/app/forgot-password
   X-Robots-Tag: noindex, nofollow
-/reset-password
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: no-store
-  Referrer-Policy: no-referrer
-/email-change-success
+
+/app/reset-password
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
   Referrer-Policy: no-referrer
+
+/app/email-change-success
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+
+/app/clinics/google-callback
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+
+/clinics/google-callback
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+
+/app/staff/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, private
+  Referrer-Policy: no-referrer
+
+/staff/activate
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, private
+  Referrer-Policy: no-referrer
+
+/app/signatures
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+
+/app/signatures/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+
+/app/secretaries
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, private
+
+/app/calendar
+  X-Robots-Tag: noindex, nofollow
+
+/app/booking-publication
+  X-Robots-Tag: noindex, nofollow
+
+/app/help/*
+  X-Robots-Tag: noindex, nofollow

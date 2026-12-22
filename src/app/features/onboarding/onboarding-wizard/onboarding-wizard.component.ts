@@ -82,7 +82,7 @@ export class OnboardingWizardComponent implements OnInit {
     try {
       const workspace = await this.workspaceStore.loadSetup(force);
       if (!workspace) {
-        await this.router.navigate(['/onboarding/select-specialty']);
+        await this.router.navigate(['/app/onboarding/select-specialty']);
         return;
       }
       this.acceptWorkspace(workspace);
@@ -159,7 +159,7 @@ export class OnboardingWizardComponent implements OnInit {
       const applied = await this.workspaceStore.finishOnboarding(saved.version);
       this.acceptWorkspace(applied);
       this.interaction.notifySuccess('La configuración se aplicó correctamente.');
-      await this.router.navigate(['/dashboard']);
+      await this.router.navigate(['/app/dashboard']);
     } catch (error: unknown) {
       this.handleWriteError(error, 'El borrador está guardado, pero no pudimos aplicar los cambios. Revisá los campos e intentá nuevamente.');
     } finally {
@@ -170,7 +170,7 @@ export class OnboardingWizardComponent implements OnInit {
   async backToSpecialties(): Promise<void> {
     if (this.isEditMode() || this.editorReadonly()) return;
     if (await this.saveDraft(this.activeStepKey())) {
-      await this.router.navigate(['/specialties'], { queryParams: { add: '1' } });
+      await this.router.navigate(['/app/specialties'], { queryParams: { add: '1' } });
     }
   }
 
@@ -178,7 +178,7 @@ export class OnboardingWizardComponent implements OnInit {
     const workspace = this.workspace();
     if (this.isEditMode() || this.isSaving()) return;
     if (!workspace) {
-      await this.router.navigate(['/onboarding/select-specialty']);
+      await this.router.navigate(['/app/onboarding/select-specialty']);
       return;
     }
     this.isSaving.set(true);
@@ -187,9 +187,9 @@ export class OnboardingWizardComponent implements OnInit {
       await this.workspaceStore.deletePendingContext(workspace.specialtyContextId);
       const remaining = await this.workspaceStore.loadContexts(true);
       if (remaining.length === 0) {
-        await this.router.navigate(['/onboarding/select-specialty']);
+        await this.router.navigate(['/app/onboarding/select-specialty']);
       } else {
-        await this.router.navigate(['/specialties'], { queryParams: { add: '1' } });
+        await this.router.navigate(['/app/specialties'], { queryParams: { add: '1' } });
       }
     } catch (error: unknown) {
       this.handleWriteError(error, 'No pudimos descartar la especialidad pendiente. Intentá nuevamente.');
@@ -202,14 +202,14 @@ export class OnboardingWizardComponent implements OnInit {
     if (!this.isEditMode() || this.editorReadonly()) return;
     if (await this.saveDraft(this.activeStepKey())) {
       this.interaction.notifySuccess('El borrador se guardó correctamente.');
-      await this.router.navigate(['/dashboard']);
+      await this.router.navigate(['/app/dashboard']);
     }
   }
 
   async returnWithoutSaving(): Promise<void> {
     const workspace = this.workspace();
     if (!workspace?.onboardingCompleted || this.isSaving()) return;
-    await this.router.navigate(['/dashboard'], { queryParams: { specialtyContextId: workspace.specialtyContextId } });
+    await this.router.navigate(['/app/dashboard'], { queryParams: { specialtyContextId: workspace.specialtyContextId } });
   }
 
   async cancelWizard(): Promise<void> {
@@ -222,7 +222,7 @@ export class OnboardingWizardComponent implements OnInit {
       this.acceptWorkspace(restored);
       this.showDiscardConfirmation.set(false);
       this.interaction.notifySuccess('El borrador se descartó correctamente.');
-      await this.router.navigate(['/dashboard']);
+      await this.router.navigate(['/app/dashboard']);
     } catch (error: unknown) {
       this.handleWriteError(error, 'No pudimos descartar el borrador. Tus cambios locales siguen visibles.');
     } finally {
@@ -277,7 +277,7 @@ export class OnboardingWizardComponent implements OnInit {
     if (!this.serverCopyLoaded() || this.isSaving()) return;
     const latest = this.serverCopy();
     if (!latest) {
-      await this.router.navigate(['/onboarding/select-specialty']);
+      await this.router.navigate(['/app/onboarding/select-specialty']);
       return;
     }
     this.acceptWorkspace(latest);

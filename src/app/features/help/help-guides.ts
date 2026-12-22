@@ -28,7 +28,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Abrí Consultorios y teleconsulta. Ahí vas a ver las sedes asignadas y la teleconsulta de la especialidad que elegiste.',
         ],
         figure: { file: 'specialties', width: 241, height: 310, description: 'Selector Especialidad actual abierto, con Medicina General elegida y las otras especialidades disponibles.' },
-        action: { path: '/specialties', label: 'Abrir Mis especialidades' },
+        action: { path: '/app/specialties', label: 'Abrir Mis especialidades' },
       },
       {
         id: 'create-office', title: 'Creá un consultorio presencial',
@@ -39,7 +39,7 @@ export const HELP_GUIDES: HelpGuide[] = [
         ],
         tip: 'Si querés quitar una especialidad que ya tiene horarios, primero ajustá sus bloques desde la agenda del consultorio.',
         figure: { file: 'clinic-form', width: 1040, height: 774, description: 'Formulario Nuevo Consultorio con datos de la sede, especialidades asignadas y el botón Crear consultorio.' },
-        action: { path: '/clinics/new', label: 'Abrir Nuevo consultorio' },
+        action: { path: '/app/clinics/new', label: 'Abrir Nuevo consultorio' },
       },
       {
         id: 'manage-office', title: 'Desactivá o recuperá un consultorio',
@@ -56,7 +56,7 @@ export const HELP_GUIDES: HelpGuide[] = [
         ],
         tip: 'Cada especialidad tiene su propio interruptor. Al desactivarlo, se conservan sus horarios y turnos ya reservados.',
         figure: { file: 'clinic-list', width: 1135, height: 505, description: 'Tarjeta de teleconsulta con su interruptor y el acceso a Horarios.' },
-        action: { path: '/clinics', label: 'Abrir Consultorios y teleconsulta' },
+        action: { path: '/app/clinics', label: 'Abrir Consultorios y teleconsulta' },
       },
       {
         id: 'add-hours', title: 'Cargá los horarios y guardalos',
@@ -66,7 +66,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Elegí Agregar a los días seleccionados. Revisá los bloques en Semana habitual y, cuando estén bien, pulsá Guardar agenda.',
         ],
         figure: { file: 'schedule', width: 700, height: 503, description: 'Formulario Agregar un horario con especialidad, días seleccionados, horas y minutos por turno.' },
-        action: { path: '/schedules', label: 'Abrir Mis horarios' },
+        action: { path: '/app/schedules', label: 'Abrir Mis horarios' },
       },
       {
         id: 'avoid-overlap', title: 'Revisá cruces, feriados y disponibilidad',
@@ -101,7 +101,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Para cambiar la oferta, elegí Editar qué se puede reservar, ajustá las agendas o especialidades y revisá antes de guardar.',
         ],
         figure: { file: 'publication', width: 1050, height: 890, description: 'Panel de reservas con el enlace, las agendas ofrecidas y los datos de la reserva.' },
-        action: { path: '/booking-publication', label: 'Abrir Reservas online' },
+        action: { path: '/app/booking-publication', label: 'Abrir Reservas online' },
       },
       {
         id: 'book-online', title: 'Probá el recorrido de una reserva online',
@@ -120,7 +120,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Confirmá el turno. El solicitante puede verlo en Mis turnos con su DNI y verificando el correo de la reserva.',
         ],
         figure: { file: 'manual-booking', width: 928, height: 671, description: 'Formulario de turno manual con horario, datos del solicitante, nombre de quien se atenderá y botón Confirmar turno.' },
-        action: { path: '/calendar', label: 'Abrir Agenda de turnos' },
+        action: { path: '/app/calendar', label: 'Abrir Agenda de turnos' },
       },
       {
         id: 'manage-booking', title: 'Gestioná los turnos del día',
@@ -160,7 +160,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Creá la sede o activá la teleconsulta que querés delegar. Cargá y guardá sus horarios para que Secretaría tenga turnos disponibles.',
           'Entrá en Secretaría desde el menú del profesional. Si todavía no hay una agenda disponible para asignar, volvé a Consultorios y teleconsulta.',
         ],
-        action: { path: '/help/appointments', label: 'Ver la guía de Turnos' },
+        action: { path: '/app/help/appointments', label: 'Ver la guía de Turnos' },
       },
       {
         id: 'invite', title: 'Creá la invitación y elegí los permisos',
@@ -171,7 +171,7 @@ export const HELP_GUIDES: HelpGuide[] = [
         ],
         tip: 'Secretaría trabaja con las agendas asignadas. Su cuenta da acceso a la gestión de turnos, mientras las historias clínicas se abren desde la cuenta profesional.',
         figure: { file: 'secretaries', width: 608, height: 948, description: 'Formulario de invitación con el teléfono opcional visible, la selección de agendas y las opciones de permisos.' },
-        action: { path: '/secretaries', label: 'Abrir Secretaría' },
+        action: { path: '/app/secretaries', label: 'Abrir Secretaría' },
       },
       {
         id: 'accept', title: 'Aceptá la invitación',
@@ -181,7 +181,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Después de activar el acceso, puede entrar desde el inicio de sesión de Secretaría.',
         ],
         figure: { file: 'staff-activate', width: 1440, height: 930, description: 'Pantalla de aceptación con el nombre del profesional, la agenda asignada y un campo de contraseña.' },
-        action: { path: '/staff/login', label: 'Abrir acceso de Secretaría', external: true },
+        action: { path: '/app/staff/login', label: 'Abrir acceso de Secretaría', external: true },
       },
       {
         id: 'use-calendar', title: 'Usá la agenda asignada',
@@ -199,7 +199,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Si falta una agenda, revisá la asignación y pedile a la persona que use Actualizar calendario. Si olvidó su contraseña, puede recuperarla desde el acceso de Secretaría con el código que recibe por correo.',
         ],
         figure: { file: 'secretary-access', width: 1100, height: 370, description: 'Panel Personas asignadas con el estado, las agendas y el botón Editar acceso.' },
-        action: { path: '/secretaries', label: 'Revisar personas asignadas' },
+        action: { path: '/app/secretaries', label: 'Revisar personas asignadas' },
       },
     ],
   },
@@ -214,7 +214,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Escribí un recordatorio en Notas rápidas y pulsá Guardar. Las notas se guardan para la especialidad activa.',
         ],
         figure: { file: 'dashboard', width: 1440, height: 980, description: 'Pantalla Inicio de una especialidad con su resumen y las notas rápidas.' },
-        action: { path: '/dashboard', label: 'Abrir Inicio' },
+        action: { path: '/app/dashboard', label: 'Abrir Inicio' },
       },
       {
         id: 'setup-specialty', title: 'Prepará cada especialidad',
@@ -225,7 +225,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Para cambiar los campos después, elegí Personalizar ficha en Mis especialidades. Usá Guardar borrador para continuar otro día o Aplicar cambios para activar la configuración.',
         ],
         figure: { file: 'wizard', width: 1440, height: 980, description: 'Editor de la especialidad con los pasos de configuración y los campos de datos personales.' },
-        action: { path: '/specialties', label: 'Abrir Mis especialidades' },
+        action: { path: '/app/specialties', label: 'Abrir Mis especialidades' },
       },
       {
         id: 'find-patient', title: 'Buscá al paciente antes de crear una ficha',
@@ -234,7 +234,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Si esperabas ver a un paciente y no aparece, revisá la especialidad seleccionada y limpiá los filtros antes de volver a buscar.',
         ],
         figure: { file: 'patients', width: 1440, height: 980, description: 'Directorio con buscador, filtros, resultados y botones para abrir una ficha o crear un paciente.' },
-        action: { path: '/patients', label: 'Abrir Pacientes' },
+        action: { path: '/app/patients', label: 'Abrir Pacientes' },
       },
       {
         id: 'create-patient', title: 'Registrá un paciente',
@@ -243,7 +243,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Completá los campos obligatorios y elegí Crear Paciente. Si aparece un aviso, corregí los datos indicados antes de reintentar.',
         ],
         figure: { file: 'patient-form', width: 1440, height: 980, description: 'Pantalla Registrar Nuevo Paciente con campos de identificación y contacto.' },
-        action: { path: '/patients/new', label: 'Abrir Nuevo paciente' },
+        action: { path: '/app/patients/new', label: 'Abrir Nuevo paciente' },
       },
       {
         id: 'read-chart', title: 'Abrí la ficha y revisá el seguimiento',
@@ -287,7 +287,7 @@ export const HELP_GUIDES: HelpGuide[] = [
         ],
         tip: 'Antes de abrir una herramienta administrativa, revisá la especialidad activa para consultar el contexto correcto.',
         figure: { file: 'patient-tools', width: 1440, height: 980, description: 'Menú Más opciones con accesos a Auditoría de accesos y Fichas anuladas.' },
-        action: { path: '/patients', label: 'Volver al directorio' },
+        action: { path: '/app/patients', label: 'Volver al directorio' },
       },
     ],
   },
@@ -301,7 +301,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Abrí el menú de tu avatar y elegí Perfil Profesional. Ahí podés consultar tus datos de la práctica y la especialidad activa.',
         ],
         figure: { file: 'profile', width: 1135, height: 533, description: 'Perfil profesional con datos de ejemplo, especialidad activa y opción para cerrar la sesión.' },
-        action: { path: '/profile', label: 'Abrir Perfil Profesional' },
+        action: { path: '/app/profile', label: 'Abrir Perfil Profesional' },
       },
       {
         id: 'bycode-account', title: 'Actualizá tus datos y la seguridad de tu cuenta',
@@ -310,7 +310,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Desde Seguridad podés solicitar un cambio de correo o actualizar la contraseña. Si olvidaste tu contraseña, usá el enlace de recuperación en Ingresar.',
         ],
         figure: { file: 'account', width: 1152, height: 755, description: 'Mi cuenta con datos personales, foto y accesos a Seguridad y Soporte.' },
-        action: { path: '/account', label: 'Abrir Mi cuenta' },
+        action: { path: '/app/account', label: 'Abrir Mi cuenta' },
       },
       {
         id: 'subscription', title: 'Revisá tu suscripción o el estado de una transferencia',
@@ -318,7 +318,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'Abrí Mi plan desde Mi cuenta y elegí Ver y comparar planes. Si elegís Pagar por transferencia, seguí los pasos de Raya Cash y volvé a DoctorChart para consultar el estado.',
           'Si sigue pendiente, usá Retomar transferencia. Para revisar un pago anterior, abrí Historial de transferencias y elegí Consultar.',
         ],
-        action: { path: '/account/plan', label: 'Abrir Mi plan' },
+        action: { path: '/app/account/plan', label: 'Abrir Mi plan' },
       },
       {
         id: 'support-ticket', title: 'Consultá a soporte',
@@ -327,7 +327,7 @@ export const HELP_GUIDES: HelpGuide[] = [
           'En Mis tickets, elegí Ver ticket para consultar el estado, el historial y la respuesta. Si el envío quedó pendiente, reintentá desde el mismo formulario.',
         ],
         figure: { file: 'support', width: 1152, height: 728, description: 'Formulario de soporte con asunto, descripción y opción para adjuntar capturas.' },
-        action: { path: '/support', label: 'Abrir Soporte' },
+        action: { path: '/app/support', label: 'Abrir Soporte' },
       },
     ],
   },

@@ -157,7 +157,7 @@ export class CustomerSupportPage {
       }
       sessionStorage.removeItem(this.storageKey);
       this.pending.set(null);
-      if (this.current()) await this.router.navigate(['/support/tickets', ticket.id]);
+      if (this.current()) await this.router.navigate(['/app/support/tickets', ticket.id]);
     }, 'No pudimos confirmar el envío. Si el intento quedó pendiente, reintentá el mismo ticket.');
   }
 

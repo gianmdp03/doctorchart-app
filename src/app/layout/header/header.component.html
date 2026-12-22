@@ -51,38 +51,38 @@
 
           <div class="profile-menu-divider"></div>
 
-          <a routerLink="/account" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)"><ng-icon name="lucideUser" class="menu-action-icon"/><span>Ver mi perfil</span></a>
-          <a routerLink="/support" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
+          <a routerLink="/app/account" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)"><ng-icon name="lucideUser" class="menu-action-icon"/><span>Ver mi perfil</span></a>
+          <a routerLink="/app/support" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
             <ng-icon name="lucideLifeBuoy" class="menu-action-icon" aria-hidden="true" />
             <span>Soporte</span>
           </a>
 
           @if (!authService.isSuperAdmin()) {
-          <a routerLink="/account/plan" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
+          <a routerLink="/app/account/plan" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
             <ng-icon name="lucideCreditCard" class="menu-action-icon" aria-hidden="true" />
             <span>Mi plan</span>
           </a>
 
-          <a routerLink="/profile" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
+          <a routerLink="/app/profile" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
             <ng-icon name="lucideUser" class="menu-action-icon" />
             <span>Perfil Profesional</span>
           </a>
 
-          <a routerLink="/signatures" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
+          <a routerLink="/app/signatures" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
             <ng-icon name="lucidePenTool" class="menu-action-icon" />
             <span>Mis firmas</span>
           </a>
 
           }
 
-          <a [routerLink]="authService.isSuperAdmin() ? '/admin/specialties' : '/onboarding/setup'"
+          <a [routerLink]="authService.isSuperAdmin() ? '/app/admin/specialties' : '/app/onboarding/setup'"
             class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
             <ng-icon name="lucideSliders" class="menu-action-icon" />
             <span>{{ authService.isSuperAdmin() ? 'Especialidades y wizards' : 'Personalizar Fichas y Consultas' }}</span>
           </a>
 
           @if (staffEnabled && !authService.isSuperAdmin()) {
-            <a routerLink="/secretaries" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
+            <a routerLink="/app/secretaries" class="dropdown-action-item" (click)="isProfileMenuOpen.set(false)">
               <ng-icon name="lucideCalendarDays" class="menu-action-icon" aria-hidden="true" />
               <span>Gestionar secretaría</span>
             </a>

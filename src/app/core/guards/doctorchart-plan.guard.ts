@@ -11,7 +11,7 @@ export const doctorchartPlanGuard: CanActivateFn = async (route, state) => {
   await authService.authReady;
 
   if (!authService.isLoggedIn()) {
-    return router.createUrlTree(['/login'], { queryParams: { reason: 'auth_required', returnUrl: state.url } });
+    return router.createUrlTree(['/app/login'], { queryParams: { reason: 'auth_required', returnUrl: state.url } });
   }
 
   if (authService.hasDoctorchartPlan()) {
@@ -28,13 +28,13 @@ export const doctorchartPlanGuard: CanActivateFn = async (route, state) => {
     }
   }
 
-  return router.createUrlTree(['/plan-required'], { queryParams: { returnUrl: state.url } });
+  return router.createUrlTree(['/app/plan-required'], { queryParams: { returnUrl: state.url } });
 };
 
 export const doctorchartNoPlanGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   await auth.authReady;
-  if (!auth.isLoggedIn()) return router.createUrlTree(['/login']);
-  return auth.hasDoctorchartPlan() ? router.createUrlTree(['/dashboard']) : true;
+  if (!auth.isLoggedIn()) return router.createUrlTree(['/app/login']);
+  return auth.hasDoctorchartPlan() ? router.createUrlTree(['/app/dashboard']) : true;
 };

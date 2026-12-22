@@ -75,7 +75,7 @@ export class CustomerRecoveryPage {
     this.error.set('');
     try {
       const result = await this.context.isolatedAuth().auth.resetPasswordForEmail(targetEmail, {
-        redirectTo: new URL('/reset-password', window.location.origin).href,
+        redirectTo: new URL('/app/reset-password', window.location.origin).href,
       });
       if (result.error) throw result.error;
       this.done.set(true);

@@ -17,11 +17,34 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "baseHref": "/",
+            "deployUrl": "/app/",
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
+                "glob": "_redirects",
+                "input": "public",
+                "output": "/"
+              },
+              {
+                "glob": "_headers",
+                "input": "public",
+                "output": "/"
+              },
+              {
+                "glob": "404.html",
+                "input": "public",
+                "output": "/"
+              },
+              {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": [
+                  "_redirects",
+                  "_headers",
+                  "404.html"
+                ],
+                "output": "/app"
               }
             ],
             "styles": [

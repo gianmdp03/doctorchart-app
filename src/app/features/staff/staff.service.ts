@@ -2,8 +2,9 @@ import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { SessionHintService } from '../../core/services/session-hint.service';
 import type { BatchCancelItem, Booking, BookingContactSuggestion, BookingCreate, BookingStatus, PatientBookingCandidate, PatientBookingStats } from '../calendar/bookings.models';
-import type { PublicBookingForm } from '../appointments/appointments.models';
+import type { PublicBookingForm } from '../../core/models/booking-publication.model';
 import type { AppointmentModality } from '../clinics/clinics.models';
 import type { StaffPermission } from './staff-permissions';
 import type { WorkspaceSetup } from '../../core/models/workspace.model';
@@ -153,6 +154,7 @@ export function staffError(error: unknown): string {
 @Injectable({ providedIn: 'root' })
 export class StaffService {
   private readonly http = inject(HttpClient);
+  private readonly sessionHint = inject(SessionHintService);
   readonly session = signal<StaffSession | null>(null);
   private readonly base = environment.apiUrl.replace(/\/$/, '') + '/staff';
 
@@ -182,14 +184,22 @@ export class StaffService {
   }
 
   async loadSession() {
-    const s = await firstValueFrom(this.http.get<StaffSession>(this.base + '/session', this.options()));
-    this.session.set(s);
-    return s;
+    try {
+      const s = await firstValueFrom(this.http.get<StaffSession>(this.base + '/session', this.options()));
+      this.session.set(s);
+      this.sessionHint.syncStaffSession(true);
+      return s;
+    } catch (error) {
+      this.session.set(null);
+      this.sessionHint.syncStaffSession(false);
+      throw error;
+    }
   }
 
   async authenticate(action: 'login' | 'activate', body: Record<string, string>) {
     const s = await firstValueFrom(this.http.post<StaffSession>(this.base + '/' + action, body, this.options()));
     this.session.set(s);
+    this.sessionHint.syncStaffSession(true);
     return s;
   }
 
@@ -214,6 +224,7 @@ export class StaffService {
   async logout() {
     await firstValueFrom(this.http.post(this.base + '/logout', {}, this.options(true)));
     this.session.set(null);
+    this.sessionHint.syncStaffSession(false);
   }
 
   changePassword(currentPassword: string, password: string) {

@@ -147,7 +147,7 @@ export class ClinicFormPageComponent implements OnInit {
   private readonly turnosNav = inject(TurnosNavService);
   readonly returnDestination = computed(() => {
     this.clinicId();
-    return this.turnosNav.resolveReturn(this.route, '/clinics', 'Consultorios y horarios');
+    return this.turnosNav.resolveReturn(this.route, '/app/clinics', 'Consultorios y horarios');
   });
   private readonly readScope = new AccountReadScope(() => {
     this.resetOnAccountChange();
@@ -882,7 +882,7 @@ export class ClinicFormPageComponent implements OnInit {
           if (this.embedded()) {
             this.saved.emit(created);
           } else {
-            void this.router.navigate(virtual ? ['/clinics', created.id, 'schedule'] : ['/clinics']);
+            void this.router.navigate(virtual ? ['/app/clinics', created.id, 'schedule'] : ['/app/clinics']);
           }
           return;
         }

@@ -4,8 +4,8 @@
       @if (mode !== 'detail') { <p class="muted">Consultas sobre {{ product }}.</p> }
     </header>
     <div class="actions">
-      <a class="button quiet" [routerLink]="mode === 'list' ? '/account' : '/support'">{{ mode === 'list' ? 'Volver a mi cuenta' : 'Volver a mis tickets' }}</a>
-      @if (mode === 'list') { <a class="button primary" routerLink="/support/new">Nuevo ticket</a> }
+      <a class="button quiet" [routerLink]="mode === 'list' ? '/app/account' : '/app/support'">{{ mode === 'list' ? 'Volver a mi cuenta' : 'Volver a mis tickets' }}</a>
+      @if (mode === 'list') { <a class="button primary" routerLink="/app/support/new">Nuevo ticket</a> }
     </div>
   </div>
   @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
@@ -23,7 +23,7 @@
           @for (ticket of tickets; track ticket.id) {
             <article class="case ticket-row">
               <div class="summary"><h3>{{ ticket.subject }}</h3><p class="muted">{{ ticket.reference }} · {{ ticket.createdAt | date:'dd/MM/yyyy' }}</p></div>
-              <div class="actions"><span class="ticket-status">{{ status(ticket.status) }}</span><a class="button" [routerLink]="['/support/tickets', ticket.id]">Ver ticket <span class="sr-only">{{ ticket.reference }}</span></a></div>
+              <div class="actions"><span class="ticket-status">{{ status(ticket.status) }}</span><a class="button" [routerLink]="['/app/support/tickets', ticket.id]">Ver ticket <span class="sr-only">{{ ticket.reference }}</span></a></div>
             </article>
           } @empty { <p class="empty">{{ filtered ? 'No encontramos tickets con esos filtros.' : 'Todavía no tenés tickets de ' + product + '.' }}</p> }
           @if (next(); as nextPage) { <button class="button" type="button" (click)="loadList(nextPage)" [disabled]="busy()">Cargar más</button> }

@@ -1,4 +1,4 @@
-import { Publication } from '../app/features/appointments/appointments.models';
+import { Publication } from '../app/core/models/booking-publication.model';
 import { Booking, BookingEvent, addDays } from '../app/features/calendar/bookings.models';
 import {
   Clinic,

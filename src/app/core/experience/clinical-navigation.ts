@@ -10,8 +10,8 @@ export interface ClinicalNavigationItem {
 
 /** Presentation belongs to implemented modules; this registry contains no specialty defaults. */
 export const CLINICAL_NAVIGATION: Record<ClinicalNavigationId, ClinicalNavigationItem> = {
-  DASHBOARD: { id: 'DASHBOARD', path: '/dashboard', label: 'Inicio', title: 'Inicio', icon: 'lucideLayoutDashboard' },
-  PATIENTS: { id: 'PATIENTS', path: '/patients', label: 'Pacientes', title: 'Directorio de Pacientes', icon: 'lucideUsers' },
-  VACCINATION: { id: 'VACCINATION', path: '/vaccination-calendar', label: 'Vacunación', title: 'Calendario de vacunación', icon: 'lucideCalendarDays' },
-  WIZARD: { id: 'WIZARD', path: '/onboarding/setup', label: 'Personalizar Fichas', title: 'Personalizar Fichas y Consultas', icon: 'lucideSliders' },
+  DASHBOARD: { id: 'DASHBOARD', path: '/app/dashboard', label: 'Inicio', title: 'Inicio', icon: 'lucideLayoutDashboard' },
+  PATIENTS: { id: 'PATIENTS', path: '/app/patients', label: 'Pacientes', title: 'Directorio de Pacientes', icon: 'lucideUsers' },
+  VACCINATION: { id: 'VACCINATION', path: '/app/vaccination-calendar', label: 'Vacunación', title: 'Calendario de vacunación', icon: 'lucideCalendarDays' },
+  WIZARD: { id: 'WIZARD', path: '/app/onboarding/setup', label: 'Personalizar Fichas', title: 'Personalizar Fichas y Consultas', icon: 'lucideSliders' },
 };

@@ -546,7 +546,7 @@ export class SchedulePageComponent {
   readonly formatClinicWithModality = formatClinicWithModality;
   readonly returnDestination = computed(() => {
     this.clinic();
-    return this.turnosNav.resolveReturn(this.route, '/clinics', 'Consultorios y horarios');
+    return this.turnosNav.resolveReturn(this.route, '/app/clinics', 'Consultorios y horarios');
   });
   readonly currentTrail = computed(() => {
     const scope = this.teleconsultationScope();
@@ -1061,9 +1061,9 @@ export class SchedulePageComponent {
     if (!id || id === this.id) return;
     const returnTo = this.route.snapshot?.queryParamMap?.get('returnTo');
     if (returnTo) {
-      void this.router.navigate(['/clinics', id, 'schedule'], { queryParams: { returnTo } });
+      void this.router.navigate(['/app/clinics', id, 'schedule'], { queryParams: { returnTo } });
     } else {
-      void this.router.navigate(['/clinics', id, 'schedule']);
+      void this.router.navigate(['/app/clinics', id, 'schedule']);
     }
   }
 

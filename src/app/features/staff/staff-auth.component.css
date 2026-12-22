@@ -164,7 +164,7 @@ button:disabled { cursor: default; opacity: .66; }
 .invitation-context ul { padding-inline-start: 1.25rem; }
 .error { margin: 18px 0; color: var(--dc-danger); background: var(--dc-danger-soft); }
 @media (min-width: 761px) {
-  .room-photo { background: url('/hospital-waiting-room.webp') center / cover; min-height: 240px; }
+  .room-photo { background: url('/app/hospital-waiting-room.webp') center / cover; min-height: 240px; }
 }
 @media (max-width: 760px) {
   .access-header { gap: 12px; min-height: 60px; padding: 8px 16px; }

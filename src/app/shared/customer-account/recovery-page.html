@@ -24,17 +24,17 @@
             <label>Repetir contraseña<input type="password" [formField]="resetForm.confirmation" autocomplete="new-password"></label>
             <div class="actions"><button type="submit" class="button primary" [disabled]="busy() || resetForm().invalid()">Guardar contraseña</button></div>
           </form>
-        } @else { <a class="button" routerLink="/forgot-password">Pedir un enlace nuevo</a> }
+        } @else { <a class="button" routerLink="/app/forgot-password">Pedir un enlace nuevo</a> }
       }
       @case ('email') {
         <h1 id="recovery-title">Confirmación de correo</h1>
         @if (checking()) { <p role="status">Comprobando el enlace…</p> }
         @else if (done()) { <p role="status">El enlace se confirmó. Si recibiste un correo en la otra dirección, confirmá ese enlace también.</p> }
         @else if (!error()) { <p>Si recibiste otro correo de confirmación, abrí ese enlace para completar el cambio.</p> }
-        <div class="actions"><a class="button" routerLink="/account/security">Volver a Seguridad</a></div>
+        <div class="actions"><a class="button" routerLink="/app/account/security">Volver a Seguridad</a></div>
       }
     }
     @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
   </div>
-  <a class="button quiet recovery-back" routerLink="/login">Volver a iniciar sesión</a>
+  <a class="button quiet recovery-back" routerLink="/app/login">Volver a iniciar sesión</a>
 </section>

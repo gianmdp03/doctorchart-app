@@ -262,7 +262,7 @@ export class PatientBannerComponent {
   }
 
   goBack(): void {
-    this.router.navigate([this.staffMode() ? '/staff/patients' : '/patients']);
+    this.router.navigate([this.staffMode() ? '/app/staff/patients' : '/app/patients']);
   }
 
   onNewEncounter(): void {
@@ -282,7 +282,7 @@ export class PatientBannerComponent {
     if (listeners?.some(Boolean)) {
       this.viewCurves.emit();
     } else if (currentPatient) {
-      this.router.navigate(['/patients', currentPatient.id], { queryParams: { tab: 'growth' } });
+      this.router.navigate(['/app/patients', currentPatient.id], { queryParams: { tab: 'growth' } });
     }
   }
 }

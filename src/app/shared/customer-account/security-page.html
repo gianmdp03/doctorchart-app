@@ -1,7 +1,7 @@
 <section class="account-page" aria-labelledby="security-title">
   <div class="page-top">
     <header><h1 id="security-title">Seguridad de tu cuenta</h1><p class="muted">Los cambios se aplican a tu cuenta de todo el ecosistema Bycode.</p></header>
-    <a class="button quiet" routerLink="/account">Volver a mi cuenta</a>
+    <a class="button quiet" routerLink="/app/account">Volver a mi cuenta</a>
   </div>
   @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
   @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }

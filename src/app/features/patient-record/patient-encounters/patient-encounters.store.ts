@@ -141,7 +141,7 @@ export class PatientEncountersStore {
       });
   }
 
-  openEncounterDetail(encounterId: number): void { void this.router.navigate(['/encounters', encounterId]); }
+  openEncounterDetail(encounterId: number): void { void this.router.navigate(['/app/encounters', encounterId]); }
 
   deleteEncounter(encounterId: number, event?: Event): void {
     event?.stopPropagation();

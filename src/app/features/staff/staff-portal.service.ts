@@ -457,15 +457,15 @@ export class StaffPortalService {
 
   firstAllowedRoute(): string {
     if (this.hasPermission('view') && this.doctorClinicAssignments().length > 0) {
-      return '/staff/calendar';
+      return '/app/staff/calendar';
     }
     if (this.hasPermission('patients_view') && this.doctorSpecialties().length > 0) {
-      return '/staff/patients';
+      return '/app/staff/patients';
     }
     if (this.hasPermission('patients_create') && this.doctorSpecialties().length > 0) {
-      return '/staff/patients/new';
+      return '/app/staff/patients/new';
     }
-    return '/staff/calendar';
+    return '/app/staff/calendar';
   }
 
   reset(): void {
@@ -493,6 +493,6 @@ export class StaffPortalService {
   invalidateSession(): void {
     this.api.session.set(null);
     this.reset();
-    void this.router.navigateByUrl('/staff/login');
+    void this.router.navigateByUrl('/app/staff/login');
   }
 }

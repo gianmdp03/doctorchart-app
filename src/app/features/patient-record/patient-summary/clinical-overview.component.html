@@ -19,7 +19,7 @@
       @if (canEditHistory()) {
         <a
           class="edit-link"
-          [routerLink]="['/patients', active.patientId(), 'edit']"
+          [routerLink]="['/app/patients', active.patientId(), 'edit']"
           [queryParams]="contextParams()"
           fragment="clinical-history"
           ><ng-icon name="lucideFilePenLine" />Editar antecedentes</a
@@ -156,7 +156,7 @@
             <footer class="card-footer">
               <a
                 class="source-link"
-                [routerLink]="['/encounters', last.id]"
+                [routerLink]="['/app/encounters', last.id]"
                 [queryParams]="contextParams()"
               >
                 Ver consulta original<ng-icon name="lucideArrowUpRight" />
@@ -181,7 +181,7 @@
                   <small>Indicado el {{ date(last.date) }}</small>
                   <a
                     class="source-link"
-                    [routerLink]="['/encounters', last.id]"
+                    [routerLink]="['/app/encounters', last.id]"
                     [queryParams]="contextParams()"
                   >
                     Ver indicación original<ng-icon name="lucideArrowUpRight" />

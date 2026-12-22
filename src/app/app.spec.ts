@@ -15,7 +15,6 @@ import { User } from '@supabase/supabase-js';
 import { App } from './app';
 import { doctorchartPlanGuard } from './core/guards/doctorchart-plan.guard';
 import { doctorOnboardingGuard } from './core/guards/doctor-onboarding.guard';
-import { LandingComponent } from './features/landing/landing.component';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -52,11 +51,11 @@ describe('App recovers the empty entry route after login', () => {
     loadProfile = vi.fn().mockResolvedValue(null);
     await TestBed.configureTestingModule({imports:[App],providers:[
       provideRouter([
-        {path:'',pathMatch:'full',redirectTo:'dashboard'},
-        {path:'dashboard',component:LoginDestination,canActivate:[doctorchartPlanGuard,doctorOnboardingGuard]},
-        {path:'onboarding/select-specialty',component:LoginDestination},
-        {path:'login',component:LoginDestination},
-        {path:'patients',component:LoginDestination},
+        {path:'',pathMatch:'full',redirectTo:'app/dashboard'},
+        {path:'app/dashboard',component:LoginDestination,canActivate:[doctorchartPlanGuard,doctorOnboardingGuard]},
+        {path:'app/onboarding/select-specialty',component:LoginDestination},
+        {path:'app/login',component:LoginDestination},
+        {path:'app/patients',component:LoginDestination},
       ]),
       {provide:AuthService,useValue:{currentUser,authReady:Promise.resolve(),isLoggedIn:computed(()=>!!currentUser()),isSuperAdmin:()=>false,hasDoctorchartPlan:()=>true,openLoginModal:vi.fn()}},
       {provide:DoctorProfileService,useValue:{clearProfile:vi.fn(),loadProfile}},
@@ -70,29 +69,29 @@ describe('App recovers the empty entry route after login', () => {
     const fixture=TestBed.createComponent(App); fixture.detectChanges();
     const router=TestBed.inject(Router);
     expect(await router.navigateByUrl('/')).toBe(true);
-    expect(router.url).toBe('/login?reason=auth_required&returnUrl=%2Fdashboard');
+    expect(router.url).toBe('/app/login?reason=auth_required&returnUrl=%2Fapp%2Fdashboard');
     currentUser.set(doctor); fixture.detectChanges(); await fixture.whenStable();
-    await vi.waitFor(() => expect(router.url).toBe('/onboarding/select-specialty'));
+    await vi.waitFor(() => expect(router.url).toBe('/app/onboarding/select-specialty'));
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Selección de especialidad');
   });
 
   it('preserves an already opened page', async () => {
     const fixture=TestBed.createComponent(App); fixture.detectChanges();
-    const router=TestBed.inject(Router); await router.navigateByUrl('/patients');
+    const router=TestBed.inject(Router); await router.navigateByUrl('/app/patients');
     currentUser.set(doctor); fixture.detectChanges(); await fixture.whenStable();
-    expect(router.url).toBe('/patients');
+    expect(router.url).toBe('/app/patients');
   });
 
   it('restores the requested patient route when session initialization cancelled initial navigation', async () => {
     const previous = window.location.href;
-    window.history.replaceState(null, '', '/patients?specialtyContextId=202');
+    window.history.replaceState(null, '', '/app/patients?specialtyContextId=202');
     try {
       const fixture = TestBed.createComponent(App); fixture.detectChanges();
       const router = TestBed.inject(Router);
-      expect(await router.navigateByUrl('/login?returnUrl=%2Fpatients%3FspecialtyContextId%3D202')).toBe(true);
+      expect(await router.navigateByUrl('/app/login?returnUrl=%2Fapp%2Fpatients%3FspecialtyContextId%3D202')).toBe(true);
       currentUser.set(doctor); fixture.detectChanges(); await fixture.whenStable();
-      await vi.waitFor(() => expect(router.url).toBe('/patients?specialtyContextId=202'));
+      await vi.waitFor(() => expect(router.url).toBe('/app/patients?specialtyContextId=202'));
     } finally { window.history.replaceState(null, '', previous); }
   });
 
@@ -124,7 +123,7 @@ describe('App administrative entry', () => {
   function user(role: string): User { return { id: 'same-user', aud: 'authenticated', created_at: '2026-10-05T00:00:00Z', app_metadata: { role }, user_metadata: {} }; }
   beforeEach(async () => {
     previousUrl = window.location.href;
-    window.history.replaceState(null, '', '/dashboard');
+    window.history.replaceState(null, '', '/app/dashboard');
     currentUser.set(null);
     completed.set(false);
     auth.signOut.mockReset().mockImplementation(async () => { currentUser.set(null); return {error:null}; });
@@ -154,68 +153,13 @@ describe('App administrative entry', () => {
   });
   afterEach(() => window.history.replaceState(null, '', previousUrl));
 
-  for (const role of ['DOCTOR', 'SUPER_ADMIN', 'COMPANY']) {
-    it(`keeps the public home accessible with a restored ${role} session`, async () => {
-      window.history.replaceState(null, '', '/');
-      currentUser.set(user(role));
-      auth.hasDoctorchartPlan.mockReturnValue(role !== 'COMPANY');
-      const router = TestBed.inject(Router);
-      router.resetConfig([{path:'',component:LandingComponent}]);
-      const fixture = TestBed.createComponent(App);
-      fixture.detectChanges();
-      await router.navigateByUrl('/');
-      await fixture.whenStable(); fixture.detectChanges();
-      expect(router.url).toBe('/');
-      expect(router.navigate).not.toHaveBeenCalled();
-      expect(fixture.nativeElement.querySelectorAll('app-landing')).toHaveLength(1);
-      expect(fixture.nativeElement.querySelector('app-private-shell')).toBeNull();
-      const entry = fixture.nativeElement.querySelector('.header-actions a') as HTMLAnchorElement;
-      expect(entry.textContent).toContain('Entrar a la app');
-      expect(entry.getAttribute('href')).toBe(role === 'SUPER_ADMIN' ? '/admin/specialties' : '/dashboard');
-    });
-  }
-
-  it('signs out from the public home and restores the visitor entry', async () => {
-    window.history.replaceState(null, '', '/');
-    currentUser.set(user('DOCTOR'));
-    const router = TestBed.inject(Router);
-    router.resetConfig([{path:'',component:LandingComponent}]);
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges(); await router.navigateByUrl('/');
-    await fixture.whenStable(); fixture.detectChanges();
-    (fixture.nativeElement.querySelector('.logout-button') as HTMLButtonElement).click();
-    await fixture.whenStable(); fixture.detectChanges();
-    expect(auth.signOut).toHaveBeenCalledOnce();
-    expect(router.url).toBe('/');
-    expect(fixture.nativeElement.querySelector('.logout-button')).toBeNull();
-    const login = fixture.nativeElement.querySelector('button.login-trigger') as HTMLButtonElement;
-    expect(login.textContent).toContain('Iniciar sesión');
-    expect(fixture.nativeElement.querySelector('.register-entry').getAttribute('href')).toBe('/register');
-  });
-
-  it('keeps the signed-in home and offers a retry when sign-out fails', async () => {
-    window.history.replaceState(null, '', '/');
-    currentUser.set(user('DOCTOR'));
-    auth.signOut.mockResolvedValue({error:new Error('Fixture error')});
-    const router = TestBed.inject(Router);
-    router.resetConfig([{path:'',component:LandingComponent}]);
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges(); await router.navigateByUrl('/');
-    await fixture.whenStable(); fixture.detectChanges();
-    (fixture.nativeElement.querySelector('.logout-button') as HTMLButtonElement).click();
-    await fixture.whenStable(); fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('No pudimos cerrar la sesión');
-    expect(fixture.nativeElement.querySelector('.logout-button').disabled).toBe(false);
-    expect(fixture.nativeElement.querySelector('.app-entry').getAttribute('href')).toBe('/dashboard');
-  });
-
   it('opens administration without loading or creating a doctor workspace or profile', async () => {
-    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/dashboard');
+    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/app/dashboard');
     currentUser.set(user('SUPER_ADMIN'));
     completed.set(true);
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
-    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/admin/specialties']);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/app/admin/specialties']);
     expect(profile['loadProfile']).not.toHaveBeenCalled();
     expect(workspace['loadSetup']).not.toHaveBeenCalled();
     expect(workspace['loadPreferences']).not.toHaveBeenCalled();
@@ -225,7 +169,7 @@ describe('App administrative entry', () => {
   });
 
   it('clears clinical state on a role change within the same account', async () => {
-    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/dashboard');
+    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/app/dashboard');
     currentUser.set(user('DOCTOR'));
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
@@ -235,17 +179,17 @@ describe('App administrative entry', () => {
     expect(profile['clearProfile']).toHaveBeenCalledTimes(2);
     expect(workspace['bindSession']).toHaveBeenCalledTimes(2);
     expect(workspace['loadSetup']).toHaveBeenCalledOnce();
-    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/admin/specialties']);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/app/admin/specialties']);
   });
 
   it('leaves administration after the trusted role is revoked', async () => {
     currentUser.set(user('SUPER_ADMIN'));
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
-    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/admin/specialties');
+    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/app/admin/specialties');
     currentUser.set(user('DOCTOR'));
     fixture.detectChanges();
-    expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith(['/dashboard']);
+    expect(TestBed.inject(Router).navigate).toHaveBeenLastCalledWith(['/app/dashboard']);
     expect(workspace['loadSetup']).toHaveBeenCalledOnce();
   });
 

@@ -8,7 +8,7 @@
       @if (returnUrl()) {
         <button type="button" class="dc-button" (click)="goBack()">{{ returnLabel() }}</button>
       } @else {
-        <a routerLink="/profile" class="dc-button">← Volver al perfil</a>
+        <a routerLink="/app/profile" class="dc-button">← Volver al perfil</a>
       }
       @if (!isEditorOpen()) {
         <button

@@ -869,7 +869,7 @@
               [loading]="setup.loading()"
               [embedded]="true"
               [interceptEdit]="true"
-              returnTo="/scheduling/setup?step=weekly-review"
+              returnTo="/app/scheduling/setup?step=weekly-review"
               (editAgenda)="onEditAgendaFromReview($event)"
             />
           </section>
@@ -996,13 +996,13 @@
                 </div>
                 <div class="completion-hero-actions">
                   @if (readiness().canManageManualAgenda) {
-                    <a class="dc-button dc-button--primary" routerLink="/calendar">
+                    <a class="dc-button dc-button--primary" routerLink="/app/calendar">
                       <ng-icon name="lucideCalendarClock" size="16" aria-hidden="true" />
                       <span>Ir a mi agenda de turnos</span>
                     </a>
                   }
-                  @if (setup.publication()?.published && setup.publication()?.publicId; as publicId) {
-                    <a class="dc-button dc-button--secondary" [routerLink]="['/appointments', publicId]" target="_blank" rel="noopener">
+                  @if (publicLinkHref(); as publicHref) {
+                    <a class="dc-button dc-button--secondary" [href]="publicHref" target="_blank" rel="noopener noreferrer">
                       <ng-icon name="lucideExternalLink" size="16" aria-hidden="true" />
                       <span>Ver mi página de reservas</span>
                     </a>

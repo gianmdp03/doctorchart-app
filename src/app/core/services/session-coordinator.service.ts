@@ -81,13 +81,13 @@ export class SessionCoordinatorService {
         this.workspaceStore.bindSession(identity, adminIdentity, planActive);
         if (identity && adminIdentity) {
           const path = this.router.url.split(/[?#]/)[0];
-          const sharedAccount = /^\/(?:account|support|forgot-password|reset-password|email-change-success)(?:\/|$)/.test(path);
-          if (!sharedAccount && !['/', '/professionals', '/register', '/register/confirmed', '/pricing', '/terms', '/privacy', '/withdrawal', '/404'].includes(path) && this.router.routerState.snapshot.root.firstChild?.routeConfig?.path !== '**') {
-            void this.router.navigate(['/admin/specialties']).catch(() => undefined);
+          const sharedAccount = /^\/app\/(?:account|support|forgot-password|reset-password|email-change-success)(?:\/|$)/.test(path);
+          if (!sharedAccount && !['/', '/app/register', '/app/register/confirmed', '/pricing', '/404'].includes(path) && this.router.routerState.snapshot.root.firstChild?.routeConfig?.path !== '**') {
+            void this.router.navigate(['/app/admin/specialties']).catch(() => undefined);
           }
         } else if (identity && planActive) {
           void this.loadIdentity();
-          if (this.router.url.startsWith('/admin/')) void this.router.navigate(['/dashboard']).catch(() => undefined);
+          if (this.router.url.startsWith('/app/admin/')) void this.router.navigate(['/app/dashboard']).catch(() => undefined);
         }
       });
     });
@@ -117,22 +117,22 @@ export class SessionCoordinatorService {
     this.setupRetryCount = 0;
     // Resume a cancelled initial navigation without replacing its requested medical route.
     const path = this.router.url.split(/[?#]/)[0];
-    const restoringPrivateEntry = path === '/' && !['/', '/professionals', '/login'].includes(this.entryPath)
+    const restoringPrivateEntry = path === '/' && !['/', '/app', '/app/login'].includes(this.entryPath)
       && !this.router.lastSuccessfulNavigation();
-    if ((path === '/login' || restoringPrivateEntry) && !this.router.currentNavigation()) {
+    if ((path === '/app/login' || restoringPrivateEntry) && !this.router.currentNavigation()) {
       const requested = this.router.parseUrl(this.router.url).queryParams['returnUrl'];
       const validRequested =
         typeof requested === 'string' &&
         requested.startsWith('/') &&
         !requested.startsWith('//') &&
         !/[\\\u0000-\u001f\u007f]/.test(requested) &&
-        !['/', '/login'].includes(requested.split(/[?#]/)[0]);
+        !['/', '/app/login'].includes(requested.split(/[?#]/)[0]);
       const safeEntry =
         this.entryPath.startsWith('/') &&
         !this.entryPath.startsWith('//') &&
         !/[\\\u0000-\u001f\u007f]/.test(this.entryPath) &&
-        !['/', '/login'].includes(this.entryPath);
-      const target = validRequested ? requested : safeEntry ? this.entryPath : '/dashboard';
+        !['/', '/app', '/app/login'].includes(this.entryPath);
+      const target = validRequested ? requested : safeEntry ? this.entryPath : '/app/dashboard';
       await this.router.navigateByUrl(target).catch(() => undefined);
     }
   }

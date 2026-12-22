@@ -27,7 +27,7 @@ export class CustomerProfilePage {
   private readonly destroy = inject(DestroyRef);
   private readonly googleMeet = inject(GoogleMeetService, { optional: true });
   protected readonly isDoctorChart = this.context.product === 'doctorchart';
-  protected readonly homePath = this.isDoctorChart ? '/dashboard' : '/';
+  protected readonly homePath = this.isDoctorChart ? '/app/dashboard' : '/';
   readonly googleStatus = signal<GoogleMeetStatus>(DISCONNECTED_GOOGLE_MEET_STATUS);
   readonly googleLoaded = signal(false);
   readonly googleBusy = signal(false);
@@ -102,7 +102,7 @@ export class CustomerProfilePage {
   async signOut(): Promise<void> {
     await this.run(async () => {
       await this.context.signOut();
-      await this.router.navigate(['/login']);
+      await this.router.navigate(['/app/login']);
     }, 'No pudimos cerrar la sesión. Reintentá.');
   }
 

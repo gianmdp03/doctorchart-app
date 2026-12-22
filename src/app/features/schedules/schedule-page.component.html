@@ -65,8 +65,8 @@
               <a
                 class="agenda-quick-card"
                 [class.is-tele]="item.modality === 'TELECONSULTATION'"
-                [routerLink]="['/clinics', item.id, 'schedule']"
-                [queryParams]="{ returnTo: '/schedules?overview=1' }"
+                [routerLink]="['/app/clinics', item.id, 'schedule']"
+                [queryParams]="{ returnTo: '/app/schedules?overview=1' }"
               >
                 <span class="quick-card-icon" aria-hidden="true">
                   <ng-icon [name]="item.modality === 'TELECONSULTATION' ? 'lucideVideo' : 'lucideBuilding2'" size="18" />
@@ -88,15 +88,15 @@
         [schedulesByClinic]="overviewSchedules()"
         [specialties]="allOverviewSpecialties()"
         [loading]="overviewLoadingSchedules()"
-        returnTo="/schedules?overview=1"
+        returnTo="/app/schedules?overview=1"
       />
     } @else if (!error()) {
       <section class="panel empty-schedule-state">
         <h2>Todavía no tenés consultorios configurados</h2>
         <p class="muted">Configurá tu primer consultorio o habilitá la teleconsulta para cargar tus horarios de atención y publicar tus turnos online.</p>
         <div class="actions">
-          <a class="dc-button dc-button--primary primary" routerLink="/scheduling/setup">Configurar turnos</a>
-          <a class="dc-button dc-button--secondary" routerLink="/scheduling/overview">Ver Panel de turnos</a>
+          <a class="dc-button dc-button--primary primary" routerLink="/app/scheduling/setup">Configurar turnos</a>
+          <a class="dc-button dc-button--secondary" routerLink="/app/scheduling/overview">Ver Panel de turnos</a>
         </div>
       </section>
     }

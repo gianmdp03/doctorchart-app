@@ -33,6 +33,7 @@ import {
   lucideVideo,
 } from '@ng-icons/lucide';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { buildPublicBookingUrl } from '../../core/config/public-booking.config';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import {
   Clinic,
@@ -222,7 +223,7 @@ export class TurnosOverviewComponent implements OnInit {
   });
 
   readonly currentOverviewReturnUrl = computed(
-    () => `/scheduling/overview?tab=${this.activeTab()}`,
+    () => `/app/scheduling/overview?tab=${this.activeTab()}`,
   );
 
   readonly primarySetupQueryParams = computed(() => ({
@@ -241,7 +242,7 @@ export class TurnosOverviewComponent implements OnInit {
   readonly publicUrl = computed(() => {
     const id = this.publicLinkId();
     if (!id) return null;
-    return `https://turnosmedicos.bycode.com.ar/appointments/${encodeURIComponent(id)}`;
+    return buildPublicBookingUrl(id);
   });
 
   readonly publishedSpecialties = computed(() => {
@@ -438,7 +439,7 @@ export class TurnosOverviewComponent implements OnInit {
     this.activeTab.set(tab);
     this.copyFeedback.set(null);
     const currentPath = this.router.url.split(/[?#]/)[0];
-    if (currentPath === '/scheduling/overview') {
+    if (currentPath === '/app/scheduling/overview') {
       void this.router.navigate([], {
         relativeTo: this.route,
         queryParams: { tab },
@@ -467,10 +468,9 @@ export class TurnosOverviewComponent implements OnInit {
     const id = this.publicLinkId();
     const win = this.document.defaultView;
     if (!id || !win) return;
-    const url = new URL('/appointments/' + encodeURIComponent(id), 'https://turnosmedicos.bycode.com.ar');
-    if (specialtyId) url.searchParams.set('specialtyContextId', specialtyId);
+    const href = buildPublicBookingUrl(id, specialtyId);
     try {
-      await win.navigator.clipboard.writeText(url.href);
+      await win.navigator.clipboard.writeText(href);
       this.copiedTarget.set(specialtyId ?? 'main');
       this.copyFeedback.set(
         specialtyId ? 'Enlace de especialidad copiado.' : 'Enlace público copiado.',
@@ -481,7 +481,7 @@ export class TurnosOverviewComponent implements OnInit {
   }
 
   goToScheduleInWizard(target: { clinicId: string; teleconsultationContextId?: string }): void {
-    void this.router.navigate(['/scheduling/setup'], {
+    void this.router.navigate(['/app/scheduling/setup'], {
       queryParams: {
         step: 'schedules',
         clinicId: target.clinicId,

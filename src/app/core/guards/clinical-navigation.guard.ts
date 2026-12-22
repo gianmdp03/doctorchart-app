@@ -11,10 +11,10 @@ export const clinicalNavigationGuard = (entry: ClinicalNavigationId): CanActivat
   const router = inject(Router);
   await auth.authReady;
   if (!auth.isLoggedIn()) return true;
-  if (auth.isSuperAdmin()) return router.createUrlTree(['/admin/specialties']);
+  if (auth.isSuperAdmin()) return router.createUrlTree(['/app/admin/specialties']);
   try {
     const setup = await workspace.loadSetup();
-    if (!setup?.onboardingCompleted) return router.createUrlTree([setup ? '/onboarding/setup' : '/onboarding/select-specialty']);
-    return setup.experience.navigation.includes(entry) ? true : router.createUrlTree(['/dashboard']);
+    if (!setup?.onboardingCompleted) return router.createUrlTree([setup ? '/app/onboarding/setup' : '/app/onboarding/select-specialty']);
+    return setup.experience.navigation.includes(entry) ? true : router.createUrlTree(['/app/dashboard']);
   } catch { return false; }
 };

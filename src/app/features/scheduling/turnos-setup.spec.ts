@@ -12,8 +12,8 @@ import {
 } from '../../core/services/google-meet.service';
 import { InteractionStatusService } from '../../core/services/interaction-status.service';
 import { WorkspaceStore } from '../../core/services/workspace.store';
-import { Publication } from '../appointments/appointments.models';
-import { AppointmentsService } from '../appointments/appointments.service';
+import { Publication } from '../../core/models/booking-publication.model';
+import { BookingPublicationService } from './booking-publication.service';
 import { Clinic, ClinicCapabilities, TeleconsultationSetting } from '../clinics/clinics.models';
 import { ClinicsService } from '../clinics/clinics.service';
 import { ClinicSchedule } from '../schedules/schedules.models';
@@ -328,9 +328,9 @@ describe('evaluateTurnosReadiness domain scenarios', () => {
     expect(result.warnings.find(w => w.id === 'pending-secretaries')?.severity).toBe('info');
   });
 
-  it('sanitizes /scheduling/setup return URLs and safely ignores malformed local progress JSON', () => {
-    expect(sanitizeTurnosReturnUrl('/scheduling/setup?step=teleconsultation')).toBe(
-      '/scheduling/setup?step=teleconsultation',
+  it('sanitizes /app/scheduling/setup return URLs and safely ignores malformed local progress JSON', () => {
+    expect(sanitizeTurnosReturnUrl('/app/scheduling/setup?step=teleconsultation')).toBe(
+      '/app/scheduling/setup?step=teleconsultation',
     );
     expect(parseTurnosSetupProgress('{broken')).toBeNull();
     expect(parseTurnosSetupProgress(JSON.stringify({ lastStep: 'schedules', visitedSteps: ['welcome', 'invalid'] }))).toMatchObject({
@@ -423,11 +423,10 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
           },
         },
         {
-          provide: AppointmentsService,
+          provide: BookingPublicationService,
           useValue: {
             publication: () => of(publication),
             savePublication,
-            profile: () => of({ id: 'dra-gomez', name: 'Dra. Gómez', clinics: [], form: { version: '1', questions: [] } }),
           },
         },
         {
@@ -614,7 +613,7 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
       queryParams: {
         step: 'modalities',
         editClinic: '10',
-        returnTo: '/scheduling/overview?tab=clinics',
+        returnTo: '/app/scheduling/overview?tab=clinics',
       },
     });
     await TestBed.compileComponents();
@@ -628,7 +627,7 @@ describe('TurnosSetupWizardComponent & TurnosReadinessBannerComponent', () => {
     expect(comp.currentStep()).toBe('modalities');
     expect(comp.editingClinicId()).toBe('10');
     expect(comp.returnDestination()).toEqual({
-      url: '/scheduling/overview?tab=clinics',
+      url: '/app/scheduling/overview?tab=clinics',
       label: 'Panel de turnos',
     });
     expect(fixture.nativeElement.querySelector('[data-testid="wizard-exit-btn"]')?.textContent).toContain(

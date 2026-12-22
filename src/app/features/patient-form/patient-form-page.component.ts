@@ -356,15 +356,15 @@ export class PatientFormPageComponent implements OnInit {
   openDuplicatePatient(patientId: number): void {
     if (this.staffMode) {
       if (this.staffPortal.canClinical('prescriptions_print') || this.staffPortal.canClinical('summaries_download')) {
-        void this.router.navigate(['/staff/patients', patientId]);
+        void this.router.navigate(['/app/staff/patients', patientId]);
       } else if (this.staffPortal.canClinical('patients_edit')) {
-        void this.router.navigate(['/staff/patients', patientId, 'edit']);
+        void this.router.navigate(['/app/staff/patients', patientId, 'edit']);
       } else if (this.staffPortal.canClinical('patients_view')) {
-        void this.router.navigate(['/staff/patients']);
+        void this.router.navigate(['/app/staff/patients']);
       }
       return;
     }
-    void this.router.navigate(['/patients', patientId]);
+    void this.router.navigate(['/app/patients', patientId]);
   }
 
   applyBookingPrefill(candidate: PatientPrefillCandidate, fromNavigation = false): void {
@@ -485,20 +485,20 @@ export class PatientFormPageComponent implements OnInit {
         this.patientId() &&
         (this.staffPortal.canClinical('prescriptions_print') || this.staffPortal.canClinical('summaries_download'))
       ) {
-        void this.router.navigate(['/staff/patients', this.patientId()]);
+        void this.router.navigate(['/app/staff/patients', this.patientId()]);
       } else if (this.staffPortal.canClinical('patients_view')) {
-        void this.router.navigate(['/staff/patients']);
+        void this.router.navigate(['/app/staff/patients']);
       } else if (this.staffCanViewAgenda()) {
-        void this.router.navigate(['/staff/calendar']);
+        void this.router.navigate(['/app/staff/calendar']);
       } else {
         void this.router.navigateByUrl(this.staffPortal.firstAllowedRoute());
       }
       return;
     }
     if (this.isEditMode() && this.patientId()) {
-      void this.router.navigate(['/patients', this.patientId()]);
+      void this.router.navigate(['/app/patients', this.patientId()]);
     } else {
-      void this.router.navigate(['/patients']);
+      void this.router.navigate(['/app/patients']);
     }
   }
 
@@ -581,9 +581,9 @@ export class PatientFormPageComponent implements OnInit {
       if (this.staffMode) {
         if (record) {
           if (this.staffPortal.canClinical('prescriptions_print') || this.staffPortal.canClinical('summaries_download')) {
-            void this.router.navigate(['/staff/patients', saved.id]);
+            void this.router.navigate(['/app/staff/patients', saved.id]);
           } else {
-            void this.router.navigate(['/staff/patients']);
+            void this.router.navigate(['/app/staff/patients']);
           }
           return;
         }
@@ -591,9 +591,9 @@ export class PatientFormPageComponent implements OnInit {
           this.staffPortal.canClinical('patients_view') &&
           (this.staffPortal.canClinical('prescriptions_print') || this.staffPortal.canClinical('summaries_download'))
         ) {
-          void this.router.navigate(['/staff/patients', saved.id]);
+          void this.router.navigate(['/app/staff/patients', saved.id]);
         } else if (this.staffPortal.canClinical('patients_view')) {
-          void this.router.navigate(['/staff/patients']);
+          void this.router.navigate(['/app/staff/patients']);
         } else {
           this.staffCreatedName.set(saved.fullName || 'Paciente registrado');
         }
@@ -602,7 +602,7 @@ export class PatientFormPageComponent implements OnInit {
 
       this.activePatientService.setActivePatient(saved);
       this.activePatientService.loadPatient(saved.id);
-      void this.router.navigate(['/patients', saved.id]);
+      void this.router.navigate(['/app/patients', saved.id]);
     } catch (error) {
       if (this.alive(epoch)) {
         const response = error as { status?: number; error?: { code?: string } };

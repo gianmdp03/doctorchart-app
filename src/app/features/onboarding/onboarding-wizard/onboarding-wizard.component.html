@@ -8,7 +8,7 @@
         </span>
         <div class="header-actions">
           @if (!isEditMode()) {
-            <a class="dc-button dc-button--secondary" href="/help/clinical#setup-specialty" target="_blank" rel="noopener">Ver guía (nueva pestaña)</a>
+            <a class="dc-button dc-button--secondary" href="/app/help/clinical#setup-specialty" target="_blank" rel="noopener">Ver guía (nueva pestaña)</a>
           }
           @if (definition()) {
             <button type="button" class="btn-reset-defaults" [disabled]="editorReadonly()" (click)="showResetConfirmation.set(true)">Restablecer valores iniciales</button>

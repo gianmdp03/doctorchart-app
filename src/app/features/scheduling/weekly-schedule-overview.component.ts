@@ -118,7 +118,7 @@ export class WeeklyScheduleOverviewComponent {
   readonly schedulesByClinic = input.required<ReadonlyMap<string, ClinicSchedule>>();
   readonly specialties = input<{ id: string; name: string }[]>([]);
   readonly loading = input(false);
-  readonly returnTo = input('/schedules');
+  readonly returnTo = input('/app/schedules');
   readonly compact = input(false);
   readonly embedded = input(false);
   readonly interceptEdit = input(false);

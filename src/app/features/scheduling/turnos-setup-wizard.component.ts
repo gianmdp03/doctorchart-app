@@ -52,8 +52,9 @@ import { GoogleMeetService } from '../../core/services/google-meet.service';
 import { InteractionStatusService } from '../../core/services/interaction-status.service';
 import { ServerClockService } from '../../core/services/server-clock.service';
 import { httpErrorMessage } from '../../core/utils/user-error';
-import { Publication } from '../appointments/appointments.models';
-import { PublicationPageComponent } from '../appointments/publication-page.component';
+import { Publication } from '../../core/models/booking-publication.model';
+import { buildPublicBookingUrl } from '../../core/config/public-booking.config';
+import { PublicationPageComponent } from './publication-page.component';
 import { ClinicFormPageComponent } from '../clinics/clinic-form-page.component';
 import {
   Clinic,
@@ -345,7 +346,7 @@ export class TurnosSetupWizardComponent implements OnInit {
   readonly publicLinkHref = computed(() => {
     const pub = this.setup.publication();
     if (!pub?.published || !pub.publicId) return null;
-    return new URL('/appointments/' + encodeURIComponent(pub.publicId), 'https://turnosmedicos.bycode.com.ar').href;
+    return buildPublicBookingUrl(pub.publicId);
   });
 
   constructor() {
@@ -378,7 +379,7 @@ export class TurnosSetupWizardComponent implements OnInit {
     const teleCtxParam = params.get('teleconsultationContextId');
     const rawReturnTo = params.get('returnTo');
     if (rawReturnTo) {
-      const resolved = this.turnosNav.resolveReturn(this.route, '/scheduling/overview', 'Panel de turnos');
+      const resolved = this.turnosNav.resolveReturn(this.route, '/app/scheduling/overview', 'Panel de turnos');
       this.returnDestination.set(resolved);
     }
 
@@ -942,10 +943,10 @@ export class TurnosSetupWizardComponent implements OnInit {
     }
     const summary = this.readiness();
     if (summary.canManageManualAgenda) {
-      void this.router.navigate(['/calendar']);
+      void this.router.navigate(['/app/calendar']);
       return;
     }
-    void this.router.navigate(['/scheduling/overview']);
+    void this.router.navigate(['/app/scheduling/overview']);
   }
 
   stepIconName(step: TurnosSetupStepKey): string {

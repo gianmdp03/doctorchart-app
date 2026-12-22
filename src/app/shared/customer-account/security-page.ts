@@ -42,7 +42,7 @@ export class CustomerSecurityPage {
       this.emailModel.update(m => ({ ...m, currentPassword: '' }));
       await this.api.authorizeEmail(nextEmail, password);
       const result = await this.context.auth().auth.updateUser({ email: nextEmail },
-        { emailRedirectTo: new URL('/email-change-success', window.location.origin).href });
+        { emailRedirectTo: new URL('/app/email-change-success', window.location.origin).href });
       if (result.error) throw result.error;
       this.emailModel.set({ email: '', currentPassword: '' });
       this.notice.set('Revisá los correos de confirmación para completar el cambio.');

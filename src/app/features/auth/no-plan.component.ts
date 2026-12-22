@@ -8,7 +8,7 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <main class="plan-page">
       <section class="plan-card" aria-labelledby="plan-title">
-        <img src="/doctorchart-logo.svg" width="56" height="56" alt="DoctorChart" />
+        <img src="/app/doctorchart-logo.svg" width="56" height="56" alt="DoctorChart" />
         <p class="product">DoctorChart</p>
         <span class="plan-status">{{ hasPlan() ? 'Plan activo' : 'Sin plan activo' }}</span>
         <h1 id="plan-title">{{ hasPlan() ? 'Tu acceso ya está disponible' : 'Necesitás un plan para continuar' }}</h1>
@@ -22,9 +22,9 @@ import { AuthService } from '../../core/services/auth.service';
         </button>
         @if (message()) { <p class="feedback" role="status">{{ message() }}</p> }
         @if (!hasPlan()) {
-        <a class="dc-button secondary" routerLink="/account/backup">Exportar copia de seguridad</a>
+        <a class="dc-button secondary" routerLink="/app/account/backup">Exportar copia de seguridad</a>
         }
-        <a class="dc-button secondary" routerLink="/account">Mi cuenta</a>
+        <a class="dc-button secondary" routerLink="/app/account">Mi cuenta</a>
         <button class="logout" type="button" (click)="signOut()" [disabled]="busy()">Cerrar sesión</button>
       </section>
     </main>
@@ -52,8 +52,8 @@ export class NoPlanComponent {
           requested.startsWith('/') &&
           !requested.startsWith('//') &&
           !/[\\\u0000-\u001f\u007f]/.test(requested) &&
-          !['/', '/login', '/plan-required'].includes(path!);
-        const target = safeRequested ? requested : '/dashboard';
+          !['/', '/app', '/app/login', '/app/plan-required'].includes(path!);
+        const target = safeRequested ? requested : '/app/dashboard';
         await this.router.navigateByUrl(target, {onSameUrlNavigation: 'reload'});
       } else {
         this.message.set('Todavía no tenés un plan activo de DoctorChart. Si acabás de contratarlo, esperá unos momentos y volvé a verificar.');
@@ -66,7 +66,7 @@ export class NoPlanComponent {
   async signOut(): Promise<void> {
     if (this.busy()) return;
     this.busy.set(true);
-    try { const result = await this.auth.signOut(); if (result.error) throw result.error; await this.router.navigateByUrl('/login'); }
+    try { const result = await this.auth.signOut(); if (result.error) throw result.error; await this.router.navigateByUrl('/app/login'); }
     catch { this.message.set('No pudimos cerrar la sesión. Volvé a intentar.'); }
     finally { this.busy.set(false); }
   }

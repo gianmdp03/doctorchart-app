@@ -253,7 +253,7 @@ export class ClinicalOverviewComponent {
   }
   openItem(item: OverviewItem): void {
     if (item.source === 'ENCOUNTER') {
-      void this.router.navigate(['/encounters', item.sourceId], {
+      void this.router.navigate(['/app/encounters', item.sourceId], {
         queryParams: this.contextParams(),
       });
     } else if (item.source === 'PATIENT') {
@@ -271,7 +271,7 @@ export class ClinicalOverviewComponent {
     this.recordLink('summary', 'clinical-history');
   }
   recordLink(tab: string, fragment?: string): void {
-    void this.router.navigate(['/patients', this.active.patientId()], {
+    void this.router.navigate(['/app/patients', this.active.patientId()], {
       queryParams: { ...this.contextParams(), tab },
       fragment,
     });

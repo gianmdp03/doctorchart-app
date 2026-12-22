@@ -68,7 +68,7 @@ import { BookingsService } from './bookings.service';
 import { GoogleMeetService } from '../../core/services/google-meet.service';
 import { httpErrorMessage } from '../../core/utils/user-error';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
-import { PublicBookingDetails, PublicBookingForm } from '../appointments/appointments.models';
+import { PublicBookingDetails, PublicBookingForm } from '../../core/models/booking-publication.model';
 import { BookingPortalFieldsComponent, bookingPortalIntake, isBookingPortalValid } from './booking-portal-fields.component';
 import {
   Booking,
@@ -1549,7 +1549,7 @@ export class CalendarPageComponent {
         await (this.workspace as { activateContext: (id: number) => Promise<unknown> }).activateContext(validContext);
       }
       if (Number.isSafeInteger(registeredId) && registeredId > 0) {
-        await this.router.navigate(['/patients', registeredId]);
+        await this.router.navigate(['/app/patients', registeredId]);
         return;
       }
       const details = this.publicDetails();
@@ -1606,7 +1606,7 @@ export class CalendarPageComponent {
         lastBookingStart: booking.start,
       };
       this.patientPrefill.setDraft(ownerId, candidate, validContext);
-      await this.router.navigate(['/patients/new']);
+      await this.router.navigate(['/app/patients/new']);
     } catch (err) {
       this.editorError.set(
         parseClinicHttpError(err, 'No pudimos abrir el registro del paciente.').userMessage,

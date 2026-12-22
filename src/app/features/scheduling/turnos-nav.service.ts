@@ -26,13 +26,13 @@ export interface ReturnDestination {
 }
 
 const ALLOWED_RETURN_PREFIXES: readonly { prefix: string; label: string }[] = [
-  { prefix: '/scheduling/setup', label: 'Configurar turnos' },
-  { prefix: '/scheduling/overview', label: 'Panel de turnos' },
-  { prefix: '/calendar', label: 'Agenda de turnos' },
-  { prefix: '/booking-publication', label: 'Reservas online' },
-  { prefix: '/schedules', label: 'Mapa semanal' },
-  { prefix: '/secretaries', label: 'Secretaría' },
-  { prefix: '/clinics', label: 'Consultorios y horarios' },
+  { prefix: '/app/scheduling/setup', label: 'Configurar turnos' },
+  { prefix: '/app/scheduling/overview', label: 'Panel de turnos' },
+  { prefix: '/app/calendar', label: 'Agenda de turnos' },
+  { prefix: '/app/booking-publication', label: 'Reservas online' },
+  { prefix: '/app/schedules', label: 'Mapa semanal' },
+  { prefix: '/app/secretaries', label: 'Secretaría' },
+  { prefix: '/app/clinics', label: 'Consultorios y horarios' },
 ];
 
 export function sanitizeTurnosReturnUrl(raw: string | null | undefined): string | null {
@@ -74,7 +74,7 @@ export class TurnosNavService {
 
   resolveReturn(
     route: ActivatedRoute | null | undefined,
-    fallbackUrl = '/clinics',
+    fallbackUrl = '/app/clinics',
     fallbackLabel = 'Consultorios y horarios',
   ): ReturnDestination {
     const raw = route?.snapshot?.queryParamMap?.get('returnTo');
@@ -87,7 +87,7 @@ export class TurnosNavService {
 
   calendarReturnUrl(): string {
     const state = this.calendarState();
-    if (!state) return '/calendar';
+    if (!state) return '/app/calendar';
     const params = new URLSearchParams();
     if (state.selectedDay) params.set('day', state.selectedDay);
     if (state.view && state.view !== '7') params.set('view', state.view);
@@ -96,6 +96,6 @@ export class TurnosNavService {
     if (state.contextFilter) params.set('specialty', state.contextFilter);
     if (state.statusFilter) params.set('status', state.statusFilter);
     const qs = params.toString();
-    return qs ? `/calendar?${qs}` : '/calendar';
+    return qs ? `/app/calendar?${qs}` : '/app/calendar';
   }
 }

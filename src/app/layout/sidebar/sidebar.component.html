@@ -2,7 +2,7 @@
   <!-- Sidebar Header: Brand Logo & Title -->
   <div class="sidebar-brand">
     <div class="brand-logo-icon" title="DoctorChart">
-      <img class="doctorchart-logo" src="/doctorchart-logo.svg" width="38" height="38" alt="" />
+      <img class="doctorchart-logo" [src]="logoSrc" width="38" height="38" alt="" />
     </div>
     <div class="brand-text-wrap">
       <span class="brand-title">DoctorChart</span>
@@ -32,13 +32,13 @@
   <nav id="workspace-navigation" class="sidebar-nav" aria-label="Navegación principal" (click)="collapseAfterNavigation($event, mobileNavToggle)">
     @if (authService.isSuperAdmin()) {
       <div class="nav-group-label" [class.sr-only]="isCollapsed() && !narrowViewport">Administración</div>
-      <a routerLink="/admin/specialties" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item" title="Especialidades y wizards">
+      <a routerLink="/app/admin/specialties" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item" title="Especialidades y wizards">
         <ng-icon name="lucideSliders" class="nav-icon" />
         <span class="nav-label">Especialidades y wizards</span>
       </a>
     } @else {
-    <a routerLink="/specialties" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item" title="Mis especialidades"><ng-icon name="lucideStethoscope" class="nav-icon"/><span class="nav-label">Mis especialidades</span></a>
-    <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item" title="Perfil profesional"><ng-icon name="lucideUser" class="nav-icon"/><span class="nav-label">Perfil profesional</span></a>
+    <a routerLink="/app/specialties" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item" title="Mis especialidades"><ng-icon name="lucideStethoscope" class="nav-icon"/><span class="nav-label">Mis especialidades</span></a>
+    <a routerLink="/app/profile" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item" title="Perfil profesional"><ng-icon name="lucideUser" class="nav-icon"/><span class="nav-label">Perfil profesional</span></a>
     <div class="nav-group-label" [class.sr-only]="isCollapsed() && !narrowViewport">
       @if (!isCollapsed() || narrowViewport) {
         <span>Clínica</span>
@@ -55,7 +55,7 @@
     @if (schedulingMenuVisible()) {
       <div class="nav-group-label" [class.sr-only]="isCollapsed() && !narrowViewport">Turnos</div>
       <a
-        routerLink="/scheduling/setup"
+        routerLink="/app/scheduling/setup"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         class="nav-item nav-item--setup"
@@ -81,12 +81,12 @@
         }
       </a>
       @if (calendarEnabled()) {
-        <a routerLink="/calendar" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item" title="Agenda de turnos" data-testid="sidebar-calendar-link">
+        <a routerLink="/app/calendar" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item" title="Agenda de turnos" data-testid="sidebar-calendar-link">
           <ng-icon name="lucideCalendarClock" class="nav-icon" aria-hidden="true" /><span class="nav-label">Agenda de turnos</span>
         </a>
       }
       <a
-        routerLink="/scheduling/overview"
+        routerLink="/app/scheduling/overview"
         [class.active]="isTurnosOverviewRoute()"
         [attr.aria-current]="isTurnosOverviewRoute() ? 'page' : null"
         class="nav-item"
@@ -104,7 +104,7 @@
   <div id="workspace-footer" class="sidebar-footer">
     @if (!authService.isSuperAdmin()) {
       <nav aria-label="Ayuda">
-        <a routerLink="/help" routerLinkActive="active" ariaCurrentWhenActive="page"
+        <a routerLink="/app/help" routerLinkActive="active" ariaCurrentWhenActive="page"
           class="nav-item" aria-label="Ayuda" title="Ayuda" (click)="collapseAfterNavigation($event, mobileNavToggle)">
           <ng-icon name="lucideBookOpen" class="nav-icon" aria-hidden="true" />
           <span class="nav-label">Ayuda</span>

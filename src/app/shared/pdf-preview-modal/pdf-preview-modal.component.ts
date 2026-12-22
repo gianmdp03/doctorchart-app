@@ -270,8 +270,8 @@ export class PdfPreviewModalComponent {
     const returnUrl = this.router.url;
     this.printService.closePreview();
     const validReturn =
-      returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && !returnUrl.startsWith('/signatures');
-    void this.router.navigate(['/signatures'], {
+      returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//') && !returnUrl.startsWith('/app/signatures');
+    void this.router.navigate(['/app/signatures'], {
       queryParams: validReturn ? { returnUrl } : undefined,
     });
   }

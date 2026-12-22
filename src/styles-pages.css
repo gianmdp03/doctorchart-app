@@ -83,7 +83,7 @@
 
 :is(
   app-patient-administration-page, app-basic-booking-notice,
-  app-customer-legal-page, app-customer-account-recovery
+  app-customer-account-recovery
 ) h1 {
   font-family: var(--dc-font-display);
   font-weight: 400;

@@ -124,11 +124,11 @@ export class LoginPageComponent {
       requested.startsWith('/') &&
       !requested.startsWith('//') &&
       !/[\\\u0000-\u001f\u007f]/.test(requested) &&
-      !['/', '/login'].includes(requested.split(/[?#]/)[0])
+      !['/', '/app', '/app/login'].includes(requested.split(/[?#]/)[0])
     ) {
       return requested;
     }
-    return '/dashboard';
+    return '/app/dashboard';
   }
 
 }

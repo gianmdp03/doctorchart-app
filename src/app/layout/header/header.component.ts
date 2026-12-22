@@ -170,7 +170,7 @@ export class HeaderComponent implements OnDestroy {
   selectPatient(patient: PatientListDTO): void {
     this.activePatientService.loadPatient(patient.id);
     this.clearSearch();
-    this.router.navigate(['/patients', patient.id]);
+    this.router.navigate(['/app/patients', patient.id]);
   }
 
   clearSearch(event?: Event): void {
@@ -220,7 +220,7 @@ export class HeaderComponent implements OnDestroy {
     this.isProfileMenuOpen.set(false);
     const result = await this.authService.signOut();
     if (!result?.error && this.router.config.some((route) => route.path === 'login')) {
-      await this.router.navigateByUrl('/login');
+      await this.router.navigateByUrl('/app/login');
     }
   }
 }

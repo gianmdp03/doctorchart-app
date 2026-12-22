@@ -359,7 +359,7 @@ export class PatientRecordComponent implements OnInit {
   }
 
   navigateToPatients(): void {
-    this.router.navigate([this.staffMode ? '/staff/patients' : '/patients']);
+    this.router.navigate([this.staffMode ? '/app/staff/patients' : '/app/patients']);
   }
 
   selectManagement(section: ManagementSection | null): void {
@@ -415,7 +415,7 @@ export class PatientRecordComponent implements OnInit {
       if (event) event.stopPropagation();
       const patientId = this.activePatientService.patientId();
       if (patientId) {
-        void this.router.navigate(['/staff/patients', patientId, 'edit']);
+        void this.router.navigate(['/app/staff/patients', patientId, 'edit']);
       }
       return;
     }
@@ -424,9 +424,9 @@ export class PatientRecordComponent implements OnInit {
     this.isPatientEditorOpen.set(true);
     const patientId = this.activePatientService.patientId();
     if (patientId) {
-      void this.router.navigate(['/patients', patientId, 'edit']);
+      void this.router.navigate(['/app/patients', patientId, 'edit']);
     } else {
-      void this.router.navigate(['/patients/new']);
+      void this.router.navigate(['/app/patients/new']);
     }
   }
 

@@ -1,7 +1,7 @@
 import {inject,Injectable} from '@angular/core';
 import {HttpClient,HttpParams} from '@angular/common/http';
 import {environment} from '../../../environments/environment';
-import {PublicBookingDetails,PublicBookingForm} from '../appointments/appointments.models';
+import {PublicBookingDetails,PublicBookingForm} from '../../core/models/booking-publication.model';
 import {BatchCancelItem,BatchCancelResponse,Booking,BookingContactSuggestion,BookingCreate,BookingEvent,BookingPage,BookingStatus,PatientBookingCandidate,PatientBookingsDetail} from './bookings.models';
 @Injectable({providedIn:'root'})
 export class BookingsService {

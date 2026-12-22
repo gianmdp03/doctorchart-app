@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft, lucideArrowRight, lucideBookOpen, lucideCalendarClock, lucideCircleHelp, lucideContact, lucideInfo, lucideMaximize2, lucideStethoscope } from '@ng-icons/lucide';
+import { environment } from '../../../environments/environment';
 import { HELP_GUIDES, type HelpStep } from './help-guides';
 
 @Component({
@@ -16,6 +17,7 @@ import { HELP_GUIDES, type HelpStep } from './help-guides';
   styleUrl: './help-page.component.css',
 })
 export class HelpPageComponent {
+  readonly helpAssetBase = environment.assetBasePath + '/help/';
   readonly guides = HELP_GUIDES;
   private readonly route = inject(ActivatedRoute);
   private readonly data = toSignal(this.route.data, { requireSync: true });

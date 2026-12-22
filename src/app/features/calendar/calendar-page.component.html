@@ -100,7 +100,7 @@
 
         <a
           class="agenda-tool-btn"
-          routerLink="/scheduling/setup"
+          routerLink="/app/scheduling/setup"
           [queryParams]="{ step: 'schedules', returnTo: calendarReturnUrl() }"
           title="Configurar horarios semanales"
         >
@@ -366,8 +366,8 @@
         <h2>Configurá tu sistema de turnos</h2>
         <p>Necesitás al menos un consultorio presencial o teleconsulta con horarios cargados para empezar a agendar turnos y publicar tus reservas online.</p>
         <div class="empty-actions">
-          <a class="dc-button dc-button--primary primary empty-cta" routerLink="/scheduling/setup">Configurar turnos</a>
-          <a class="dc-button dc-button--secondary empty-cta" routerLink="/scheduling/overview">Ver Panel de turnos</a>
+          <a class="dc-button dc-button--primary primary empty-cta" routerLink="/app/scheduling/setup">Configurar turnos</a>
+          <a class="dc-button dc-button--secondary empty-cta" routerLink="/app/scheduling/overview">Ver Panel de turnos</a>
         </div>
       </div>
     }

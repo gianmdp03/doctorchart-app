@@ -18,7 +18,7 @@ const config = [
   '  gzip_types text/css application/javascript application/json image/svg+xml application/xml text/plain;',
   '  error_page 404 /404.html;',
   '  location = /404.html { add_header X-Robots-Tag "noindex, follow" always; ' + defaultHeaders + ' }',
-  '  location = /theme-init.js { add_header Cache-Control no-cache always; ' + defaultHeaders + ' try_files $uri =404; }',
+  '  location = /app/theme-init.js { add_header Cache-Control no-cache always; ' + defaultHeaders + ' try_files $uri =404; }',
   ...site.publicPaths.map(path => '  location = ' + path + ' { try_files ' + (path === '/' ? '/index.html' : path + '/index.html') + ' =404; }'),
   ...Object.entries(site.redirects).map(([from,to]) => '  location = ' + from + ' { return 301 ' + to + '$is_args$args; }'),
   '  location ~ ' + site.privateClientPattern + ' {',

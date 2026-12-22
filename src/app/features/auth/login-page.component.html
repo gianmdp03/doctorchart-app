@@ -1,13 +1,13 @@
 <div class="login-page-wrapper">
   <header class="login-tools" aria-label="Navegación de acceso">
-    <a routerLink="/professionals" class="login-back-link">← DoctorChart para profesionales</a>
+    <a href="/" class="login-back-link">← DoctorChart para profesionales</a>
     <app-theme-toggle />
   </header>
   <main class="login-main">
     <section class="login-page-card" aria-labelledby="login-title">
       <aside class="login-introduction">
         <div class="brand-logo-row">
-          <img class="doctorchart-logo" src="/doctorchart-logo.svg" width="48" height="48" alt="" />
+          <img class="doctorchart-logo" src="/app/doctorchart-logo.svg" width="48" height="48" alt="" />
           <span class="brand-title">DoctorChart</span>
         </div>
         <div class="login-introduction-copy">
@@ -21,8 +21,8 @@
       </aside>
       <div class="login-card-body">
         <nav class="role-navigation" aria-label="Elegir tipo de acceso">
-          <a routerLink="/login" aria-current="page">Médico</a>
-          @if (staffEnabled) { <a routerLink="/staff/login">Secretaría</a> }
+          <a routerLink="/app/login" aria-current="page">Médico</a>
+          @if (staffEnabled) { <a routerLink="/app/staff/login">Secretaría</a> }
           @if (publicAppointmentsEnabled) { <a href="https://turnosmedicos.bycode.com.ar/">Paciente</a> }
         </nav>
         <div class="login-form-heading">
@@ -65,10 +65,10 @@
             </button>
           </form>
         <div class="login-secondary-links">
-          <p>¿No tenés cuenta? <a routerLink="/register">Crear cuenta</a></p>
-          <a routerLink="/forgot-password">¿Olvidaste tu contraseña?</a>
+          <p>¿No tenés cuenta? <a routerLink="/app/register">Crear cuenta</a></p>
+          <a routerLink="/app/forgot-password">¿Olvidaste tu contraseña?</a>
         </div>
-        <a class="product-tour-link" routerLink="/professionals" fragment="product-tour">Conocé DoctorChart por dentro <span aria-hidden="true">↗</span></a>
+        <a class="product-tour-link" href="/#product-tour">Conocé DoctorChart por dentro <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>

@@ -261,7 +261,7 @@ export class UserProfilePageComponent {
         window.dispatchEvent(new CustomEvent('auth-signout'));
       }
 
-      void this.router.navigate(['/login']);
+      void this.router.navigate(['/app/login']);
     } catch (err: unknown) {
       this.isSubmitting.set(false);
       const msg = err instanceof Error ? err.message : 'Error inesperado al cerrar sesión.';

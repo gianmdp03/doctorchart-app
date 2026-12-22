@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { WorkspaceStore } from '../../core/services/workspace.store';
 import { afterNextRender, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -61,6 +62,7 @@ import { TurnosSetupService } from '../../features/scheduling/turnos-setup.servi
   },
 })
 export class SidebarComponent {
+  readonly logoSrc = environment.assetBasePath + '/doctorchart-logo.svg';
   readonly specialtyService = inject(DoctorSpecialtyService);
   readonly authService = inject(AuthService);
   readonly workspace = inject(WorkspaceStore);
@@ -75,7 +77,7 @@ export class SidebarComponent {
     if (!context || id === previous) return;
     const tree = this.router.parseUrl(this.router.url);
     const clinical = /^\/(dashboard|patients|records|encounters|vaccination-calendar|onboarding)(\/|$)/.test(this.router.url.split(/[?#]/)[0]);
-    const target = !context.ready ? this.router.createUrlTree(['/onboarding/setup']) : clinical ? this.router.createUrlTree(['/dashboard']) : tree;
+    const target = !context.ready ? this.router.createUrlTree(['/app/onboarding/setup']) : clinical ? this.router.createUrlTree(['/app/dashboard']) : tree;
     target.queryParams = { ...target.queryParams, specialtyContextId: id };
     if (!clinical && !await this.clinicalNavigation.canLeaveEditing()) return;
     await this.router.navigateByUrl(target);
@@ -124,13 +126,13 @@ export class SidebarComponent {
   isTurnosOverviewRoute(): boolean {
     const path = this.router.url.split(/[?#]/)[0];
     return (
-      path === '/scheduling/overview' ||
-      path.startsWith('/scheduling/overview/') ||
-      path === '/clinics' ||
-      path === '/schedules' ||
-      path.startsWith('/schedules/') ||
-      path === '/booking-publication' ||
-      path === '/secretaries'
+      path === '/app/scheduling/overview' ||
+      path.startsWith('/app/scheduling/overview/') ||
+      path === '/app/clinics' ||
+      path === '/app/schedules' ||
+      path.startsWith('/app/schedules/') ||
+      path === '/app/booking-publication' ||
+      path === '/app/secretaries'
     );
   }
 

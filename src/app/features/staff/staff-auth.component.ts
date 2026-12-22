@@ -127,7 +127,7 @@ export class StaffAuthComponent {
     try { this.document.defaultView?.sessionStorage?.removeItem(this.inviteStorageKey); } catch { /* ignore */ }
     this.interaction.notifySuccess('Tu acceso de secretaría se activó correctamente.');
   }
-  await this.router.navigateByUrl('/staff/calendar');
+  await this.router.navigateByUrl('/app/staff/calendar');
   this.password='';this.passwordVisible.set(false);this.code='';
  }catch(e){
   const status = (e as {status?: number})?.status;

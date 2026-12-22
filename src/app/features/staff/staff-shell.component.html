@@ -10,9 +10,9 @@
     (keydown.escape)="closeCompactNavigation($event, mobileNavToggle)"
   >
     <div class="sidebar-brand">
-      <a class="brand-link" routerLink="/staff" title="DoctorChart Secretaría">
+      <a class="brand-link" routerLink="/app/staff" title="DoctorChart Secretaría">
         <div class="brand-logo-icon">
-          <img class="doctorchart-logo" src="/doctorchart-logo.svg" width="36" height="36" alt="" />
+          <img class="doctorchart-logo" src="/app/doctorchart-logo.svg" width="36" height="36" alt="" />
         </div>
         <div class="brand-text-wrap">
           <span class="brand-title">DoctorChart</span>
@@ -92,7 +92,7 @@
           }
         </div>
         <a
-          routerLink="/staff/calendar"
+          routerLink="/app/staff/calendar"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
           class="nav-item"
@@ -111,7 +111,7 @@
         </div>
         @if (showPatientsTab()) {
           <a
-            routerLink="/staff/patients"
+            routerLink="/app/staff/patients"
             routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: true }"
             ariaCurrentWhenActive="page"
@@ -124,7 +124,7 @@
         }
         @if (showNewPatientTab()) {
           <a
-            routerLink="/staff/patients/new"
+            routerLink="/app/staff/patients/new"
             routerLinkActive="active"
             ariaCurrentWhenActive="page"
             class="nav-item"

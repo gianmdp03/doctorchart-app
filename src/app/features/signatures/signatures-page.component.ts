@@ -32,7 +32,7 @@ export class SignaturesPageComponent implements OnInit {
   readonly returnLabel = computed(() => {
     const url = this.returnUrl();
     if (!url) return '← Volver al perfil';
-    return url.startsWith('/patients') ? '← Volver al paciente' : '← Volver';
+    return url.startsWith('/app/patients') ? '← Volver al paciente' : '← Volver';
   });
 
   readonly isEditorOpen = signal(false);
@@ -69,7 +69,7 @@ export class SignaturesPageComponent implements OnInit {
       void this.router.navigateByUrl(url);
       return;
     }
-    void this.router.navigate(['/profile']);
+    void this.router.navigate(['/app/profile']);
   }
 
   startCreate(): void {

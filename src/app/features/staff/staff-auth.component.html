@@ -1,7 +1,7 @@
 <div class="auth-page">
   <header class="access-header">
     <a routerLink="/" class="brand">
-      <img src="/doctorchart-logo.svg" width="36" height="36" alt="" />
+      <img src="/app/doctorchart-logo.svg" width="36" height="36" alt="" />
       DoctorChart
     </a>
     <span class="workspace-name">Secretaría</span>
@@ -27,11 +27,11 @@
           } @else if (recoveryStep() === 'done') {
             @if (hasPendingInvite()) {
               <p class="intro">Ya podés aceptar tu invitación pendiente con tu contraseña nueva.</p>
-              <a class="primary recovery-done" routerLink="/staff/activate">Continuar con la invitación <ng-icon name="lucideArrowRight" aria-hidden="true" /></a>
-              <nav class="access-links" aria-label="Ayuda de acceso"><a routerLink="/staff/login">Ir al ingreso habitual</a></nav>
+              <a class="primary recovery-done" routerLink="/app/staff/activate">Continuar con la invitación <ng-icon name="lucideArrowRight" aria-hidden="true" /></a>
+              <nav class="access-links" aria-label="Ayuda de acceso"><a routerLink="/app/staff/login">Ir al ingreso habitual</a></nav>
             } @else {
               <p class="intro">Ya podés ingresar a Secretaría con tu contraseña nueva.</p>
-              <a class="primary recovery-done" routerLink="/staff/login">Ir al ingreso <ng-icon name="lucideArrowRight" aria-hidden="true" /></a>
+              <a class="primary recovery-done" routerLink="/app/staff/login">Ir al ingreso <ng-icon name="lucideArrowRight" aria-hidden="true" /></a>
             }
           } @else {
             <ol class="recovery-steps" aria-label="Pasos para recuperar el acceso">
@@ -98,7 +98,7 @@
           }
           @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
           @if (recoveryStep() !== 'done') {
-            <nav class="access-links" aria-label="Ayuda de acceso"><a routerLink="/staff/login">Volver al ingreso</a></nav>
+            <nav class="access-links" aria-label="Ayuda de acceso"><a routerLink="/app/staff/login">Volver al ingreso</a></nav>
           }
         </div>
       </section>
@@ -117,8 +117,8 @@
 
       <section class="access-body">
         <nav class="role-navigation" aria-label="Elegir tipo de acceso">
-          <a routerLink="/login">Médico</a>
-          <a routerLink="/staff/login" [attr.aria-current]="mode === 'login' ? 'page' : null" class="selected-role">Secretaría</a>
+          <a routerLink="/app/login">Médico</a>
+          <a routerLink="/app/staff/login" [attr.aria-current]="mode === 'login' ? 'page' : null" class="selected-role">Secretaría</a>
           @if (publicAppointmentsEnabled) { <a href="https://turnosmedicos.bycode.com.ar/">Paciente</a> }
         </nav>
         <h1 id="access-title">{{ mode === 'activate' ? 'Aceptar invitación' : 'Ingresar a secretaría' }}</h1>
@@ -160,7 +160,7 @@
               <div class="field">
                 <div class="password-label">
                   <label for="staff-password">{{ (mode === 'activate' && !existingAccount()) ? 'Contraseña nueva' : 'Contraseña' }}</label>
-                  @if (mode === 'login') { <a routerLink="/staff/recover">Recuperar acceso</a> }
+                  @if (mode === 'login') { <a routerLink="/app/staff/recover">Recuperar acceso</a> }
                 </div>
                 <div class="password-control">
                   <input id="staff-password" [type]="passwordVisible() ? 'text' : 'password'"
@@ -188,15 +188,15 @@
         }
         <nav class="access-links" aria-label="Ayuda de acceso">
           @if (mode === 'login') {
-            <span>¿Es tu primer ingreso?</span><a routerLink="/staff/activate">Tengo una invitación</a>
+            <span>¿Es tu primer ingreso?</span><a routerLink="/app/staff/activate">Tengo una invitación</a>
           } @else {
-            <a routerLink="/staff/login">Volver al ingreso</a>
-            <a routerLink="/staff/recover">Recuperar acceso</a>
+            <a routerLink="/app/staff/login">Volver al ingreso</a>
+            <a routerLink="/app/staff/recover">Recuperar acceso</a>
           }
         </nav>
       </section>
     </div>
     }
-    <a class="medical-link" routerLink="/login"><ng-icon name="lucideStethoscope" aria-hidden="true" />Acceso médico</a>
+    <a class="medical-link" routerLink="/app/login"><ng-icon name="lucideStethoscope" aria-hidden="true" />Acceso médico</a>
   </main>
 </div>

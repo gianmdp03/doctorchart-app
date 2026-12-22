@@ -482,9 +482,9 @@ export class PatientListComponent implements OnInit {
   selectPatient(patient: PatientCardItem): void {
     if (this.staffMode) {
       if (this.canOpenPatientRecord()) {
-        void this.router.navigate(['/staff/patients', patient.id]);
+        void this.router.navigate(['/app/staff/patients', patient.id]);
       } else if (this.canEditPatient()) {
-        void this.router.navigate(['/staff/patients', patient.id, 'edit']);
+        void this.router.navigate(['/app/staff/patients', patient.id, 'edit']);
       }
       return;
     }
@@ -492,7 +492,7 @@ export class PatientListComponent implements OnInit {
       this.activePatientService.setActivePatient(patient.detail);
     }
     this.activePatientService.loadPatient(patient.id);
-    this.router.navigate(['/patients', patient.id]);
+    this.router.navigate(['/app/patients', patient.id]);
   }
 
   createPatient(event?: Event): void {
@@ -501,11 +501,11 @@ export class PatientListComponent implements OnInit {
     }
     if (this.staffMode) {
       if (this.canCreatePatient()) {
-        void this.router.navigate(['/staff/patients/new']);
+        void this.router.navigate(['/app/staff/patients/new']);
       }
       return;
     }
-    this.router.navigate(['/patients/new']);
+    this.router.navigate(['/app/patients/new']);
   }
 
 }

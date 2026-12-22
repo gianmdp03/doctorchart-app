@@ -35,7 +35,10 @@ export class BycodeAccountService {
       .join('')
       .toUpperCase(),
   );
-  readonly editUrl = new URL('/account?from=doctorchart', environment.bycodePlansUrl).href;
+  readonly editUrl = new URL(
+    `${(environment as { bycodeAppBasePath?: string }).bycodeAppBasePath ?? ''}/account?from=doctorchart`,
+    environment.bycodePlansUrl,
+  ).href;
   constructor() {
     effect(() => {
       const user = this.auth.currentUser()?.id ?? null;

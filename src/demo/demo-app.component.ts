@@ -84,11 +84,11 @@ export class DemoAppComponent {
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
       map((e) => e.urlAfterRedirects),
     ),
-    { initialValue: '/dashboard' },
+    { initialValue: '/app/dashboard' },
   );
 
   readonly isTurnosVisualRoute = computed(() =>
-    /^\/(?:calendar|clinics|schedules|booking-publication|secretaries)(?:\/|$|\?)/.test(
+    /^\/(?:app\/)?(?:calendar|clinics|schedules|booking-publication|secretaries)(?:\/|$|\?)/.test(
       this.currentUrl(),
     ),
   );
@@ -132,25 +132,25 @@ export class DemoAppComponent {
     if (this.demoSession.busy()) return;
     const ok = await this.demoSession.startWithSpecialty(this.selectedSpecialtyId(), openWizardFirst);
     if (ok) {
-      await this.router.navigate([openWizardFirst ? '/onboarding/setup' : '/dashboard']);
+      await this.router.navigate([openWizardFirst ? '/app/onboarding/setup' : '/app/dashboard']);
     }
   }
 
   async resumeExisting(): Promise<void> {
     this.demoSession.resumeActiveSession();
-    await this.router.navigate(['/dashboard']);
+    await this.router.navigate(['/app/dashboard']);
   }
 
   async regenerateCohort(): Promise<void> {
     this.confirmRegenerate.set(false);
     const ok = await this.demoSession.regeneratePatients('replace');
     if (ok) {
-      await this.router.navigate(['/patients']);
+      await this.router.navigate(['/app/patients']);
     }
   }
 
   openGeneratorPage(): void {
-    void this.router.navigate(['/patients/new']);
+    void this.router.navigate(['/app/patients/new']);
   }
 
   returnToStart(): void {
@@ -184,7 +184,7 @@ export class DemoAppComponent {
     this.pendingImport.set(null);
     const ok = await this.demoSession.applyImportedSession(target);
     if (ok) {
-      await this.router.navigate(['/dashboard']);
+      await this.router.navigate(['/app/dashboard']);
     }
   }
 

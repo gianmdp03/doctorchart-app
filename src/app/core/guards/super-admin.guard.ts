@@ -7,5 +7,5 @@ export const superAdminGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
   await auth.authReady;
-  return auth.isLoggedIn() && auth.isSuperAdmin() ? true : router.createUrlTree(['/dashboard']);
+  return auth.isLoggedIn() && auth.isSuperAdmin() ? true : router.createUrlTree(['/app/dashboard']);
 };

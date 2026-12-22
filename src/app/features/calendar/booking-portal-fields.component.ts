@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { PublicBookingForm } from '../appointments/appointments.models';
+import { PublicBookingForm } from '../../core/models/booking-publication.model';
 import { BookingPortalIdentity } from './bookings.models';
 
 export function isBookingPortalValid(form: PublicBookingForm, draft: BookingPortalIdentity): boolean {

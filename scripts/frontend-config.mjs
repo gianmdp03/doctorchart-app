@@ -45,7 +45,10 @@ export function readLocalConfig() {
 }
 
 export function readProductionConfig(site, env = process.env) {
-  return { ...site, supabase: {
+  const bycodeAppBasePath = env.PUBLIC_BYCODE_APP_BASE_PATH !== undefined
+    ? env.PUBLIC_BYCODE_APP_BASE_PATH
+    : (site.bycodeAppBasePath ?? '');
+  return { ...site, bycodeAppBasePath, supabase: {
     url: env.PUBLIC_SUPABASE_URL || site.supabase?.url,
     publishableKey: env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || site.supabase?.publishableKey,
   } };
@@ -58,8 +61,10 @@ export function environmentValues(site, app, production) {
   if (app === 'pointly') return { ...shared, apiUrl: api + '/api/pointly', bycodeUrl: site.applicationUrls.bycode,
     supabaseUrl: site.supabase.url, supabaseKey: site.supabase.publishableKey };
   const supabase = { url: site.supabase.url, publishableKey: site.supabase.publishableKey };
+  const bycodeBase = (site.bycodeAppBasePath || '').replace(/\/+$/, '');
   if (app === 'doctorchart') return { ...shared, supabase, apiUrl: api + '/api/doctorchart',
-    bycodePlansUrl: site.applicationUrls.bycode + '/dashboard' };
+    bycodeAppBasePath: bycodeBase,
+    bycodePlansUrl: site.applicationUrls.bycode + bycodeBase + '/dashboard' };
   if (app === 'bycode') return { ...shared, supabase, apiUrl: api + '/api',
     applicationUrls: { pointly: site.applicationUrls.pointly, doctorchart: site.applicationUrls.doctorchart } };
   throw new Error('Aplicación no reconocida.');

@@ -39,17 +39,17 @@ export class GoogleCallbackPageComponent implements OnInit {
   readonly connectedEmail = signal<string>('');
   readonly errorMessage = signal<string>('');
   readonly retrying = signal(false);
-  readonly returnUrl = signal<string>('/clinics');
+  readonly returnUrl = signal<string>('/app/clinics');
   readonly returnLabel = signal<string>('Consultorios y teleconsulta');
 
   private resolveReturnTarget(): { url: string; label: string; isWizard: boolean } {
     const owner = this.auth?.currentUser?.()?.id ?? '';
     const raw = owner ? this.storage?.readGoogleOAuthReturn(owner) : null;
     const safe = sanitizeTurnosReturnUrl(raw);
-    if (safe && safe.startsWith('/scheduling/setup')) {
+    if (safe && safe.startsWith('/app/scheduling/setup')) {
       return { url: safe, label: labelForTurnosUrl(safe), isWizard: true };
     }
-    return { url: '/clinics', label: 'Consultorios y teleconsulta', isWizard: false };
+    return { url: '/app/clinics', label: 'Consultorios y teleconsulta', isWizard: false };
   }
 
   private clearReturnTarget(): void {
@@ -109,7 +109,7 @@ export class GoogleCallbackPageComponent implements OnInit {
       if (target.isWizard) {
         await this.router.navigateByUrl(this.withGoogleOutcome(target.url, 'connected'), { replaceUrl: true });
       } else {
-        await this.router.navigate(['/clinics'], { replaceUrl: true });
+        await this.router.navigate(['/app/clinics'], { replaceUrl: true });
       }
     } catch (error) {
       if (target.isWizard) {

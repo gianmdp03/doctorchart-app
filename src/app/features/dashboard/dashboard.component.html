@@ -55,7 +55,7 @@
         </div>
         <a
           class="text-action"
-          routerLink="/encounters"
+          routerLink="/app/encounters"
           [queryParams]="{ specialtyContextId: specialtyContextId() }"
         >
           Todas las consultas <ng-icon name="lucideArrowRight" aria-hidden="true" />
@@ -97,7 +97,7 @@
             <li class="recent-consultation">
               <a
                 class="record-link"
-                [routerLink]="['/patients', row.patientId]"
+                [routerLink]="['/app/patients', row.patientId]"
                 [queryParams]="{ tab: 'history', specialtyContextId: specialtyContextId() }"
                 [attr.aria-label]="
                   'Abrir historia clínica de ' +
@@ -251,7 +251,7 @@
                 <li>
                   <a
                     class="patient-queue-link"
-                    [routerLink]="['/patients', patient.patientId]"
+                    [routerLink]="['/app/patients', patient.patientId]"
                     [queryParams]="{ tab: 'history', specialtyContextId: specialtyContextId() }"
                     [attr.aria-label]="'Abrir historia clínica de ' + patient.patientFullName"
                   >

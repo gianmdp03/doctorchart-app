@@ -101,19 +101,19 @@ export class StaffShellComponent implements OnInit {
       const doc = this.portal.activeDoctor();
       if (!doc) return;
       const url = this.router.url.split(/[?#]/)[0];
-      const onAgenda = url === '/staff/calendar';
-      const onPatientsList = url === '/staff/patients';
-      const onNewPatient = url === '/staff/patients/new';
-      const onEditPatient = /^\/staff\/patients\/\d+\/edit$/.test(url);
-      const onPatientDetail = /^\/staff\/patients\/\d+$/.test(url);
+      const onAgenda = url === '/app/staff/calendar';
+      const onPatientsList = url === '/app/staff/patients';
+      const onNewPatient = url === '/app/staff/patients/new';
+      const onEditPatient = /^\/app\/staff\/patients\/\d+\/edit$/.test(url);
+      const onPatientDetail = /^\/app\/staff\/patients\/\d+$/.test(url);
 
-      if (url === '/staff' || url === '/staff/') {
+      if (url === '/app/staff' || url === '/app/staff/') {
         void this.router.navigateByUrl(this.portal.firstAllowedRoute(), { replaceUrl: true });
         return;
       }
       if (onAgenda && !this.showAgendaTab()) {
         const target = this.portal.firstAllowedRoute();
-        if (target !== '/staff/calendar') void this.router.navigateByUrl(target, { replaceUrl: true });
+        if (target !== '/app/staff/calendar') void this.router.navigateByUrl(target, { replaceUrl: true });
       } else if (onPatientsList && !this.showPatientsTab()) {
         void this.router.navigateByUrl(this.portal.firstAllowedRoute(), { replaceUrl: true });
       } else if (onNewPatient && !this.showNewPatientTab()) {
@@ -166,7 +166,7 @@ export class StaffShellComponent implements OnInit {
     if (!ownerId || this.portal.busy()) return;
     this.portal.selectDoctor(ownerId);
     const url = this.router.url.split(/[?#]/)[0];
-    if (url.startsWith('/staff/patients/') && url !== '/staff/patients/new') {
+    if (url.startsWith('/app/staff/patients/') && url !== '/app/staff/patients/new') {
       void this.router.navigateByUrl(this.portal.firstAllowedRoute());
     }
   }
@@ -177,7 +177,7 @@ export class StaffShellComponent implements OnInit {
     this.portal.selectSpecialty(id);
     const url = this.router.url.split(/[?#]/)[0];
     if (/^\/staff\/patients\/\d+/.test(url)) {
-      void this.router.navigateByUrl(this.showPatientsTab() ? '/staff/patients' : this.portal.firstAllowedRoute());
+      void this.router.navigateByUrl(this.showPatientsTab() ? '/app/staff/patients' : this.portal.firstAllowedRoute());
     }
   }
 
@@ -187,7 +187,7 @@ export class StaffShellComponent implements OnInit {
     const doctor = this.formatDisplayName(accepted.doctorName || invitation.doctorName || 'el profesional');
     this.interaction.notifySuccess(`Sumaste el acceso de ${doctor} a tu cuenta.`);
     const url = this.router.url.split(/[?#]/)[0];
-    if (url.startsWith('/staff/patients/') && url !== '/staff/patients/new') {
+    if (url.startsWith('/app/staff/patients/') && url !== '/app/staff/patients/new') {
       void this.router.navigateByUrl(this.portal.firstAllowedRoute());
     }
   }
