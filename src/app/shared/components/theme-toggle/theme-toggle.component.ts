@@ -8,7 +8,7 @@ import { ThemeService } from '../../../core/services/theme.service';
   imports: [NgIcon],
   providers: [provideIcons({ lucideMoon, lucideSun })],
   template: `
-    <button type="button" (click)="themeService.toggle()"
+    <button type="button" (click)="themeService.toggle($event)"
       [attr.aria-pressed]="themeService.theme() === 'dark'"
       [attr.aria-label]="themeService.theme() === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'"
       [title]="themeService.theme() === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'">
