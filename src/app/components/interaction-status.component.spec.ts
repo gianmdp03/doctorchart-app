@@ -13,13 +13,20 @@ describe('Navigation feedback', () => {
     const fixture = TestBed.createComponent(InteractionStatusComponent);
     return { fixture, component: fixture.componentInstance, events, abort };
   }
-  it('aborts stalled navigation and replaces the spinner with a terminal error', () => {
+  it('shows progress bar only after 180ms, aborts stalled navigation and replaces it with a terminal error', () => {
     vi.useFakeTimers();
-    const { component, abort } = setup();
+    const { fixture, component, abort } = setup();
+    fixture.detectChanges();
     expect(component.navigating()).toBe(true);
+    expect(fixture.nativeElement.querySelector('[role="progressbar"]')).toBeNull();
+    vi.advanceTimersByTime(180);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="progressbar"]')).toBeTruthy();
     vi.advanceTimersByTime(15001);
+    fixture.detectChanges();
     expect(abort).toHaveBeenCalledOnce();
     expect(component.navigating()).toBe(false);
+    expect(fixture.nativeElement.querySelector('[role="progressbar"]')).toBeNull();
     expect(component.navigationError()).toContain('a tiempo');
   });
   it('preserves the newest navigation when an older navigation is cancelled', () => {
