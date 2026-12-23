@@ -3,6 +3,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideBookOpen,
   lucideCalendarClock,
   lucideChevronLeft,
   lucideChevronRight,
@@ -32,6 +33,7 @@ import type { StaffPendingInvitation } from './staff.service';
   ],
   providers: [
     provideIcons({
+      lucideBookOpen,
       lucideCalendarClock,
       lucideChevronLeft,
       lucideChevronRight,

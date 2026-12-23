@@ -610,7 +610,8 @@ export class PatientFormPageComponent implements OnInit {
           void this.checkDni(true);
           return;
         }
-        this.conflict.set(conflictKind(error));
+        const kind = conflictKind(error);
+        this.conflict.set(this.isEditMode() ? (kind === 'record' ? 'record' : null) : (kind === 'workspace' ? 'workspace' : null));
         this.errorMessage.set(
           errorMessage(error, 'No pudimos guardar el paciente. Tus respuestas se conservan.'),
         );

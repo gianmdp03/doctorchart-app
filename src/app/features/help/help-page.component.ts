@@ -1,4 +1,4 @@
-import { afterRenderEffect, Component, computed, ElementRef, inject, signal, viewChildren } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChildren } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgIconComponent, provideIcons } from '@ng-icons/core';
@@ -15,6 +15,7 @@ import { HELP_GUIDES, type HelpStep } from './help-guides';
   })],
   templateUrl: './help-page.component.html',
   styleUrl: './help-page.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HelpPageComponent {
   readonly helpAssetBase = environment.assetBasePath + '/help/';
@@ -27,6 +28,7 @@ export class HelpPageComponent {
 
   readonly activeStep = signal<string | null>(null);
   readonly expandedCapture = signal<HelpStep['figure']>(undefined);
+  readonly staffMode = computed(() => Boolean(this.data()['staffMode']));
   readonly guide = computed(() => this.guides.find(guide => guide.id === this.data()['helpGuide']));
   readonly otherGuides = computed(() => this.guides.filter(guide => guide !== this.guide()));
 
@@ -69,6 +71,13 @@ export class HelpPageComponent {
     });
   }
 
+  stepAction(step: HelpStep) {
+    if (this.staffMode()) {
+      return step.staffAction ?? null;
+    }
+    return step.action ?? null;
+  }
+
   onStepClick(event: MouseEvent, id: string): void {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
@@ -76,6 +85,12 @@ export class HelpPageComponent {
       this.scrollToStep(id, true);
     } else {
       this.clickedStep = id;
+    }
+  }
+
+  onDialogBackdropClick(event: MouseEvent, dialog: HTMLDialogElement): void {
+    if (event.target === dialog) {
+      dialog.close();
     }
   }
 

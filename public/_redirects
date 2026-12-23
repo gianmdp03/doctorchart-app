@@ -67,6 +67,7 @@
 /app/staff/activate /index.csr 200
 /app/staff/recover /index.csr 200
 /app/staff/calendar /index.csr 200
+/app/staff/help /index.csr 200
 /app/staff/patients /index.csr 200
 /app/staff/patients/new /index.csr 200
 /app/staff/patients/:id /index.csr 200

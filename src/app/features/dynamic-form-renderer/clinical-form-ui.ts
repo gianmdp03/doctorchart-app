@@ -15,5 +15,14 @@ export function errorMessage(error: unknown, fallback: string): string {
 }
 export function conflictKind(error: unknown): 'workspace' | 'record' | null {
   const response = error as { status?: number; error?: { code?: string } };
-  return response?.status !== 409 ? null : response.error?.code === 'WORKSPACE_VERSION_CONFLICT' ? 'workspace' : response.error?.code === 'VERSION_CONFLICT' ? 'record' : null;
+  if (response?.status !== 409) return null;
+  const code = response.error?.code;
+  if (
+    code === 'WORKSPACE_VERSION_CONFLICT' ||
+    code === 'TEMPLATE_VERSION_CONFLICT' ||
+    code === 'ENCOUNTER_TEMPLATE_ARCHIVED'
+  ) {
+    return 'workspace';
+  }
+  return code === 'VERSION_CONFLICT' ? 'record' : null;
 }

@@ -564,4 +564,63 @@ describe('EncounterFormComponent inline clinical creation', () => {
       }),
     );
   });
+
+  it('keeps the form editable on 400 VALUE_TOO_LONG or 409 VERSION_CONFLICT without entering workspace conflict loop', async () => {
+    fill();
+    service.create.mockReturnValueOnce(
+      throwError(() => ({
+        status: 400,
+        error: {
+          code: 'VALUE_TOO_LONG',
+          message: 'Uno de los textos ingresados supera el límite máximo permitido. Acortalo antes de guardar.',
+        },
+      })),
+    );
+
+    await component.submitEncounter();
+
+    expect(component.hasConflict()).toBe(false);
+    expect(component.readonly()).toBe(false);
+    expect(component.errorMessage()).toContain('límite máximo permitido');
+    expect(component.dynamicFormData()).toEqual({
+      readingA: 0,
+      readingB: 10,
+      notes: 'Sin aliases',
+      result: 999,
+      unknown: 'No enviar',
+    });
+
+    service.create.mockReturnValueOnce(
+      throwError(() => ({
+        status: 409,
+        error: {
+          code: 'VERSION_CONFLICT',
+          message: 'La configuración cambió. Actualizá los datos antes de guardar.',
+        },
+      })),
+    );
+
+    await component.submitEncounter();
+
+    expect(component.hasConflict()).toBe(false);
+    expect(component.readonly()).toBe(false);
+  });
+
+  it('triggers workspace conflict review on 409 WORKSPACE_VERSION_CONFLICT and TEMPLATE_VERSION_CONFLICT', async () => {
+    fill();
+    service.create.mockReturnValueOnce(
+      throwError(() => ({
+        status: 409,
+        error: {
+          code: 'TEMPLATE_VERSION_CONFLICT',
+          message: 'La plantilla seleccionada cambió. Volvé a cargarla antes de guardar.',
+        },
+      })),
+    );
+
+    await component.submitEncounter();
+
+    expect(component.hasConflict()).toBe(true);
+    expect(component.readonly()).toBe(true);
+  });
 });

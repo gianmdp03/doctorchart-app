@@ -27,7 +27,7 @@ test('static hosting serves /app/* and /pricing routes, aliases, /app/* assets a
     for (const path of [
       '/pricing', '/staff/activate', '/clinics/google-callback', '/app',
       '/app/help', '/app/help/appointments', '/app/help/secretaries', '/app/help/clinical', '/app/help/account',
-      '/app/specialties', '/app/staff/login', '/app/staff/activate', '/app/staff/recover', '/app/staff/calendar',
+      '/app/specialties', '/app/staff/login', '/app/staff/activate', '/app/staff/recover', '/app/staff/calendar', '/app/staff/help',
       '/app/secretaries', '/app/booking-publication', '/app/scheduling/overview', '/app/scheduling/setup',
       '/app/calendar', '/app/clinics/103/schedule', '/app/register', '/app/register/confirmed', '/app/login',
       '/app/patients/123', '/app/patients/access-audit', '/app/patients/archived', '/app/records/123/edit',

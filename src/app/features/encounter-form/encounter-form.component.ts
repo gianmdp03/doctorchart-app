@@ -366,7 +366,7 @@ export class EncounterFormComponent implements OnInit, OnDestroy {
       this.epoch++;
     } catch (error) {
       if (this.alive(epoch)) {
-        this.hasConflict.set(!!conflictKind(error));
+        this.hasConflict.set(conflictKind(error) === 'workspace');
         this.errorMessage.set(
           errorMessage(
             error,

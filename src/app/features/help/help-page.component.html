@@ -1,9 +1,15 @@
 <div class="help-page">
   @if (guide(); as guide) {
     <header class="guide-header">
-      <a class="dc-button dc-button--secondary return-link" routerLink="/app/help">
-        <ng-icon name="lucideArrowLeft" aria-hidden="true" /> Todas las guías
-      </a>
+      @if (staffMode()) {
+        <a class="dc-button dc-button--secondary return-link" routerLink="/app/staff/calendar">
+          <ng-icon name="lucideArrowLeft" aria-hidden="true" /> Volver a la agenda
+        </a>
+      } @else {
+        <a class="dc-button dc-button--secondary return-link" routerLink="/app/help">
+          <ng-icon name="lucideArrowLeft" aria-hidden="true" /> Todas las guías
+        </a>
+      }
       <div class="guide-title">
         <span class="topic-icon" [attr.data-topic]="guide.id"><ng-icon [name]="guide.icon" aria-hidden="true" /></span>
         <div>
@@ -40,17 +46,19 @@
             }
             @if (step.figure; as figure) {
               <figure>
-                <img [src]="helpAssetBase + figure.file + '.jpg'" [alt]="figure.description" [width]="figure.width" [height]="figure.height" loading="lazy" decoding="async" />
+                <div class="figure-frame">
+                  <img [src]="helpAssetBase + figure.file + '.jpg'" [alt]="figure.description" [width]="figure.width" [height]="figure.height" loading="lazy" decoding="async" />
+                </div>
                 <figcaption>
-                  <span>Captura con datos de ejemplo</span>
-                  <button type="button" class="dc-button dc-button--quiet" aria-haspopup="dialog"
+                  <span class="figure-caption-copy">{{ figure.description }}</span>
+                  <button type="button" class="dc-button dc-button--quiet figure-expand-btn" aria-haspopup="dialog"
                     (click)="expandedCapture.set(figure); captureDialog.showModal()">
                     <ng-icon name="lucideMaximize2" aria-hidden="true" /> Ampliar captura<span class="visually-hidden"> de {{ step.title }}</span>
                   </button>
                 </figcaption>
               </figure>
             }
-            @if (step.action; as action) {
+            @if (stepAction(step); as action) {
               @if (action.external) {
                 <a class="dc-button dc-button--secondary action" [href]="action.path" target="_blank" rel="noopener">
                   {{ action.label }} <ng-icon name="lucideArrowRight" aria-hidden="true" /><span class="visually-hidden"> (abre en otra pestaña)</span>
@@ -66,7 +74,8 @@
       </ol>
     </div>
 
-    <dialog #captureDialog class="capture-dialog" closedby="any" aria-labelledby="capture-title" (close)="expandedCapture.set(undefined)">
+    <dialog #captureDialog class="capture-dialog" closedby="any" aria-labelledby="capture-title"
+      (click)="onDialogBackdropClick($event, captureDialog)" (close)="expandedCapture.set(undefined)">
       <header class="capture-header">
         <h2 id="capture-title">Captura ampliada</h2>
         <button type="button" class="dc-button dc-button--secondary" autofocus (click)="captureDialog.close()">Cerrar</button>
@@ -74,25 +83,28 @@
       @if (expandedCapture(); as figure) {
         <div class="capture-content" tabindex="0" role="region" aria-label="Imagen ampliada">
           <img [src]="helpAssetBase + figure.file + '.jpg'" [alt]="figure.description"
-            [width]="figure.width" [height]="figure.height" [style.max-width.px]="figure.width * 1.4" />
+            [width]="figure.width" [height]="figure.height" />
+          <p class="capture-note">{{ figure.description }}</p>
         </div>
       }
     </dialog>
 
-    <nav class="other-guides" aria-label="Otras guías">
-      <h2>Otras guías</h2>
-      @for (item of otherGuides(); track item.id) {
-        <a class="dc-button dc-button--secondary" [routerLink]="['/app/help', item.id]">
-          <ng-icon [name]="item.icon" aria-hidden="true" /> {{ item.title }}
-        </a>
-      }
-    </nav>
+    @if (!staffMode()) {
+      <nav class="other-guides" aria-label="Otras guías">
+        <h2>Otras guías</h2>
+        @for (item of otherGuides(); track item.id) {
+          <a class="dc-button dc-button--secondary" [routerLink]="['/app/help', item.id]">
+            <ng-icon [name]="item.icon" aria-hidden="true" /> {{ item.title }}
+          </a>
+        }
+      </nav>
+    }
   } @else {
     <header class="help-hero">
       <div class="hero-copy">
         <span class="hero-icon"><ng-icon name="lucideBookOpen" aria-hidden="true" /></span>
         <h1>Ayuda de DoctorChart</h1>
-        <p>Elegí qué querés hacer y seguí los pasos con ejemplos de la aplicación.</p>
+        <p>Elegí qué querés hacer y seguí los pasos con capturas actualizadas de la aplicación.</p>
       </div>
     </header>
 
@@ -103,7 +115,7 @@
           <li>
             <a class="guide-card" [routerLink]="['/app/help', guide.id]" [attr.data-topic]="guide.id" [attr.aria-labelledby]="'guide-' + guide.id" [attr.aria-describedby]="'description-' + guide.id">
               <div class="card-visual">
-                <img [src]="helpAssetBase + guide.cover + '.jpg'" alt="" decoding="async" />
+                <img [src]="helpAssetBase + guide.cover + '.jpg'" alt="" decoding="async" width="1280" height="800" />
               </div>
               <div class="card-content">
                 <span class="topic-icon" [attr.data-topic]="guide.id"><ng-icon [name]="guide.icon" aria-hidden="true" /></span>

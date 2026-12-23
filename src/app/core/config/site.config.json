@@ -13,7 +13,7 @@
     "^/app/(patients|records|encounters|clinics)/[^/]+(/edit)?$",
     "^/app/clinics/[^/]+/schedule$",
     "^/app/help(?:/(appointments|secretaries|clinical|account))?$",
-    "^/app/staff(?:/(login|activate|recover|calendar|patients|patients/new|patients/[^/]+(?:/edit)?))?$",
+    "^/app/staff(?:/(login|activate|recover|calendar|help|patients|patients/new|patients/[^/]+(?:/edit)?))?$",
     "^/app/(sin-plan|perfil|consultas|calendario-vacunacion|pacientes|pacientes/nuevo|ficha|admin/especialidades)$",
     "^/app/(pacientes|ficha|consultas)/[^/]+(/editar)?$"
   ],

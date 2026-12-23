@@ -129,6 +129,12 @@ const appBaseRoutes: Routes = [
         data: { staffMode: true },
         loadComponent: () => import('./features/patient-record/patient-record.component').then(m => m.PatientRecordComponent),
       },
+      {
+        path: 'help',
+        title: 'Guía de secretaría | DoctorChart',
+        data: { staffMode: true, helpGuide: 'secretaries' },
+        loadComponent: loadHelp,
+      },
     ],
   },
   {

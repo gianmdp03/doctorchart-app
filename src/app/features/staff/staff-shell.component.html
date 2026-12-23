@@ -133,6 +133,22 @@
           </a>
         }
       }
+
+      <div class="nav-group-label" [class.sr-only]="isCollapsed() && !narrowViewport">
+        @if (!isCollapsed() || narrowViewport) {
+          <span>Ayuda</span>
+        }
+      </div>
+      <a
+        routerLink="/app/staff/help"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        class="nav-item"
+        title="Guía de secretaría"
+      >
+        <ng-icon name="lucideBookOpen" class="nav-icon" aria-hidden="true" />
+        <span class="nav-label">Guía de secretaría</span>
+      </a>
     </nav>
 
     <div class="sidebar-footer">

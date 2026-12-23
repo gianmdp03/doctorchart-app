@@ -59,7 +59,8 @@
   object-fit: contain;
 }
 
-.brand-glyph {
+.brand-glyph,
+:host-context(html.dark) .brand-glyph.dc-img-dark {
   display: none !important;
   width: 30px;
   height: 30px;

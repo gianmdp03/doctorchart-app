@@ -250,7 +250,7 @@ export class EncounterDetailPageComponent implements OnInit, OnDestroy {
         window.dispatchEvent(new CustomEvent('encounter-updated', { detail: saved }));
     } catch (error) {
       if (this.alive(epoch)) {
-        this.hasConflict.set(!!conflictKind(error));
+        this.hasConflict.set(conflictKind(error) === 'record');
         this.errorMessage.set(
           errorMessage(error, 'No pudimos guardar los cambios. Tu edición se conserva.'),
         );
